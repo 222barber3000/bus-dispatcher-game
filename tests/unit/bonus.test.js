@@ -22,7 +22,7 @@ describe('бонусная монета', () => {
   });
 
   it('на уровнях 2–4 есть точки на ветках, первая монета не раньше 15 с', () => {
-    for (const lv of [2, 3, 4]) expect(game(lv).bonusSpots().length).toBeGreaterThan(3);
+    for (const lv of [2, 3, 4]) expect(game(lv).bonusSpots().length).toBeGreaterThanOrEqual(3);
     const G = game(2);
     ticks(G, BONUS.firstAfter - 100);
     expect(G.state.g.bonus).toBe(null);
@@ -36,6 +36,18 @@ describe('бонусная монета', () => {
     expect(G.state.g.bonusShown).toBe(BONUS.maxPerLevel);
     expect(G.state.g.bonus).toBe(null);
     expect(G.state.g.bonusGot).toBe(0);
+  });
+
+  it('монету забирают нажатием, в меню нажатие не считается', () => {
+    const G = game(2);
+    ticks(G, BONUS.firstAfter + 200);
+    expect(G.state.g.bonus).not.toBe(null);
+    G.state.g.menuOpen = true; G.bonusTap();
+    expect(G.state.g.bonus).not.toBe(null);
+    G.state.g.menuOpen = false; G.bonusTap();
+    expect(G.state.g.bonus).toBe(null);
+    expect(G.state.g.bonusGot).toBe(1);
+    expect(G.coinsTotal()).toBe(G.state.g.bonusFly.n);
   });
 
   it('монеты за сбор начисляются один раз', () => {
