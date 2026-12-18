@@ -1,0 +1,43 @@
+# Автопроверки: запускаются на каждом PR и после слияния в main.
+# Если что-то из этого падает, PR сливать не стоит.
+name: Проверка
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Установить зависимости
+        run: npm ci
+
+      - name: Тесты (npm test)
+        run: npm test
+
+      - name: Сборка (npm run build)
+        run: npm run build
+
+      - name: Браузер для автопроверки
+        run: npx playwright install --with-deps chromium
+
+      - name: Запуск всех уровней (npm run smoke)
+        run: npm run smoke
+
+      - name: Скриншоты автопроверки
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-screenshots
+          path: test-results/
+          if-no-files-found: ignore
