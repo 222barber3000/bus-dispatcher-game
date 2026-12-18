@@ -160,12 +160,13 @@ export default class GameLogic extends Logic {
     { key: 'loadBadge', name: 'Счётчик мест', hint: 'табличка наполняемости у автобуса' },
     { key: 'autopause', name: 'Автопауза', hint: 'останавливать время в меню' },
     { key: 'bigFont', name: 'Крупный интерфейс', hint: 'увеличить панель задачи и время' },
-    { key: 'busShadow', name: 'Тень автобуса', hint: 'мягкая тень под кузовом' }
+    { key: 'busShadow', name: 'Тень автобуса', hint: 'мягкая тень под кузовом' },
+    { key: 'colorMarks', name: 'Значки цветов', hint: 'фигура на пассажирах и автобусах — для дальтоников' }
   ];
   opts = this.loadOpts();
   // настройки и открытые уровни хранятся в этом браузере, как монеты и подсказки
   loadOpts() {
-    const def = { stopLines: true, stopNames: true, loadBadge: true, autopause: true, bigFont: false, busShadow: true };
+    const def = { stopLines: true, stopNames: true, loadBadge: true, autopause: true, bigFont: false, busShadow: true, colorMarks: false };
     try { const o = JSON.parse(localStorage.getItem('busdisp.opts') || '{}'); for (const k of Object.keys(def)) if (typeof o[k] === 'boolean') def[k] = o[k]; } catch (e) {}
     return def;
   }
@@ -178,8 +179,46 @@ export default class GameLogic extends Logic {
     this._unl = n;
     try { localStorage.setItem('busdisp.unlocked', String(n)); } catch (e) {}
   }
+  // лучшие результаты по уровням: { [уровень]: { stars, trips, timeLeft } }
+  bestAll() {
+    if (this._best == null) { try { this._best = JSON.parse(localStorage.getItem('busdisp.best') || '{}') || {}; } catch (e) { this._best = {}; } }
+    return this._best;
+  }
+  best(lv) { return this.bestAll()[lv] || null; }
+  saveBest(all) {
+    this._best = all;
+    try { localStorage.setItem('busdisp.best', JSON.stringify(all)); } catch (e) {}
+  }
+  // победа: запоминаем лучший результат и даём 50 монет за каждую новую звезду
+  recordWin(g) {
+    if (this._bestRun === g.runId) return;
+    this._bestRun = g.runId;
+    const r = this.starsOf(g), lv = g.level || 1, prev = this.best(lv);
+    const was = prev ? prev.stars : 0, gained = Math.max(0, r.count - was);
+    const next = prev
+      ? { stars: Math.max(prev.stars, r.count), trips: Math.min(prev.trips, r.trips), timeLeft: Math.max(prev.timeLeft, g.timeLeft) }
+      : { stars: r.count, trips: r.trips, timeLeft: g.timeLeft };
+    const record = !prev || r.trips < prev.trips || g.timeLeft > prev.timeLeft;
+    this.saveBest(Object.assign({}, this.bestAll(), { [lv]: next }));
+    const bonus = gained * this.STAR_BONUS;
+    if (bonus > 0) this.addCoins(bonus, g.runId + ':stars');
+    this.setState(s => s.g.runId !== g.runId ? null : { g: Object.assign({}, s.g, { starBonus: bonus, newRecord: !!prev && record, coinsRun: (s.g.coinsRun || 0) + bonus }) });
+  }
+  STAR_BONUS = 50;
+  // три звезды — три цели: 1) все отвезены; 2) рейсов не больше минимума + 1;
+  // 3) ни одного поворота на красную стрелку и осталось не меньше 20% времени
+  starsOf(g) {
+    const crowd = this.props.stopCrowd ?? this.level(g.level).crowd;
+    const minTrips = Math.ceil(crowd / this.cap) * (this.level(g.level).stops || 2);
+    // bus.no is bumped when a bus enters the tunnel, so finished trips = no - 1
+    const trips = Math.max(1, g.bus.no - 1);
+    const won = g.status === 'win';
+    const list = [won, won && trips <= minTrips + 1, won && !(g.risky > 0) && g.timeLeft >= this.limit(g.level) * 0.2];
+    return { list, count: list.filter(Boolean).length, trips, minTrips };
+  }
   componentDidUpdate() {
     const g = this.state.g; if (!g) return;
+    if (g.status === 'win') this.recordWin(g);
     const lv = g.level || 1, won = g.status === 'win' ? Math.min(lv + 1, this.LEVELS.length) : lv;
     this.saveUnlocked(Math.max(g.unlocked || 1, won));
   }
@@ -217,6 +256,7 @@ export default class GameLogic extends Logic {
   resetProgress() {
     clearInterval(this.clock);
     clearTimeout(this.timer); this.timer = null;
+    this.saveBest({});
     const g = this.newGame(1);
     g.unlocked = 1;
     g.titleOpen = true;
@@ -273,12 +313,15 @@ export default class GameLogic extends Logic {
     return { level, unlocked: Math.max(level, this.state && this.state.g ? (this.state.g.unlocked || 1) : this.savedUnlocked()), menuOpen: false, titleOpen: !(this.state && this.state.g), turn: 1, delivered: 0, timeLeft: this.limit(level), dir: 'up', waitA: this.map(level).spawn ? 0 : crowd, waitB: this.map(level).spawn ? 0 : crowd, waitC: (cfg.stops === 3 && !this.map(level).spawn ? crowd : 0),
       qA: [], qB: [], qC: [], pid: 1, boardId: null, coinsRun: 0, coinPop: null, ...this.initColors(level, crowd),
       pendA: crowd, pendB: crowd, pendC: crowd, spawnedA: 0, spawnedB: 0, spawnedC: 0, flyA: 0, flyB: 0, flyC: 0, runId: Math.random(), walkers: [0,1,2,3,4,5,6,7,8,9].map(() => ({ active: false, gen: 0 })), takenA: 0, takenB: 0, takenC: 0, route: 'up',
-      bus: { node: 'IN', load: 0, no: 1 }, moving: false, waiting: false, fresh: true, status: 'play', used: 0 };
+      bus: { node: 'IN', load: 0, no: 1 }, moving: false, waiting: false, fresh: true, status: 'play', used: 0, risky: 0 };
   }
   // colour system: sprite number per passenger colour (pax1..5)
   PAX_SPRITE = { blue: 1, green: 2, yellow: 3, red: 4, purple: 5 };
   // future: per-stop colours in the map config (stopColors: { a: 'red', ... }); default all yellow
-  paxSprite(stop) { return 'url(art/pax-td-' + this.paxColor(stop) + '.png)'; }
+  paxSprite(stop) { return this.paxImg(this.paxColor(stop)); }
+  // картинки пассажира и автобуса; в режиме «Значки цветов» — копии с фигурой (tools/make-color-marks.py)
+  paxImg(c) { return 'url(art/' + (this.opts.colorMarks ? 'mark/' : '') + 'pax-td-' + c + '.png)'; }
+  busImg(c, open) { return 'art/' + (this.opts.colorMarks ? 'mark/' : '') + 'bus-td' + (open ? '-open' : '') + this.busSuffix(c) + '.png'; }
   paxColor(stop) { const m = this.curMap; return (m.stopColors && m.stopColors[stop]) || 'yellow'; }
   get busColor() { return this.curMap.busColors ? ((this.state.g && this.state.g.busCol) || this.curMap.busColors[0]) : (this.curMap.busColor || 'yellow'); }
   get mixed() { return !!this.curMap.mixed; }
@@ -416,21 +459,35 @@ export default class GameLogic extends Logic {
     if (dir && dir[0] === 'x') {   // выезд: xS прямо, xU вверх, xD вниз
       const g = this.state.g, xf = this.exitFork(g.bus.node, g.route), r = xf && xf.opts[dir.slice(1)];
       if (!r || !g.waiting || g.moving || g.status !== 'play') return;
-      this.setState(s => ({ g: Object.assign({}, s.g, { waiting: false, route: r }) }), () => this.schedule(60));
+      const risk = this.riskyMove(g, dir) ? 1 : 0;
+      this.setState(s => ({ g: Object.assign({}, s.g, { waiting: false, route: r, risky: (s.g.risky || 0) + risk }) }), () => this.schedule(60));
       return;
     }
     if (dir === 'up' && this.curMap.noUp) return;
     const g = this.state.g;
     if (g.status !== 'play' || g.moving || g.boarding) return;
     if (g.titleOpen || g.menuOpen || g.settingsOpen || g.adminOpen) return;
+    const risk = this.riskyMove(g, dir) ? 1 : 0;
     this.setState(
       s => {
         const atFork = s.g.bus.node === 'j2' && (dir === 'left' || dir === 'straight');
-        return { g: Object.assign({}, s.g, { waiting: false, dir: dir && s.g.bus.node === 'j1' ? dir : s.g.dir,
+        return { g: Object.assign({}, s.g, { waiting: false, risky: (s.g.risky || 0) + risk, dir: dir && s.g.bus.node === 'j1' ? dir : s.g.dir,
           route: atFork ? (dir === 'left' ? 'downLeft' : 'down') : s.g.route }) };
       },
       () => this.schedule(60)
     );
+  }
+  // игрок поехал туда, где сейчас горит красная стрелка (для третьей звезды)
+  riskyMove(g, dir) {
+    if (!g || !g.waiting || g.status !== 'play') return false;
+    if (dir && dir[0] === 'x') return !!this.exitDangers(g)[dir.slice(1)];
+    const dz = this.dangers(g);
+    if (dir === 'up') return !!dz.up;
+    if (dir === 'mid') return !!dz.mid;
+    if (dir === 'down') return !!dz.down;
+    if (dir === 'left') return !!(dz.forkL || dz.fork);
+    if (dir === 'straight') return !!(dz.forkS || dz.fork);
+    return !!(dz.go || dz.merge);
   }
   advance() {
     const g0 = this.state.g;
@@ -1156,7 +1213,7 @@ export default class GameLogic extends Logic {
       const boarding = occupied && g.boarding === stop && e.p.id === g.boardId;
       // пустое место ждёт там, где встанет следующий пришедший
       const pos = this.qPos(stop, occupied ? Math.min(e.i, total - 1) : Math.min(people.length, total - 1)), px = pos[0], py = pos[1];
-      const spr = 'url(art/pax-td-' + (occupied ? e.p.c : 'yellow') + '.png)';
+      const spr = this.paxImg(occupied ? e.p.c : 'yellow');
       const o = {};
       for (let k = 1; k <= 8; k++) { o['f' + k] = spr; o['wn' + k] = 'none'; }
       list.push(Object.assign(o, {
@@ -1310,7 +1367,7 @@ export default class GameLogic extends Logic {
     const tdRot = (!g.moving && b.node === 'j1') ? Math.round(-localTan) + 'deg' : '0deg';
     const below = dir === 'down' && (b.node === 'b' || b.node === 'j1' || b.node === 'j2');
     const back = this.backAt(b.node, dir);
-    return { path: this.pathStr(dir), dist: this.visDist(g).toFixed(1) + 'px', rot: rot, img: 'art/bus-td' + this.busSuffix(this.busColor) + '.png', imgOpen: 'art/bus-td-open' + this.busSuffix(this.busColor) + '.png',
+    return { path: this.pathStr(dir), dist: this.visDist(g).toFixed(1) + 'px', rot: rot, img: this.busImg(this.busColor), imgOpen: this.busImg(this.busColor, true),
       rollName: mv && !useIso ? 'busroll' : 'none', bobName: mv ? 'busbob' : 'none',
       op1: useIso ? 0 : (mv ? 0 : 1), op2: 0, op3: 0, op4: 0,
       isoOp: useIso ? 1 : 0, spriteRot: spriteRot, tdRot: tdRot,
@@ -1365,13 +1422,14 @@ export default class GameLogic extends Logic {
       { name:'Автопауза', hint:'при выходе из игры', on:true },
       { name:'Крупный шрифт', hint:'для мелких экранов', on:false }
     ].map(s => ({ name: s.name, hint: s.hint, trackBg: s.on ? '#3f9b5c' : '#d9d5c8', knobLeft: s.on ? '23px' : '3px' }));
-    const crowd = this.props.stopCrowd ?? this.level(g.level).crowd;
-    const minTrips = Math.ceil(crowd / this.cap) * (this.level(g.level).stops || 2);
-    // bus.no is bumped when a bus enters the tunnel, so finished trips = no - 1
-    const trips = Math.max(1, g.bus.no - 1);
-    const stars = trips <= minTrips ? '★★★' : trips <= minTrips + 1 ? '★★☆' : '★☆☆';
+    const sr = this.starsOf(g), minTrips = sr.minTrips, trips = sr.trips;
+    const starStr = n => '★'.repeat(n) + '☆'.repeat(3 - n);
+    const stars = starStr(sr.count);
+    const fmtTime = t => Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0');
+    const bestNow = this.best(g.level || 1);
     const plural = (n, a, b, c) => { const m10 = n % 10, m100 = n % 100; return m10 === 1 && m100 !== 11 ? a : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? b : c; };
-    const tripsTxt = trips + ' ' + plural(trips, 'рейс', 'рейса', 'рейсов');
+    const tripsTxtOf = n => n + ' ' + plural(n, 'рейс', 'рейса', 'рейсов');
+    const tripsTxt = tripsTxtOf(trips);
     const nextCfg = this.level(g.level + 1);
     const nextTxt = nextCfg ? this.goalOf(g.level + 1) + ' пас. за ' + Math.round(nextCfg.seconds / 60) + ' мин.' : '';
     return { levels, settings, g: {
@@ -1398,7 +1456,7 @@ export default class GameLogic extends Logic {
         anim: w.active ? 'paxwalk' + (w.gen % 2) : 'none',
         step: w.active ? 'paxstep' : 'none',
         dur: ((w.dur || (this.curMap.spawn && this.curMap.spawn.walk) || 2600) / 1000) + 's',
-        sprite: w.c ? 'url(art/pax-td-' + w.c + '.png)' : this.paxSprite(w.stop || 'a') })),
+        sprite: w.c ? this.paxImg(w.c) : this.paxSprite(w.stop || 'a') })),
       goRot: (this.curMap.goRotBy && this.curMap.goRotBy[g.bus.node === 'j2' ? 'j2_' + g.route : g.bus.node]) || this.curMap.goRot || '0deg',
       arrowMidX: (this.curMap.arrowMid || [-99, -99])[0], arrowMidY: (this.curMap.arrowMid || [-99, -99])[1],
       midRot: this.curMap.midRot || '-90deg',
@@ -1417,8 +1475,17 @@ export default class GameLogic extends Logic {
       mapTiles: this.curMap.tiles || [],
       cars: carList,
       coins: this.coinsTotal(), coinPopN: g.coinPop ? g.coinPop.n : 0, coinAnim: g.coinPop ? 'coinpop' + (g.coinPop.k % 2) : 'none',
-      nextShow: !!this.curMap.busColors, nextImg: 'art/bus-td' + this.busSuffix(g.nextCol) + '.png',
-      coinsLine: g.coinsRun ? '+' + g.coinsRun + ' монет за уровень' : '',
+      nextShow: !!this.curMap.busColors, nextImg: this.busImg(g.nextCol),
+      coinsLine: g.coinsRun ? '+' + g.coinsRun + ' монет за уровень' + (g.starBonus ? ' (из них ' + g.starBonus + ' за новые звёзды)' : '') : '',
+      // цели звёзд на экране победы
+      starGoals: g.status === 'win' ? [
+        'Все пассажиры отвезены',
+        'Рейсов не больше ' + (minTrips + 1) + ' (у тебя ' + trips + ')',
+        g.risky > 0 ? 'Без красных стрелок (проездов на красную: ' + g.risky + ')' : 'Без красных стрелок и с запасом 20% времени'
+      ].map((text, i) => ({ text, icon: sr.list[i] ? '★' : '☆', color: sr.list[i] ? '#1b241d' : '#a8a294' })) : [],
+      bestLine: g.status === 'win' && bestNow
+        ? (g.newRecord ? 'Новый рекорд! ' : '') + 'Лучший результат: ' + tripsTxtOf(bestNow.trips) + ', осталось ' + fmtTime(bestNow.timeLeft)
+        : '',
       exitBtns,
       ...(() => { const j = g.status === 'play' ? this.jamWarn() : null; return { jamShow: !!j, jamX: j ? Math.round(j[0]) : -99, jamY: j ? Math.round(j[1]) : -99 }; })(),
       // стрелка «вверх» и «ВПЕРЁД» на выезде сверху краснеют, пока поворот грозит аварией
@@ -1522,7 +1589,9 @@ export default class GameLogic extends Logic {
       levelPicker: this.ALL_NAMES.map((name, i) => {
         const n = i + 1, unlocked = n <= Math.max(g.unlocked || 1, g.level);
         const cfg = n <= this.LEVELS.length ? this.level(n) : null;
+        const bst = cfg ? this.best(n) : null;
         return { n, name,
+          starsLabel: bst ? starStr(bst.stars) : '',
           goalLabel: cfg ? this.goalOf(n) + ' пас. · ' + cfg.seconds + ' с' : 'скоро',
           badge: n === g.level ? 'ИДЁТ' : unlocked ? 'ОТКРЫТ' : '🔒',
           badgeColor: n === g.level ? '#3f9b5c' : unlocked ? '#8b8677' : '#b0aa9c',
