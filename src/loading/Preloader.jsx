@@ -9,10 +9,18 @@ import './preloader.css';
 // Тот же автобус, что на заставке игры (public/art/hero-bus.png), уменьшенный до 16 КБ:
 // он приходит вместе с кодом прелоадера и виден сразу, ещё до загрузки остального.
 import busImg from './bus.webp';
+// Диски колёс, вырезанные из той же картинки и растянутые в круг: крутятся поверх автобуса.
+import wheelRear from './wheel-rear.webp';
+import wheelFront from './wheel-front.webp';
 
 const TRACK_X = 40;
 const TRACK_W = 764;
 const BUS_W = 140;
+const BUS_H = Math.round(BUS_W * 362 / 700 * 10) / 10;
+// где диски на исходной картинке hero-bus.png (700×362): x, y, ширина, высота
+const S = BUS_W / 700;
+const WHEELS = [[wheelRear, 90, 252, 52, 67], [wheelFront, 406, 265, 58, 72]];
+const WHEEL_R = 48 * S; // радиус колеса вместе с шиной, px: от него зависит скорость вращения
 const MIN_TIME = 1.2; // даже из кэша поездка длится не меньше этого, секунды
 const FONT_WEIGHT = 40000; // вес шрифтов в полосе, «байт»
 
@@ -76,6 +84,7 @@ export default function Preloader({ extra = [], onReady, onGone }) {
 
   const { p, off, moving, fading } = view;
   const front = TRACK_X + p * TRACK_W;
+  const angle = ((p * TRACK_W + off) / WHEEL_R) * (180 / Math.PI);
   const pct = Math.round(p * 100);
 
   return (
@@ -108,7 +117,14 @@ export default function Preloader({ extra = [], onReady, onGone }) {
                   <div className="pl-puff" />
                   <div className="pl-puff b" />
                   <div className="pl-shadow" />
-                  <img src={busImg} alt="" width={BUS_W} height="72" draggable="false" />
+                  <div className="pl-body">
+                    <img src={busImg} alt="" width={BUS_W} height={BUS_H} draggable="false" />
+                    {WHEELS.map(([src, x, y, w, h]) => (
+                      <div key={src} className="pl-wheel" style={{ left: x * S + 'px', top: y * S + 'px', width: w * S + 'px', height: h * S + 'px' }}>
+                        <img src={src} alt="" draggable="false" style={{ width: h * S + 'px', height: h * S + 'px', marginLeft: (w - h) / 2 * S + 'px', transform: `scaleX(${w / h}) rotate(${angle}deg)` }} />
+                      </div>
+                    ))}
+                  </div>
                 </div>
                 <div className="pl-status">
                   <span>{phrase(p)}…</span>
