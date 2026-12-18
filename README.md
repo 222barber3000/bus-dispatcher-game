@@ -16,6 +16,7 @@
 
     npm run build    # собрать игру для публикации в папку dist/
     npm run preview  # открыть собранную версию из dist/
+    npm test         # тесты правил: геометрия, карты уровней, сохранения
     npm run smoke    # быстрая автопроверка: игра открывается, все 4 уровня запускаются
 
 Перед первым `npm run smoke` один раз выполните `npx playwright install chromium`.
@@ -27,6 +28,10 @@
 - `src/game/GameLogic.js` — правила и состояние игры (уровни, движение, машины, пассажиры).
   Будет разбит на модули на следующих шагах.
 - `src/game/constants.js` — вместимость и скорость автобуса.
+- `src/game/gridMap.js` — постройка карты уровня из сетки (дороги, декор, маршруты).
+- `src/game/geometry.js` — геометрия ломаных.
+- `src/storage/save.js` — всё, что игра хранит в браузере: монеты, уровни, рекорды, настройки.
+- `src/levels/` — уровни, по файлу на уровень; список в `index.js`.
 - `src/ui/GameView.jsx` — разметка экрана; значения берёт из `GameLogic.renderVals()`.
 - `src/engine/` — связка логики с React.
 - `src/styles/global.css` — общие стили и анимации.
@@ -34,11 +39,11 @@
 - `public/legacy.dc.html` и `public/support.js` — старая версия из Claude Design, оставлена для
   сравнения (http://localhost:5173/legacy.dc.html). Будет удалена в конце переноса.
 - `tools/` — скрипты, которыми собиралась карта 1-го уровня в Claude Design.
-- `tests/smoke.mjs` — автопроверка запуска.
+- `tests/unit/` — тесты (Vitest), `tests/smoke.mjs` — автопроверка запуска.
 
 ## Проверка перед слиянием
 
-`npm run smoke` и список ручной проверки: [docs/manual-checklist.md](docs/manual-checklist.md).
+`npm test`, `npm run smoke` и список ручной проверки: [docs/manual-checklist.md](docs/manual-checklist.md).
 
 Не включены в репозиторий: крупные исходные спрайт-листы (art/tiles/src-*, ground-*, tex-*,
 art/blocks/, черновики art/_*.png, level*-base/map) и исходные картинки (~150 МБ). Игре они не нужны.

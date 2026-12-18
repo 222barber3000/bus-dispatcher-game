@@ -2,6 +2,9 @@
 // логики; дальше этот файл будет разбит на модули (см. план переноса).
 import Logic from '../engine/Logic.js';
 import { LEVELS, MAPS, ALL_NAMES } from '../levels/index.js';
+import { buildGridMap } from './gridMap.js';
+import { spanIn } from './geometry.js';
+import * as save from '../storage/save.js';
 
 export default class GameLogic extends Logic {
   get MAPS() { return MAPS; }
@@ -11,127 +14,11 @@ export default class GameLogic extends Logic {
   }
   // ---- сетка-конструктор («разметка») ----
   // Детали из art/kit/, размер в пикселях сцены.
-  STAMPS = { house_red: [56, 54], house_orange: [57, 62], house_shop: [59, 48], house_cafe: [57.5, 48], house_villa: [55, 48],
-    house_green: [55, 59.5], house_blue: [58, 52.5], house_yellow: [56, 46], tree_dark: [47, 45], tree_yellow: [43, 38], tree_pine: [33, 41],
-    tree_olive: [46, 43], tree_round: [42, 40.5], tree_dark2: [41, 41], tree_light: [36, 36], pine2: [33, 38.5],
-    shrubs: [37, 35], shrubs2: [35, 32], flowers: [36, 36], flowers2: [37, 36], gazebo: [82, 69], pond: [176, 98],
-    fountain: [76, 79], shelter: [103, 40], bench: [32.5, 20], busstop: [177, 65.5], busstop_v: [65.5, 168] };
-  // Карта из сетки: куски дороги по соседям, декор, и линия движения автобуса
-  // по списку клеток маршрута (повороты скругляются дугой в клетке).
+  // Карта из сетки строится один раз на уровень (см. gridMap.js)
   gridMap(n, m) {
     this._gridMaps = this._gridMaps || {};
-    if (this._gridMaps[n]) return this._gridMaps[n];
-    const G = m.grid, cs = G.cell, rows = G.rows, H = rows.length, W = rows[0].length;
-    const road = (c, r) => r >= 0 && r < H && c >= 0 && c < W && rows[r][c] === '#';
-    const center = (c, r) => [G.x0 + c * cs + cs / 2, G.y0 + r * cs + cs / 2];
-    const tiles = [], T = (o) => Object.assign({ img: 'none', bg: 'transparent', br: '0', bs: '100% 100%', rep: 'no-repeat', clip: 'none' }, o);
-    // тропинки: ломаные из горизонтальных и вертикальных отрезков, ширина 14px
-    const pw = 14;
-    const pathTiles = (line, list) => { for (let i = 1; i < line.length; i++) {
-      const [x1, y1] = line[i - 1], [x2, y2] = line[i];
-      if (y1 === y2) list.push(T({ x: Math.min(x1, x2) - pw / 2, y: y1 - pw / 2, w: Math.abs(x2 - x1) + pw, h: pw, img: 'url(art/kit/path_h.webp)', bs: '47px 14px', rep: 'repeat-x', br: '3px' }));
-      else list.push(T({ x: x1 - pw / 2, y: Math.min(y1, y2) - pw / 2, w: pw, h: Math.abs(y2 - y1) + pw, img: 'url(art/kit/path_v.webp)', bs: '14px 47px', rep: 'repeat-y', br: '3px' }));
-    } };
-    // {pts, over: true} — тропинка поверх декора (например, ведёт на картинку остановки)
-    const overPaths = [];
-    for (const line of (G.paths || [])) Array.isArray(line[0]) ? pathTiles(line, tiles) : pathTiles(line.pts, line.over ? overPaths : tiles);
-    for (let r = 0; r < H; r++) for (let c = 0; c < W; c++) {
-      if (!road(c, r)) continue;
-      // дорога у края карты уходит за край
-      const nb = [road(c, r - 1) || (r === 0 && road(c, r + 1)), road(c + 1, r) || (c === W - 1 && road(c - 1, r)),
-        road(c, r + 1) || (r === H - 1 && road(c, r - 1)), road(c - 1, r) || (c === 0 && road(c + 1, r))];
-      const mask = nb.map(v => v ? 1 : 0).join('');
-      tiles.push(T({ x: G.x0 + c * cs, y: G.y0 + r * cs, w: cs, h: cs, img: 'url(art/kit/road_' + mask + '.webp)' }));
-    }
-    // автобусные карманы: асфальт расширяется к платформе со скосами на въезде и выезде
-    for (const b of (G.bays || [])) {
-      if (b.draw === false) continue;
-      const e = b.cy + 19, D = b.depth || 10, tp = b.taper || 25;
-      tiles.push(T({ x: b.x1 - tp - 6, y: e + 5, w: b.x2 - b.x1 + 2 * tp + 12, h: D, bg: '#c8c0af' }));
-      tiles.push(T({ x: b.x1 - tp, y: e - 4.5, w: b.x2 - b.x1 + 2 * tp, h: D + 4.5, bg: '#4c4d4d',
-        clip: 'polygon(0 0, 100% 0, calc(100% - ' + tp + 'px) 100%, ' + tp + 'px 100%)' }));
-      tiles.push(T({ x: b.x1, y: e + D - 2, w: b.x2 - b.x1, h: 2, bg: '#e2b33c' }));
-    }
-    for (const d of (G.pave || [])) tiles.push(T({ x: d[0], y: d[1], w: d[2], h: d[3], bg: '#c8c0ae', br: '2px' }));
-    // пешеходные переходы: [x1, x2, y, 'v'] через вертикальную дорогу, [y1, y2, x, 'h'] через горизонтальную
-    for (const z of (G.zebras || [])) for (let v = z[0] + 2; v + 3 <= z[1] - 1; v += 6)
-      tiles.push(T(z[3] === 'v' ? { x: v, y: z[2] - 6, w: 3, h: 12, bg: '#efece2', br: '1px' } : { x: z[2] - 6, y: v, w: 12, h: 3, bg: '#efece2', br: '1px' }));
-    for (const d of (G.decor || [])) {
-      const sz = this.STAMPS[d[0]]; if (!sz) continue;
-      tiles.push(T({ x: Math.round(d[1] - sz[0] / 2), y: Math.round(d[2] - sz[1] / 2), w: sz[0], h: sz[1], img: 'url(art/kit/' + d[0] + '.webp)' }));
-    }
-    tiles.push(...overPaths);
-    // маршруты: узлы стоят на одних и тех же индексах во всех маршрутах (IDX общий)
-    const K = 40, routes = {}, idx = {};
-    const cellOf = w => typeof w[0] === 'string' ? w.slice(1) : w;
-    for (const name of Object.keys(G.routes)) {
-      const wps = G.routes[name], pts = [], tags = [];
-      for (let i = 0; i < wps.length; i++) {
-        const cr = cellOf(wps[i]), p = center(cr[0], cr[1]), label = typeof wps[i][0] === 'string' ? wps[i][0] : null;
-        let din = null, dout = null;
-        if (i > 0 && i < wps.length - 1) {
-          const pc = cellOf(wps[i - 1]), nc = cellOf(wps[i + 1]);
-          din = [Math.sign(cr[0] - pc[0]), Math.sign(cr[1] - pc[1])];
-          dout = [Math.sign(nc[0] - cr[0]), Math.sign(nc[1] - cr[1])];
-        }
-        if (!din || (din[0] === dout[0] && din[1] === dout[1])) {
-          if (label) tags.push([label, pts.length]);
-          pts.push(p);
-          continue;
-        }
-        // поворот: четверть окружности от входа в клетку до выхода, вокруг угла клетки
-        const h = cs / 2, corner = [p[0] + (dout[0] - din[0]) * h, p[1] + (dout[1] - din[1]) * h];
-        const a = [-dout[0] * h, -dout[1] * h], b = [din[0] * h, din[1] * h];
-        if (label) tags.push([label, pts.length]);
-        for (let k = 0; k <= 8; k++) {
-          const t = k / 8 * Math.PI / 2;
-          pts.push([corner[0] + a[0] * Math.cos(t) + b[0] * Math.sin(t), corner[1] + a[1] * Math.cos(t) + b[1] * Math.sin(t)]);
-        }
-      }
-      const res = [];
-      for (let t = 0; t < tags.length - 1; t++) {
-        const seg = this.resample(pts.slice(tags[t][1], tags[t + 1][1] + 1), K);
-        if (t) seg.shift();
-        res.push(...seg);
-        idx[tags[t][0]] = t * K;
-      }
-      idx[tags[tags.length - 1][0]] = (tags.length - 1) * K;
-      routes[name] = res;
-    }
-    // полный автобус в карман не заезжает: копия каждого маршрута без карманов
-    for (const k of Object.keys(routes)) routes[k + '~'] = routes[k];
-    // в кармане линия движения плавно смещается к бордюру и возвращается обратно
-    for (const b of (G.bays || [])) for (const rn of [].concat(b.route)) {
-      const r = routes[rn]; if (!r) continue;
-      const tp = b.ramp || (b.taper || 25) + 5, off = b.shift || 10;
-      routes[rn] = r.map(p => {
-        const v = b.axis === 'v';
-        if (Math.abs(v ? p[0] - b.cx : p[1] - b.cy) > 2) return p;
-        const x = v ? p[1] : p[0];
-        let k = x < b.x1 - tp ? 0 : x < b.x1 ? (x - (b.x1 - tp)) / tp : x <= b.x2 ? 1 : x < b.x2 + tp ? 1 - (x - b.x2) / tp : 0;
-        k = k * k * (3 - 2 * k);
-        return v ? [p[0] + off * k, p[1]] : [p[0], p[1] + off * k];
-      });
-    }
-    // без маршрута «вверх» автобус по умолчанию стоит на прямом маршруте
-    if (!routes.up && routes.mid) routes.up = routes.mid;
-    const out = Object.assign({}, m, routes, { idx, tiles, extraRoutes: Object.keys(routes).filter(k => !k.endsWith('~') && !['up', 'down', 'mid', 'downLeft'].includes(k)) });
-    this._gridMaps[n] = out;
-    return out;
-  }
-  // n+1 точек на равных расстояниях вдоль ломаной
-  resample(pts, n) {
-    const cum = [0];
-    for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
-    const total = cum[cum.length - 1], out = [];
-    let j = 1;
-    for (let k = 0; k <= n; k++) {
-      const d = total * k / n;
-      while (j < pts.length - 1 && cum[j] < d) j++;
-      const t = (d - cum[j - 1]) / ((cum[j] - cum[j - 1]) || 1);
-      out.push([pts[j - 1][0] + (pts[j][0] - pts[j - 1][0]) * t, pts[j - 1][1] + (pts[j][1] - pts[j - 1][1]) * t]);
-    }
-    return out;
+    if (!this._gridMaps[n]) this._gridMaps[n] = buildGridMap(m);
+    return this._gridMaps[n];
   }
   get curMap() { return this.map(this.state && this.state.g ? this.state.g.level : 1); }
   get ROUTES() {
@@ -166,28 +53,26 @@ export default class GameLogic extends Logic {
   opts = this.loadOpts();
   // настройки и открытые уровни хранятся в этом браузере, как монеты и подсказки
   loadOpts() {
-    const def = { stopLines: true, stopNames: true, loadBadge: true, autopause: true, bigFont: false, busShadow: true, colorMarks: false };
-    try { const o = JSON.parse(localStorage.getItem('busdisp.opts') || '{}'); for (const k of Object.keys(def)) if (typeof o[k] === 'boolean') def[k] = o[k]; } catch (e) {}
-    return def;
+    return save.loadOpts({ stopLines: true, stopNames: true, loadBadge: true, autopause: true, bigFont: false, busShadow: true, colorMarks: false });
   }
   savedUnlocked() {
-    if (this._unl == null) { try { this._unl = Math.max(1, Math.floor(+localStorage.getItem('busdisp.unlocked') || 1)); } catch (e) { this._unl = 1; } }
+    if (this._unl == null) this._unl = save.loadUnlocked();
     return this._unl;
   }
   saveUnlocked(n) {
     if (n === this.savedUnlocked()) return;
     this._unl = n;
-    try { localStorage.setItem('busdisp.unlocked', String(n)); } catch (e) {}
+    save.saveUnlocked(n);
   }
   // лучшие результаты по уровням: { [уровень]: { stars, trips, timeLeft } }
   bestAll() {
-    if (this._best == null) { try { this._best = JSON.parse(localStorage.getItem('busdisp.best') || '{}') || {}; } catch (e) { this._best = {}; } }
+    if (this._best == null) this._best = save.loadBest();
     return this._best;
   }
   best(lv) { return this.bestAll()[lv] || null; }
   saveBest(all) {
     this._best = all;
-    try { localStorage.setItem('busdisp.best', JSON.stringify(all)); } catch (e) {}
+    save.saveBest(all);
   }
   // победа: запоминаем лучший результат и даём 50 монет за каждую новую звезду
   recordWin(g) {
@@ -224,7 +109,7 @@ export default class GameLogic extends Logic {
   }
   toggleOption(key) {
     this.opts = Object.assign({}, this.opts, { [key]: !this.opts[key] });
-    try { localStorage.setItem('busdisp.opts', JSON.stringify(this.opts)); } catch (e) {}
+    save.saveOpts(this.opts);
     this.forceUpdate();
   }
   openAdmin() {
@@ -348,13 +233,13 @@ export default class GameLogic extends Logic {
     return { leftCol: left, busCol: this.pickColor(left, m.busColors), nextCol: this.pickColor(left, m.busColors) };
   }
   // ---- монеты: копятся между уровнями (в этом браузере) ----
-  coinsTotal() { if (this._coins == null) { try { this._coins = +localStorage.getItem('busdisp.coins') || 0; } catch (e) { this._coins = 0; } } return this._coins; }
+  coinsTotal() { if (this._coins == null) this._coins = save.loadCoins(); return this._coins; }
   addCoins(n, key) {
     this._coinKeys = this._coinKeys || {};
     if (this._coinKeys[key]) return;
     this._coinKeys[key] = 1;
     this._coins = this.coinsTotal() + n;
-    try { localStorage.setItem('busdisp.coins', String(this._coins)); } catch (e) {}
+    save.saveCoins(this._coins);
   }
   get speed() { return this.props.busSpeed ?? 210; }
   limit(lv) { return this.props.roundSeconds ?? this.level(lv || (this.state.g ? this.state.g.level : 1)).seconds; }
@@ -877,11 +762,11 @@ export default class GameLogic extends Logic {
   // подсказки третьего уровня: две развилки, вторая — через встречку
   tipSeen(k) {
     if ((this._tipsMem || {})[k]) return true;
-    try { return !!JSON.parse(localStorage.getItem('busdisp.tips') || '{}')[k]; } catch (e) { return false; }
+    return save.isTipSeen(k);
   }
   markTip(k) {
     this._tipsMem = Object.assign({}, this._tipsMem, { [k]: 1 });
-    try { const o = JSON.parse(localStorage.getItem('busdisp.tips') || '{}'); o[k] = 1; localStorage.setItem('busdisp.tips', JSON.stringify(o)); } catch (e) {}
+    save.markTipSeen(k);
   }
   // четвёртый уровень: один раз объясняем цвета
   tutorial4(g, off) {
@@ -920,19 +805,6 @@ export default class GameLogic extends Logic {
     const G = this.curMap.grid;
     return ((G && G.zebras) || []).map(z => z[3] === 'v' ? [z[0] - 3, z[2] - 7, z[1] + 3, z[2] + 7] : [z[2] - 7, z[0] - 3, z[2] + 7, z[1] + 3]);
   }
-  // где ломаная входит в прямоугольник и выходит из него: [от, до] в пикселях пути
-  spanIn(pts, r) {
-    let d = 0, a = null, b = null;
-    for (let i = 1; i < pts.length; i++) {
-      const p = pts[i - 1], q = pts[i], L = Math.hypot(q[0] - p[0], q[1] - p[1]), n = Math.max(1, Math.ceil(L));
-      for (let k = 0; k <= n; k++) {
-        const x = p[0] + (q[0] - p[0]) * k / n, y = p[1] + (q[1] - p[1]) * k / n;
-        if (x >= r[0] && x <= r[2] && y >= r[1] && y <= r[3]) { if (a == null) a = d + L * k / n; b = d + L * k / n; }
-      }
-      d += L;
-    }
-    return a == null ? null : [a, b];
-  }
   // участки маршрута автобуса, проходящие по «зебрам»
   busZebra(dir) {
     // кэш по карте: данные уровней заморожены, поэтому храним его в самой игре
@@ -940,7 +812,7 @@ export default class GameLogic extends Logic {
     this._zebraCache = this._zebraCache || new WeakMap();
     let zs = this._zebraCache.get(m);
     if (!zs) this._zebraCache.set(m, zs = {});
-    if (!zs[dir]) zs[dir] = this.zebraRects().map(r => this.spanIn(this.lanePts(dir), r)).filter(Boolean);
+    if (!zs[dir]) zs[dir] = this.zebraRects().map(r => spanIn(this.lanePts(dir), r)).filter(Boolean);
     return zs[dir];
   }
   // кто-то из пешеходов будет на переходе в промежутке [t1, t2]?
@@ -1030,11 +902,11 @@ export default class GameLogic extends Logic {
       let len = 0; for (let i = 1; i < pts.length; i++) len += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
       const dur = sp.speed ? Math.round(len / sp.speed * 1000) : sp.walk;
       // время на «зебре»: автобус уступит; а если автобус уже едет через переход — человек подождёт дома
-      const wins = this.zebraRects().map(r => this.spanIn(pts, r)).filter(Boolean)
+      const wins = this.zebraRects().map(r => spanIn(pts, r)).filter(Boolean)
         .map(z => ({ from: now + z[0] / len * dur, to: now + z[1] / len * dur, runId: g.runId }));
       if (wins.length && (g.hold || (this.busZ && wins.some(z => z.from < this.busZ.to + 300 && z.to > this.busZ.from - 300)))) continue;
       const rects = this.zebraRects();
-      if (rects.some(r => { const z = this.spanIn(pts, r); return z && this.carOnZebra(r, now + z[0] / len * dur, now + z[1] / len * dur); })) continue;
+      if (rects.some(r => { const z = spanIn(pts, r); return z && this.carOnZebra(r, now + z[0] / len * dur, now + z[1] / len * dur); })) continue;
       this.zWin = (this.zWin || []).concat(wins);
       const hs = cfg.houses, col = hs && hs[k % hs.length].c;
       const w = { active: true, gen: g.walkers[wi].gen + 1, stop, path, dur, c: col };
