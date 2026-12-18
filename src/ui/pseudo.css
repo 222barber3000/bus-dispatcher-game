@@ -1,14 +1,21 @@
 /* Стили наведения и нажатия (раньше атрибуты style-hover / style-active). */
+/* Подсветка при наведении — только там, где есть мышь: на телефоне после касания
+   кнопка иначе «залипает» подсвеченной. */
+@media (hover: hover) {
+  .hover-2:hover { background:#fff !important; }
+  .hover-3:hover { background:#f0ae48 !important; }
+  .hover-5:hover { border-color:#2f9bab !important; color:#2f7f8c !important; }
+  .hover-6:hover { background:rgba(27,36,29,.12) !important; color:#6b675c !important; }
+  .hover-7:hover { background:#33453a !important; }
+  .hover-8:hover { background:#4cb26b !important; }
+  .hover-9:hover { border-color:#2f9bab !important; }
+  .hover-10:hover { transform:translateY(-2px) !important; }
+}
 .press-1:active { transform:translateY(2px) !important; }
-.hover-2:hover { background:#fff !important; }
-.hover-3:hover { background:#f0ae48 !important; }
+/* Невидимая зона нажатия вокруг стрелок и кнопки «ехать»: картинка 26–30 точек,
+   а попасть можно в 46–50, это удобнее для пальца. Внешне кнопки не меняются. */
+.press-1::after { content:''; position:absolute; inset:-10px; }
 .press-4:active { transform:translateY(3px) !important; box-shadow:0 2px 0 #c07f24 !important; }
-.hover-5:hover { border-color:#2f9bab !important; color:#2f7f8c !important; }
-.hover-6:hover { background:rgba(27,36,29,.12) !important; color:#6b675c !important; }
-.hover-7:hover { background:#33453a !important; }
-.hover-8:hover { background:#4cb26b !important; }
-.hover-9:hover { border-color:#2f9bab !important; }
-.hover-10:hover { transform:translateY(-2px) !important; }
 
 /* Единый стиль кнопок, как у «ИГРАТЬ»: цветная лицевая часть и подложка снизу,
    при нажатии кнопка «проседает». Цвет задаёт модификатор btn-*. */
@@ -16,7 +23,7 @@
   display:flex; align-items:center; justify-content:center; gap:6px; box-sizing:border-box;
   background:var(--face); color:var(--ink); border:2px solid var(--line); box-shadow:0 var(--d) 0 var(--edge);
   cursor:pointer; user-select:none; transition:transform .06s, box-shadow .06s, background .12s; }
-.btn:hover { background:var(--hover); }
+@media (hover: hover) { .btn:hover { background:var(--hover); } }
 .btn:active { transform:translateY(calc(var(--d) - 1px)); box-shadow:0 1px 0 var(--edge); }
 .btn-sm { --d:3px; }
 .btn-primary { --face:#e8a33d; --hover:#f0ae48; --edge:#c07f24; --line:#e8a33d; --ink:#22190a; }

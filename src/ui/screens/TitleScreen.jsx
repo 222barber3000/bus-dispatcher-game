@@ -2,6 +2,7 @@
 import { show } from '../helpers.js';
 import VolumeControl from '../VolumeControl.jsx';
 import HeroBus from './HeroBus.jsx';
+import FullscreenButton from '../stage/FullscreenButton.jsx';
 
 export default function TitleScreen({ g }) {
   return (
@@ -50,7 +51,8 @@ export default function TitleScreen({ g }) {
                 {show(g?.progressLabel)}
               </div>
             </div>
-            <div style={{ position: "absolute", right: "18px", top: "14px", zIndex: "11" }}>
+            <div style={{ position: "absolute", right: "18px", top: "14px", zIndex: "11", display: "flex", gap: "8px" }}>
+              <FullscreenButton />
               <VolumeControl g={g} where="title" variant="play" />
             </div>
           </div>

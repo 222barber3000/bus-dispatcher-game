@@ -2,6 +2,7 @@
 import { Fragment } from 'react';
 import { show, each } from '../helpers.js';
 import VolumeControl from '../VolumeControl.jsx';
+import FullscreenButton from '../stage/FullscreenButton.jsx';
 
 export default function Settings({ g }) {
   return (
@@ -22,6 +23,7 @@ export default function Settings({ g }) {
                 </div>
               </div>
               <div style={{ flex: "1" }}></div>
+              <FullscreenButton compact />
               <VolumeControl g={g} where="settings" compact />
               <div className="btn btn-light btn-sm" onClick={g?.onExit} style={{ height: "34px", padding: "0 14px", borderRadius: "11px", font: "800 9.6px/1 Onest" }}>
                 ⌂ ГЛАВНОЕ МЕНЮ
