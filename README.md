@@ -1,7 +1,7 @@
 # Bus Dispatcher — игра «Автобус»
 
 Браузерная игра на React, собирается с помощью [Vite](https://vite.dev).
-Изначально сделана в Claude Design, сейчас переносится на обычную модульную структуру.
+Изначально сделана в Claude Design, затем перенесена на обычную модульную структуру.
 
 ## Как запустить
 
@@ -49,14 +49,21 @@
 - `src/engine/` — связка логики с React.
 - `src/styles/global.css` — общие стили и анимации.
 - `public/art/` — спрайты и фоны. Папки `b/`, `park/`, `tiles/` — заготовки, в игре пока не используются.
-- `public/legacy.dc.html` и `public/support.js` — старая версия из Claude Design, оставлена для
-  сравнения (http://localhost:5173/legacy.dc.html). Будет удалена в конце переноса.
 - `tools/` — скрипты, которыми собиралась карта 1-го уровня в Claude Design.
 - `tests/unit/` — тесты (Vitest), `tests/smoke.mjs` — автопроверка запуска.
 
 ## Проверка перед слиянием
 
+На каждом PR GitHub сам запускает тесты, сборку и автопроверку уровней (вкладка Checks в PR,
+настройка в `.github/workflows/check.yml`). Если проверка красная, PR сливать не стоит.
+Локально то же самое: 
 `npm test`, `npm run smoke` и список ручной проверки: [docs/manual-checklist.md](docs/manual-checklist.md).
+
+## Где поиграть
+
+После каждого слияния в main игра сама публикуется на GitHub Pages:
+https://222barber3000.github.io/bus-dispatcher-game/ (настройка в `.github/workflows/deploy.yml`).
+Обновление появляется через 1–2 минуты после слияния.
 
 Не включены в репозиторий: крупные исходные спрайт-листы (art/tiles/src-*, ground-*, tex-*,
 art/blocks/, черновики art/_*.png, level*-base/map) и исходные картинки (~150 МБ). Игре они не нужны.
