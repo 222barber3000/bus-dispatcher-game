@@ -1,0 +1,271 @@
+// Пассажиры: цвета, появление у домов, путь к остановке, очереди и посадка.
+// Методы подключаются к GameLogic (см. GameLogic.js), внутри них this — это игра.
+import { spanIn } from '../geometry.js';
+
+export default {
+  // future: per-stop colours in the map config (stopColors: { a: 'red', ... }); default all yellow
+  paxSprite(stop) { return this.paxImg(this.paxColor(stop)); },
+  // картинки пассажира и автобуса; в режиме «Значки цветов» — копии с фигурой (tools/make-color-marks.py)
+  paxImg(c) { return 'url(art/' + (this.opts.colorMarks ? 'mark/' : '') + 'pax-td-' + c + '.png)'; },
+  busImg(c, open) { return 'art/' + (this.opts.colorMarks ? 'mark/' : '') + 'bus-td' + (open ? '-open' : '') + this.busSuffix(c) + '.png'; },
+  paxColor(stop) { const m = this.curMap; return (m.stopColors && m.stopColors[stop]) || 'yellow'; },
+  get busColor() { return this.curMap.busColors ? ((this.state.g && this.state.g.busCol) || this.curMap.busColors[0]) : (this.curMap.busColor || 'yellow'); },
+  get mixed() { return !!this.curMap.mixed; },
+  // перекрашенные картинки автобуса: жёлтый — исходный
+  busSuffix(c) { return c === 'red' ? '-red' : c === 'blue' ? '-blue' : ''; },
+  // остановка, к которой относится узел маршрута ('d' — остановка после слияния дорог)
+  stopOf(node) { return node === 'd' ? (this.curMap.dStop || 'a') : node; },
+  // цвет автобуса: случайный, чаще тот, кого ещё больше ждёт
+  pickColor(left, cols) {
+    const alive = cols.filter(c => (left[c] || 0) > 0), pool = alive.length ? alive : cols;
+    let tot = 0; for (const c of pool) tot += Math.max(1, left[c] || 0);
+    let r = Math.random() * tot;
+    for (const c of pool) { r -= Math.max(1, left[c] || 0); if (r <= 0) return c; }
+    return pool[pool.length - 1];
+  },
+  initColors(level, crowd) {
+    const m = this.map(level);
+    if (!m.busColors) return { leftCol: {}, busCol: null, nextCol: null };
+    const left = {};
+    for (const st of ['a', 'b', 'c']) {
+      const h = m.spawn && m.spawn[st] && m.spawn[st].houses; if (!h) continue;
+      for (let k = 0; k < crowd; k++) { const c = h[k % h.length].c; left[c] = (left[c] || 0) + 1; }
+    }
+    return { leftCol: left, busCol: this.pickColor(left, m.busColors), nextCol: this.pickColor(left, m.busColors) };
+  },
+  // people leave their house one by one and walk the footpath to the platform
+  spawnTick() {
+    const g = this.state.g, sp = this.curMap.spawn;
+    if (!g || !sp || g.status !== 'play' || g.menuOpen || g.titleOpen || g.settingsOpen || g.adminOpen) return;
+    const now = Date.now();
+    this.nextSpawn = this.nextSpawn || {};
+    for (const stop of ['a', 'b', 'c']) {
+      const U = stop.toUpperCase(), cfg = sp[stop];
+      if (!cfg || !(g['pend' + U] > 0)) continue;
+      if (g['wait' + U] + g['fly' + U] >= sp.cap + (sp.pathCap || 0)) continue;
+      if (this.nextSpawn[stop + g.runId] && now < this.nextSpawn[stop + g.runId]) continue;
+      const wi = g.walkers.findIndex(w => !w.active);
+      if (wi < 0) continue;
+      this.nextSpawn[stop + g.runId] = now + sp.every;
+      const k = g['spawned' + U];
+      const pts = this.walkPts(stop, g['wait' + U] + g['fly' + U], k);
+      const path = pts.map((p, i) => (i ? 'L' : 'M') + p[0] + ' ' + p[1]).join(' ');
+      let len = 0; for (let i = 1; i < pts.length; i++) len += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+      const dur = sp.speed ? Math.round(len / sp.speed * 1000) : sp.walk;
+      // время на «зебре»: автобус уступит; а если автобус уже едет через переход — человек подождёт дома
+      const wins = this.zebraRects().map(r => spanIn(pts, r)).filter(Boolean)
+        .map(z => ({ from: now + z[0] / len * dur, to: now + z[1] / len * dur, runId: g.runId }));
+      if (wins.length && (g.hold || (this.busZ && wins.some(z => z.from < this.busZ.to + 300 && z.to > this.busZ.from - 300)))) continue;
+      const rects = this.zebraRects();
+      if (rects.some(r => { const z = spanIn(pts, r); return z && this.carOnZebra(r, now + z[0] / len * dur, now + z[1] / len * dur); })) continue;
+      this.zWin = (this.zWin || []).concat(wins);
+      const hs = cfg.houses, col = hs && hs[k % hs.length].c;
+      const w = { active: true, gen: g.walkers[wi].gen + 1, stop, path, dur, c: col };
+      const walkers = g.walkers.slice(); walkers[wi] = w;
+      const runId = g.runId, gen = w.gen;
+      this.setState({ g: Object.assign({}, g, { walkers, ['pend' + U]: g['pend' + U] - 1, ['spawned' + U]: k + 1, ['fly' + U]: g['fly' + U] + 1 }) });
+      setTimeout(() => this.walkerArrived(wi, runId, gen, stop), dur);
+      return; // one spawn per tick keeps state updates simple
+    }
+  },
+  walkerArrived(wi, runId, gen, stop) {
+    this.setState(s => {
+      const g = s.g;
+      if (!g || g.runId !== runId || !g.walkers[wi] || g.walkers[wi].gen !== gen) return null;
+      const U = stop.toUpperCase(), walkers = g.walkers.slice(), who = g.walkers[wi];
+      walkers[wi] = { active: false, gen };
+      const upd = { walkers, ['fly' + U]: g['fly' + U] - 1 };
+      if (this.mixed) {
+        const sp = this.curMap.spawn, q = (g['q' + U] || []).slice(), total = sp.cap + (sp.pathCap || 0);
+        const used = new Set(q.map(p => p.slot));
+        let slot = 0; while (used.has(slot) && slot < total) slot++;
+        q.push({ id: g.pid || 1, c: who.c, slot });
+        Object.assign(upd, { ['q' + U]: q, ['wait' + U]: q.length, pid: (g.pid || 1) + 1 });
+        return { g: Object.assign({}, g, upd) };
+      }
+      // bus already parked here with free seats: step straight in
+      const atStop = g.waiting && g.bus.node === stop && !g.boarding && g.bus.load < this.cap && g['wait' + U] === 0 && this.paxColor(stop) === this.busColor;
+      if (atStop) {
+        upd.bus = Object.assign({}, g.bus, { load: g.bus.load + 1 });
+        upd['taken' + U] = g['taken' + U] + 1;
+      } else upd['wait' + U] = g['wait' + U] + 1;
+      return { g: Object.assign({}, g, upd) };
+    }, () => { if (this.mixed) this.boardMore(); });
+  },
+  footPath(stop) {
+    const sp = this.curMap.spawn; if (!sp || !sp[stop] || !sp[stop].via) return 'M0 0';
+    const q = this.QUEUE[stop], end = this.slotPos(q, Math.floor(sp.cap / 2));
+    const pts = [sp[stop].door].concat(sp[stop].via, [[sp[stop].via[sp[stop].via.length - 1][0], end[1] + 5]]);
+    return pts.map((p, i) => (i ? 'L' : 'M') + p[0] + ' ' + p[1]).join(' ');
+  },
+  board() {
+    this.setState(s => {
+      const g = s.g;
+      if (!g.boarding) return null;
+      if (this.mixed) {
+        const stop = g.boarding, U = stop.toUpperCase(), all = g['q' + U] || [], who = all.find(p => p.id === g.boardId);
+        const q = all.filter(p => p.id !== g.boardId), lc = Object.assign({}, g.leftCol);
+        if (who) lc[who.c] = Math.max(0, (lc[who.c] || 0) - 1);
+        return { g: Object.assign({}, g, { boarding: null, boardN: 0, boardId: null, waiting: true, lastStop: { stop, n: 1 },
+          bus: { node: g.bus.node, load: g.bus.load + (who ? 1 : 0), no: g.bus.no },
+          ['q' + U]: q, ['wait' + U]: q.length, ['taken' + U]: (g['taken' + U] || 0) + 1, leftCol: lc }) };
+      }
+      const n = g.boardN, stop = g.boarding;
+      return { g: Object.assign({}, g, {
+        boarding: null, boardN: 0, waiting: true, lastStop: { stop, n },
+        bus: { node: g.bus.node, load: g.bus.load + n, no: g.bus.no },
+        waitA: stop === 'a' ? g.waitA - n : g.waitA,
+        waitB: stop === 'b' ? g.waitB - n : g.waitB,
+        takenA: stop === 'a' ? g.takenA + n : g.takenA,
+        takenB: stop === 'b' ? g.takenB + n : g.takenB,
+        waitC: stop === 'c' ? (g.waitC || 0) - n : (g.waitC || 0),
+        takenC: stop === 'c' ? (g.takenC || 0) + n : (g.takenC || 0)
+      }) };
+    }, () => this.boardMore());
+  },
+  // people who reached the platform during the boarding animation get on too
+  boardMore() {
+    const g = this.state.g;
+    if (!g || !g.waiting || g.boarding || g.moving) return;
+    const stop = this.stopOf(g.bus.node);
+    if (!['a', 'b', 'c'].includes(stop) || (this.curMap.passNodes || []).includes(g.bus.node)) return;
+    if (this.mixed) {
+      const mine = (g['q' + stop.toUpperCase()] || []).filter(p => p.c === this.busColor);
+      if (!mine.length || g.bus.load >= this.cap) return;
+      this.stopT('boardTimer');
+      this.boardTimer = this.after('boardTimer', () => { this.boardTimer = null; this.board(); }, this.STEP_MS);
+      this.setState({ g: Object.assign({}, g, { waiting: false, boarding: stop, boardN: 1, boardDelay: 0, boardId: mine[0].id }) });
+      return;
+    }
+    if (this.paxColor(stop) !== this.busColor) return;
+    const left = stop === 'a' ? g.waitA : stop === 'b' ? g.waitB : (g.waitC || 0);
+    const n = Math.min(this.cap - g.bus.load, left);
+    if (n <= 0) return;
+    this.stopT('boardTimer');
+    this.boardTimer = this.after('boardTimer', () => { this.boardTimer = null; this.board(); }, this.STEP_MS);
+    this.setState({ g: Object.assign({}, g, { waiting: false, boarding: stop, boardN: 1, boardDelay: 0 }) });
+  },
+  get QUEUE() {
+    const m = this.curMap, base = { rowGap: 4, stagger: 4, step: 11, perRow: 10, max: 50 };
+    return { a: Object.assign({}, base, m.qa), b: Object.assign({}, base, m.qb), c: Object.assign({}, base, m.qc || m.qa) };
+  },
+  // queue order -> spot: first sp.cap on the platform, the rest stand along the footpath
+  pathPoint(pq, d) {
+    for (let i = 0; i < pq.length - 1; i++) {
+      const a = pq[i], b = pq[i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      if (d <= L) return [a[0] + (b[0] - a[0]) * d / L, a[1] + (b[1] - a[1]) * d / L, i];
+      d -= L;
+    }
+    const z = pq[pq.length - 1]; return [z[0], z[1], pq.length - 2];
+  },
+  qPos(stop, i) {
+    const sp = this.curMap.spawn, q = this.QUEUE[stop];
+    if (!sp || !sp[stop] || !sp[stop].pathQ || i < sp.cap) return this.slotPos(q, i);
+    const p = this.pathPoint(sp[stop].pathQ, 6 + (i - sp.cap) * 11);
+    return [Math.round(p[0] - 5), Math.round(p[1] - 5)];
+  },
+  walkPts(stop, i, k) {
+    // several houses per stop: passengers leave them in turn
+    const sp = this.curMap.spawn, all = sp[stop], cfg = all.houses ? all.houses[(k || 0) % all.houses.length] : all;
+    const t = this.qPos(stop, i), end = [t[0] + 5, t[1] + 5];
+    if (!cfg.pathQ || i < sp.cap) return [cfg.door].concat(cfg.via, [end]);
+    const seg = this.pathPoint(cfg.pathQ, 6 + (i - sp.cap) * 11)[2];
+    // walk from the house back along the path only as far as the target spot
+    return [cfg.door].concat(cfg.pathQ.slice(seg + 1).reverse(), [end]);
+  },
+  slotPos(q, idx) {
+    const row = Math.floor(idx / q.perRow), col = idx % q.perRow;
+    const S = this.TOKEN, G = S + 1;
+    if (q.vertical) return [q.x + row * G, q.y + 2 + (q.rtl ? q.perRow - 1 - col : col) * G];
+    if (q.rtl) return [q.x + (q.perRow - 1 - col) * G + (row % 2) * Math.round(G / 2), q.y + 9 - row * G];
+    return [q.x + col * G + (row % 2) * Math.round(G / 2), q.y + 9 - row * G];
+  },
+  // world point of the bus front door (right-hand side of travel)
+  doorPt(g) {
+    const b = g.bus, dir = g.route || g.dir || 'up', iN = this.IDX[b.node];
+    if (iN == null) return null;
+    const d = Math.max(0, this.cum(dir)[iN] - this.backAt(b.node, dir));
+    const p = this.pointAt(dir, d + 3), p2 = this.pointAt(dir, d + 7);
+    const dx = p2[0] - p[0], dy = p2[1] - p[1], L = Math.hypot(dx, dy) || 1;
+    return [p[0] - dy / L * 7, p[1] + dx / L * 7];
+  },
+  queueMixed(stop) {
+    const g = this.state.g, sp = this.curMap.spawn, q = this.QUEUE[stop];
+    const total = sp.cap + (sp.pathCap || 0), people = g['q' + stop.toUpperCase()] || [];
+    const door = g.boarding === stop ? this.doorPt(g) : null, bd = g.boardDelay || 0;
+    const bySlot = {}; people.forEach((p, i) => { bySlot[p.slot] = { p, i }; });
+    const list = [];
+    for (let slot = 0; slot < total; slot++) {
+      const e = bySlot[slot], occupied = !!e;
+      const boarding = occupied && g.boarding === stop && e.p.id === g.boardId;
+      // пустое место ждёт там, где встанет следующий пришедший
+      const pos = this.qPos(stop, occupied ? Math.min(e.i, total - 1) : Math.min(people.length, total - 1)), px = pos[0], py = pos[1];
+      const spr = this.paxImg(occupied ? e.p.c : 'yellow');
+      const o = {};
+      for (let k = 1; k <= 8; k++) { o['f' + k] = spr; o['wn' + k] = 'none'; }
+      list.push(Object.assign(o, {
+        idle: spr, back: spr, left: px + 'px', top: py + 'px', opIdle: occupied ? 1 : 0, backName: 'none',
+        trans: boarding
+          ? 'transform ' + (this.STEP_MS * 0.85 / 1000).toFixed(2) + 's ease-in ' + bd + 's,opacity .12s ease ' + (bd + this.STEP_MS * 0.7 / 1000).toFixed(2) + 's'
+          : (occupied ? 'left .2s ease-out,top .2s ease-out' : 'none'),
+        arriveName: 'none', arriveDelay: '0s', sx: '0px', sy: '0px', walkDelay: '0s',
+        tx: boarding && door ? Math.round(door[0] - px - 5) + 'px' : '0px',
+        ty: boarding ? (door ? Math.round(door[1] - py - 5) : -9) + 'px' : '0px',
+        scale: boarding ? '0.6' : '1.00',
+        op: boarding || !occupied ? '0' : '1', delay: '0s', flip: 'none'
+      }));
+    }
+    return { list, extra: '' };
+  },
+  queue(stop, n, boardingN, arriving, taken) {
+    if (this.mixed && this.curMap.spawn) return this.queueMixed(stop);
+    const q = this.QUEUE[stop], shown = Math.min(n, q.max), list = [];
+    const g = this.state.g, sp = this.curMap.spawn;
+    const door = boardingN > 0 && g ? this.doorPt(g) : null, bd = g && g.boardDelay ? g.boardDelay : 0;
+    if (sp) arriving = null; // walk-ins are drawn by the walker layer
+    const total = sp ? sp.cap + (sp.pathCap || 0) : Math.min(q.max, this.props.stopCrowd ?? this.level(g ? g.level : 1).crowd);
+    const base = Math.min(taken || 0, Math.max(0, total - shown));
+    // every slot keeps its own DOM node for the whole level, so nobody is ever re-bound
+    for (let slot = 0; slot < total; slot++) {
+      // spawn maps: arrival k stands in slot k % cap; occupied = k in [taken, taken + n)
+      const i = sp ? ((slot - (taken || 0) % total) + total) % total : slot - base;
+      const occupied = i >= 0 && i < shown;
+      const who = this.PAX_SPRITE[this.paxColor(stop)] || 3;
+      const wk = who;
+      const boarding = occupied && i < boardingN;
+      // only slots added after the last count increase walk in from the house
+      const fresh = occupied && !!arriving && slot >= (arriving.from || 0);
+      // spawn maps: each node keeps its person; position follows queue order so the line steps forward
+      const pos = sp ? this.qPos(stop, Math.min(i, total - 1)) : this.slotPos(q, slot), px = pos[0], py = pos[1];
+      const rest = '1.00';
+      const e = { };
+      for (let s = 1; s <= 8; s++) {
+        e['f' + s] = this.paxSprite(stop);
+        e['wn' + s] = fresh ? 'paxw' + s : 'none';
+      }
+      list.push(Object.assign(e, {
+        idle: this.paxSprite(stop),
+        back: this.paxSprite(stop),
+        left: px + 'px', top: py + 'px',
+        opIdle: fresh || !occupied ? 0 : 1,
+        backName: 'none',
+        // boarding = step up into the bus on the spot, no walking across the platform
+        trans: boarding
+          ? 'transform ' + (this.STEP_MS * 0.85 / 1000).toFixed(2) + 's ease-in ' + bd + 's,opacity .12s ease ' + (bd + this.STEP_MS * 0.7 / 1000).toFixed(2) + 's'
+          : (sp && occupied ? 'left .2s ease-out,top .2s ease-out' : 'none'),
+        arriveName: fresh ? 'paxin' : 'none',
+        arriveDelay: fresh ? (i * 0.14).toFixed(2) + 's' : '0s',
+        sx: (fresh ? q.home[0] - px : 0) + 'px',
+        sy: (fresh ? q.home[1] - py : 0) + 'px',
+        walkDelay: fresh ? (i * 0.16).toFixed(2) + 's' : '0s',
+        tx: boarding && door ? Math.round(door[0] - px - 5) + 'px' : '0px',
+        ty: boarding ? (door ? Math.round(door[1] - py - 5) : -9) + 'px' : '0px',
+        scale: boarding ? '0.6' : rest,
+        op: boarding || !occupied ? '0' : '1',
+        delay: boarding ? (i * 0.16).toFixed(2) + 's' : '0s',
+        flip: 'none'
+      }));
+    }
+    return { list, extra: n > total ? '+' + (n - total) + ' ждут' : '' };
+  },
+};

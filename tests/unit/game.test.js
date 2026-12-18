@@ -1,0 +1,46 @@
+import { describe, it, expect } from 'vitest';
+import GameLogic from '../../src/game/GameLogic.js';
+import { DEFAULT_PROPS } from '../../src/game/constants.js';
+import { LEVELS } from '../../src/levels/index.js';
+
+// Игру можно создать без браузера: проверяем начальное состояние и правила уровней.
+const game = () => new GameLogic({ ...DEFAULT_PROPS });
+
+describe('GameLogic', () => {
+  it('методы из всех тематических файлов подключены', () => {
+    const g = game();
+    for (const m of ['advance', 'trafficTick', 'busZebra', 'queue', 'tutorial2', 'recordWin', 'openMenu', 'renderVals']) {
+      expect(typeof g[m], m).toBe('function');
+    }
+  });
+
+  it('новая игра начинается с уровня 1, у въезда в тоннель, с пустым автобусом', () => {
+    const { g } = game().state;
+    expect(g.level).toBe(1);
+    expect(g.bus).toEqual({ node: 'IN', load: 0, no: 1 });
+    expect(g.status).toBe('play');
+  });
+
+  it('вместимость автобуса и цели уровней', () => {
+    const g = game();
+    expect(g.cap).toBe(8);
+    expect(g.goalOf(1)).toBe(16);
+    expect(g.goalOf(2)).toBe(30);
+    expect(g.goalOf(3)).toBe(60);
+    expect(g.goalOf(4)).toBe(45);
+  });
+
+  it('время уровня берётся из файла уровня', () => {
+    const g = game();
+    LEVELS.forEach(l => expect(g.limit(l.n)).toBe(l.seconds));
+  });
+
+  it('у каждого уровня строится карта с маршрутами и индексами узлов', () => {
+    const g = game();
+    for (const l of LEVELS) {
+      const m = g.map(l.n);
+      expect(m.up.length, l.name).toBeGreaterThan(1);
+      expect(m.idx || g.DEFAULT_IDX).toHaveProperty('OUT');
+    }
+  });
+});

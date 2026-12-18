@@ -1,0 +1,224 @@
+// Подготовка значений для экрана (GameView): всё, что нужно нарисовать в текущий момент.
+// Методы подключаются к GameLogic (см. GameLogic.js), внутри них this — это игра.
+
+export default {
+  renderVals() {
+    if (!this.spawner) this.spawner = setInterval(() => { this.spawnTick(); this.trafficTick(); }, 100);
+    const g = this.state.g, goal = this.goal;
+    const playing = g.status === 'play' && !g.menuOpen && !g.titleOpen && !g.settingsOpen && !g.adminOpen;
+    this.trackPlay(playing);
+    if (playing) this.thawBus(); else if (g.status === 'play') this.freezeBus();
+    const CAR_FILTER = { red: 'none', blue: 'hue-rotate(205deg) saturate(1.1)', green: 'hue-rotate(110deg) saturate(.9)', yellow: 'hue-rotate(45deg) brightness(1.15)' };
+    const carList = this.curMap.cars && this.cars && this._carRun === g.runId ? this.cars.map(c => {
+      const v = c.axis === 'v', back = (c.x1 || 0) < (c.x0 || 0);
+      return { left: v ? c.lane : 0, top: v ? 0 : (c.lane || 0), x0: c.x0 || 0, x1: c.x1 || 0,
+        rest: (v ? 'translateY' : 'translateX') + '(-200px)', op: c.active ? 1 : 0,
+        anim: c.active ? (v ? 'carrunY' : 'carrun') + (c.gen % 2) : 'none', dur: ((c.ms || 1000) / 1000).toFixed(2) + 's',
+        rot: v ? (back ? '-90deg' : '90deg') : (back ? '180deg' : '0deg'), filter: CAR_FILTER[c.color] || 'none' };
+    }) : [];
+    const xf = g.waiting && g.status === 'play' ? this.exitFork(g.bus.node, g.route) : null, xd = xf && playing ? this.exitDangers(g) : {};
+    const XIMG = { S: ['art/btn-down.png', '90deg'], E: ['art/btn-down.png', '90deg'], U: ['art/btn-down.png', '0deg'], D: ['art/btn-up.png', '0deg'] };
+    const exitBtns = xf ? Object.keys(xf.opts).map(k => ({ x: xf.btn[k][0], y: xf.btn[k][1], img: XIMG[k][0], rot: XIMG[k][1],
+      dangerOp: xd[k] ? 1 : 0, tint: xd[k] ? 'hue-rotate(-58deg) saturate(3.2) brightness(.9)' : '', pick: () => this.go('x' + k) })) : [];
+    const names = ['Спальный район','Заводская окраина','Старый центр','Мост через реку','Рынок','Промзона','Университет','Кольцо','Аэропорт','Ночная смена'];
+    const levels = names.map((name, i) => {
+      const n = i + 1, locked = n > 2, done = n === 1, k = 4 + n * 2;
+      return { n, name, goalLabel: (goal + (n - 1) * 10) + ' пас.',
+        mapUp: 'M0 44 L' + (30 + n) + ' 44 L' + k * 8 + ' 14 L110 14 L150 44',
+        mapDown: 'M' + (30 + n) + ' 44 L' + k * 7 + ' 62 L108 62 L150 44',
+        veil: locked ? 'rgba(27,36,29,.42)' : 'transparent',
+        lockIcon: locked ? '🔒' : '',
+        starLabel: done ? '★★☆' : locked ? '' : 'НОВЫЙ',
+        starColor: done ? '#e8a33d' : '#3f9b5c' };
+    });
+    const settings = [
+      { name:'Звук', hint:'двигатели, двери', on:true },
+      { name:'Музыка', hint:'фон смены', on:true },
+      { name:'Вибрация', hint:'на смене маршрута', on:false },
+      { name:'Подсказки', hint:'стрелки на стоп-линии', on:true },
+      { name:'Автопауза', hint:'при выходе из игры', on:true },
+      { name:'Крупный шрифт', hint:'для мелких экранов', on:false }
+    ].map(s => ({ name: s.name, hint: s.hint, trackBg: s.on ? '#3f9b5c' : '#d9d5c8', knobLeft: s.on ? '23px' : '3px' }));
+    const sr = this.starsOf(g), minTrips = sr.minTrips, trips = sr.trips;
+    const starStr = n => '★'.repeat(n) + '☆'.repeat(3 - n);
+    const stars = starStr(sr.count);
+    const fmtTime = t => Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0');
+    const bestNow = this.best(g.level || 1);
+    const plural = (n, a, b, c) => { const m10 = n % 10, m100 = n % 100; return m10 === 1 && m100 !== 11 ? a : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? b : c; };
+    const tripsTxtOf = n => n + ' ' + plural(n, 'рейс', 'рейса', 'рейсов');
+    const tripsTxt = tripsTxtOf(trips);
+    const nextCfg = this.level(g.level + 1);
+    const nextTxt = nextCfg ? this.goalOf(g.level + 1) + ' пас. за ' + Math.round(nextCfg.seconds / 60) + ' мин.' : '';
+    return { levels, settings, g: {
+      delivered: g.delivered, goal, waitA: g.waitA, waitB: g.waitB,
+      pct: Math.min(100, Math.round(g.delivered / goal * 100)) + '%',
+      queueA: this.queue('a', g.waitA, g.boarding === 'a' ? g.boardN : 0, g.arriving && g.arriving.stop === 'a' ? g.arriving : null, g.takenA),
+      queueB: this.queue('b', g.waitB, g.boarding === 'b' ? g.boardN : 0, g.arriving && g.arriving.stop === 'b' ? g.arriving : null, g.takenB),
+      queueC: this.curMap.qc ? this.queue('c', g.waitC || 0, g.boarding === 'c' ? g.boardN : 0, null, g.takenC || 0) : { list: [], extra: '' },
+      waitC: g.waitC || 0,
+      hasMid: !!this.curMap.mid,
+      hasUp: !this.curMap.noUp,
+      trafficOn: !!this.curMap.traffic,
+      carY: this.curMap.traffic ? this.curMap.traffic.y : 0,
+      carPlay: (g.status !== 'play' || g.menuOpen || g.titleOpen || g.settingsOpen || g.adminOpen) ? 'paused' : 'running',
+      spawnOn: !!this.curMap.spawn,
+      // значки над домами убраны
+      houseBadges: false ? ['a', 'b', 'c'].filter(k => this.curMap.spawn[k]).flatMap(k => (this.curMap.spawn[k].houses || [this.curMap.spawn[k]]).filter(h => h.badge).map(h => [k, h])).map(([k, h]) => ({
+        x: h.badge[0], y: h.badge[1],
+        color: ({ yellow: '#f2c14e', red: '#e8524a', blue: '#3d8fe0', green: '#45b864', purple: '#9b5de5' })[this.paxColor(k)] || '#f2c14e',
+        sprite: this.paxSprite(k) })) : [],
+      footA: this.footPath('a'), footB: this.footPath('b'),
+      walkers: (this.curMap.spawn && g.walkers ? g.walkers : []).map(w => ({
+        path: w.path || 'M0 0', op: w.active ? 1 : 0,
+        anim: w.active ? 'paxwalk' + (w.gen % 2) : 'none',
+        step: w.active ? 'paxstep' : 'none',
+        dur: ((w.dur || (this.curMap.spawn && this.curMap.spawn.walk) || 2600) / 1000) + 's',
+        sprite: w.c ? this.paxImg(w.c) : this.paxSprite(w.stop || 'a') })),
+      goRot: (this.curMap.goRotBy && this.curMap.goRotBy[g.bus.node === 'j2' ? 'j2_' + g.route : g.bus.node]) || this.curMap.goRot || '0deg',
+      arrowMidX: (this.curMap.arrowMid || [-99, -99])[0], arrowMidY: (this.curMap.arrowMid || [-99, -99])[1],
+      midRot: this.curMap.midRot || '-90deg',
+      nameCX: (this.curMap.nameC || [-200, -200])[0], nameCY: (this.curMap.nameC || [-200, -200])[1],
+      nameCShow: this.curMap.nameC && this.opts.stopNames ? 1 : 0,
+      buses: [this.busView(g)],
+      slA: g.waiting && g.bus.node === 'j1' ? 1 : 0,
+      slB: g.waiting && g.bus.node === 'j2' ? 1 : 0,
+      waitingUp: g.waiting && g.bus.node === 'j1',
+      arrowW: this.curMap.arrowW || 26,
+      arrowX: this.curMap.arrow[0],
+      arrowUpY: this.curMap.arrow[1],
+      arrowDownY: this.curMap.arrowDown ? this.curMap.arrowDown[1] : (this.curMap.arrow[2]),
+      bgUrl: this.curMap.bg ? 'url(' + this.curMap.bg + ')' : 'none',
+      grassUrl: this.curMap.grid ? 'url(art/kit/grass.webp)' : 'none',
+      mapTiles: this.curMap.tiles || [],
+      cars: carList,
+      coins: this.coinsTotal(), coinPopN: g.coinPop ? g.coinPop.n : 0, coinAnim: g.coinPop ? 'coinpop' + (g.coinPop.k % 2) : 'none',
+      nextShow: !!this.curMap.busColors, nextImg: this.busImg(g.nextCol),
+      coinsLine: g.coinsRun ? '+' + g.coinsRun + ' монет за уровень' + (g.starBonus ? ' (из них ' + g.starBonus + ' за новые звёзды)' : '') : '',
+      // цели звёзд на экране победы
+      starGoals: g.status === 'win' ? [
+        'Все пассажиры отвезены',
+        'Рейсов не больше ' + (minTrips + 1) + ' (у тебя ' + trips + ')',
+        g.risky > 0 ? 'Без красных стрелок (проездов на красную: ' + g.risky + ')' : 'Без красных стрелок и с запасом 20% времени'
+      ].map((text, i) => ({ text, icon: sr.list[i] ? '★' : '☆', color: sr.list[i] ? '#1b241d' : '#a8a294' })) : [],
+      bestLine: g.status === 'win' && bestNow
+        ? (g.newRecord ? 'Новый рекорд! ' : '') + 'Лучший результат: ' + tripsTxtOf(bestNow.trips) + ', осталось ' + fmtTime(bestNow.timeLeft)
+        : '',
+      exitBtns,
+      ...(() => { const j = g.status === 'play' ? this.jamWarn() : null; return { jamShow: !!j, jamX: j ? Math.round(j[0]) : -99, jamY: j ? Math.round(j[1]) : -99 }; })(),
+      // стрелка «вверх» и «ВПЕРЁД» на выезде сверху краснеют, пока поворот грозит аварией
+      ...(() => {
+        const dz = playing ? this.dangers(g) : {}, up = !!dz.up, go = !!(dz.merge || dz.go), fk = !!dz.fork, md = !!dz.mid, dn = !!dz.down;
+        const tint = 'hue-rotate(-58deg) saturate(3.2) brightness(.9)';
+        return { upDangerOp: up ? 1 : 0, upTint: up ? tint : '', goDangerOp: go ? 1 : 0, goTint: go ? tint : '',
+          forkDangerOp: fk ? 1 : 0, forkTint: fk ? tint : '',
+          forkSDangerOp: fk || dz.forkS ? 1 : 0, forkSTint: fk || dz.forkS ? 'hue-rotate(-20deg) saturate(3.2) brightness(.85)' : '',
+          forkLDangerOp: fk || dz.forkL ? 1 : 0, forkLTint: fk || dz.forkL ? tint : '',
+          midDangerOp: md ? 1 : 0, midTint: md ? tint : '', downDangerOp: dn ? 1 : 0, downTint: dn ? 'hue-rotate(-20deg) saturate(3.2) brightness(.85)' : '' };
+      })(),
+      crashShow: !!g.crash, crashX: g.crashAt ? g.crashAt[0] : -99, crashY: g.crashAt ? g.crashAt[1] : -99,
+      strollers: ((this.curMap.grid && this.curMap.grid.strollers) || []).map(st => {
+        // туда и обратно по той же тропинке, ~35 px/с как на первом уровне
+        const pts = st.path.concat(st.path.slice(0, -1).reverse());
+        let len = 0; for (let i = 1; i < pts.length; i++) len += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+        return { path: pts.map((q, i) => (i ? 'L' : 'M') + q[0] + ' ' + q[1]).join(' '), dur: (len / 35).toFixed(1) + 's',
+          delay: '-' + (st.delay || 0) + 's', sprite: 'url(art/pax-td-' + st.color + '.png)' };
+      }),
+      slLen: this.curMap.slLen || 48,
+      sl1X: this.curMap.sl1[0], sl1Y: this.curMap.sl1[1],
+      sl2X: this.curMap.sl2[0], sl2Y: this.curMap.sl2[1],
+      nameAX: this.curMap.nameA[0], nameAY: this.curMap.nameA[1],
+      nameBX: this.curMap.nameB[0], nameBY: this.curMap.nameB[1],
+      j2Fork: !!(g.waiting && g.bus.node === 'j2' && this.curMap.forkJ2 && g.route === this.curMap.forkJ2.route),
+      goShow: g.waiting && g.bus.node !== 'j1' && !(g.bus.node === 'j2' && this.curMap.forkJ2 && g.route === this.curMap.forkJ2.route) && !this.exitFork(g.bus.node, g.route),
+      forkSRot: (this.curMap.forkJ2 && this.curMap.forkJ2.sRot) || '0deg', forkLRot: (this.curMap.forkJ2 && this.curMap.forkJ2.lRot) || '90deg',
+      arrowDX: this.curMap.arrowDown ? this.curMap.arrowDown[0] : (this.curMap.arrow || [0])[0], downRot: this.curMap.downRot || '0deg',
+      forkSX: this.curMap.forkJ2 ? this.curMap.forkJ2.straight[0] : -99, forkSY: this.curMap.forkJ2 ? this.curMap.forkJ2.straight[1] : -99,
+      forkLX: this.curMap.forkJ2 ? this.curMap.forkJ2.left[0] : -99, forkLY: this.curMap.forkJ2 ? this.curMap.forkJ2.left[1] : -99,
+      onForkStraight: () => this.go('straight'), onForkLeft: () => this.go('left'),
+      nameALabel: this.curMap.nameALabel || 'СЕВЕРНАЯ', nameBLabel: this.curMap.nameBLabel || 'ЮЖНАЯ', nameCLabel: this.curMap.nameCLabel || 'ЦЕНТРАЛЬНАЯ',
+      lifeOn: (g.level || 1) === 1,
+      ...this.tutorial(g),
+      tutX: (this.curMap.tutPos || [422, 58])[1] < 50 ? Math.max(500, (this.curMap.tutPos || [422, 58])[0]) : (this.curMap.tutPos || [422, 58])[0], tutY: (this.curMap.tutPos || [422, 58])[1],
+      goX: this.goSpot(g)[0] - 14,
+      goY: this.goSpot(g)[1] - 14,
+      clock: Math.floor(g.timeLeft / 60) + ':' + String(g.timeLeft % 60).padStart(2, '0'),
+      clockColor: g.timeLeft <= 15 ? '#c2453f' : g.timeLeft <= 40 ? '#d88a1f' : '#1b241d',
+      over: g.status !== 'play' && (!g.crash || !!g.crashCard),
+      stars: g.status === 'win' ? stars : '☆☆☆',
+      levelKicker: 'УРОВЕНЬ ' + g.level + ' · ' + this.level(g.level).name.toUpperCase(),
+      taskLabel: 'УРОВЕНЬ ' + g.level,
+      overTitle: g.status === 'win' ? 'Все на работе!' : g.crash ? 'Авария!' : 'Время вышло!',
+      overBtn: g.status === 'win'
+        ? (g.level < this.LEVELS.length ? 'УРОВЕНЬ ' + (g.level + 1) : 'ЕЩЁ РАЗ')
+        : 'ЕЩЁ РАЗ',
+      overText: g.status === 'win'
+        ? (g.level < this.LEVELS.length
+            ? 'Отвезено ' + g.delivered + ' пас. за ' + tripsTxt + ' (минимум ' + minTrips + '). Открыт уровень ' + (g.level + 1) + ' — ' + nextCfg.name.toLowerCase() + ': ' + nextTxt
+            : 'Отвезено ' + g.delivered + ' пас. за ' + tripsTxt + ' (минимум ' + minTrips + '). Все маршруты пройдены!')
+        : g.crash && g.crashKind === 'jam' ? 'Машины столкнулись на перекрёстке: очередь за автобусом выросла до перекрёстка. Не держи автобус на улице слишком долго.'
+        : g.crash ? 'Автобус повернул наперерез машине. Поворачивай, только когда встречная полоса свободна.'
+        : 'Отвезено ' + g.delivered + ' из ' + goal + '. Не задерживай автобус на стоп-линиях — выбирай остановку заранее.',
+      menuOpen: !!g.menuOpen,
+      titleOpen: !!g.titleOpen,
+      progressLabel: Math.max(g.unlocked || 1, g.level) + ' / ' + this.ALL_NAMES.length + ' маршрутов',
+      onPlay: () => this.play(),
+      onMenu: () => this.openMenu(),
+      onCloseMenu: () => this.closeMenu(),
+      onExit: () => this.exitToTitle(),
+      settingsOpen: !!g.settingsOpen,
+      slShow: this.opts.stopLines && this.curMap.hideStopLines !== true ? 1 : 0,
+      loadShow: this.opts.loadBadge ? 1 : 0,
+      busLoad: g.bus.load + '/' + this.cap,
+      busBlocks: this.busView(g).blocks,
+      nameShow: this.opts.stopNames ? 1 : 0,
+      hudScale: this.opts.bigFont ? 1.22 : 1,
+      optionList: this.OPTIONS.map(o => ({
+        name: o.name, hint: o.hint,
+        trackBg: this.opts[o.key] ? '#3f9b5c' : '#d9d5c8',
+        knobLeft: this.opts[o.key] ? '21px' : '3px',
+        onToggle: () => this.toggleOption(o.key)
+      })),
+      adminOpen: !!g.adminOpen,
+      unlockedCount: Math.max(g.unlocked || 1, g.level),
+      mapCount: Object.keys(this.MAPS).length,
+      capInfo: this.cap + ' мест',
+      adminLevels: this.ALL_NAMES.map((name, i) => {
+        const n = i + 1, hasMap = !!this.MAPS[n], open = n <= Math.max(g.unlocked || 1, g.level);
+        const cfg = n <= this.LEVELS.length ? this.level(n) : null;
+        return { n, name,
+          rules: cfg ? this.goalOf(n) + ' пас · ' + cfg.seconds + ' с' : 'правил нет',
+          stateLabel: n === g.level ? 'ИДЁТ' : open ? 'OPEN' : 'LOCK',
+          stateColor: n === g.level ? '#f2c14e' : open ? '#69c47f' : '#5f7367',
+          border: n === g.level ? '#f2c14e' : open ? '#33453a' : '#26332a',
+          btnLabel: hasMap ? 'ЗАПУСТИТЬ' : 'НЕТ КАРТЫ',
+          btnBg: hasMap ? '#f2c14e' : '#26332a',
+          btnFg: hasMap ? '#22190a' : '#5f7367',
+          cursor: hasMap ? 'pointer' : 'default',
+          onStart: hasMap ? () => { this.setUnlocked(Math.max(g.unlocked || 1, n)); this.startLevel(n); } : () => {} };
+      }),
+      onAdmin: () => this.openAdmin(),
+      onCloseAdmin: () => this.closeAdmin(),
+      onUnlockAll: () => this.setUnlocked(10),
+      onLockAll: () => this.setUnlocked(1),
+      onSettings: () => this.openSettings(),
+      onCloseSettings: () => this.closeSettings(),
+      onResetProgress: () => this.resetProgress(),
+      levelPicker: this.ALL_NAMES.map((name, i) => {
+        const n = i + 1, unlocked = n <= Math.max(g.unlocked || 1, g.level);
+        const cfg = n <= this.LEVELS.length ? this.level(n) : null;
+        const bst = cfg ? this.best(n) : null;
+        return { n, name,
+          starsLabel: bst ? starStr(bst.stars) : '',
+          goalLabel: cfg ? this.goalOf(n) + ' пас. · ' + cfg.seconds + ' с' : 'скоро',
+          badge: n === g.level ? 'ИДЁТ' : unlocked ? 'ОТКРЫТ' : '🔒',
+          badgeColor: n === g.level ? '#3f9b5c' : unlocked ? '#8b8677' : '#b0aa9c',
+          border: n === g.level ? '#3f9b5c' : '#e4dfd0',
+          cursor: unlocked ? 'pointer' : 'default',
+          opacity: unlocked ? 1 : 0.5,
+          onPick: unlocked ? () => this.startLevel(n) : () => {} };
+      }),
+      onUp: () => this.go('up'), onDown: () => this.go('down'), onMid: () => this.go('mid'),
+      onStep: () => this.go(null), onReset: () => this.reset()
+    } };
+  },
+};
