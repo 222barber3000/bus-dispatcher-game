@@ -16,7 +16,7 @@ export const MODELS = [
     side: 'art/hero-bus.png', sideW: 1,
     about: 'Обычный автобус: 8 мест, средняя скорость.' },
   { id: 'long', name: 'Гармошка', seats: 4, speed: 0.85, len: 1.35, board: 1, price: 1500,
-    side: 'art/garage/long.webp', sideW: 1.34,
+    side: 'art/garage/long.webp', sideW: 1.32,
     about: '12 мест, но на 15% медленнее и длиннее: дольше занимает перекрёсток.' },
   { id: 'dd', name: 'Двухэтажный', seats: 8, speed: 0.8, len: 1.1, board: 0.8, price: 3000, isNew: true,
     side: 'art/garage/dd.svg', sideW: 1.1,
