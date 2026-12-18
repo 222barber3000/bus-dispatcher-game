@@ -1,0 +1,53 @@
+/* Общие стили и анимации игры (раньше блок <helmet> в .dc.html). */
+html, body { height: 100%; margin: 0; }
+#root { height: 100%; }
+body{margin:0;background:#f0eee9;font-family:Onest,system-ui,sans-serif}
+@keyframes paxwalk0{from{offset-distance:0%}
+to{offset-distance:100%}}
+@keyframes paxwalk1{from{offset-distance:0%}
+to{offset-distance:100%}}
+@keyframes paxstep{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.5px)}}
+@keyframes carleft{0%{transform:translateX(0)}62%{transform:translateX(-960px)}100%{transform:translateX(-960px)}}
+@keyframes carrun0{from{transform:translateX(var(--cx0))}
+to{transform:translateX(var(--cx1))}}
+@keyframes carrun1{from{transform:translateX(var(--cx0))}
+to{transform:translateX(var(--cx1))}}
+@keyframes carrunY0{from{transform:translateY(var(--cx0))}
+to{transform:translateY(var(--cx1))}}
+@keyframes carrunY1{from{transform:translateY(var(--cx0))}
+to{transform:translateY(var(--cx1))}}
+@keyframes crashpop{0%{transform:scale(.2);opacity:0}60%{transform:scale(1.15);opacity:1}100%{transform:scale(1);opacity:1}}
+@keyframes pedR{from{transform:translateX(0)}
+to{transform:translateX(920px)}}
+@keyframes pedL{from{transform:translateX(0)}
+to{transform:translateX(-920px)}}
+@keyframes pedbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-1px)}}
+@keyframes peck{0%,70%,100%{transform:rotate(0)}80%{transform:rotate(-18deg) translateY(1px)}90%{transform:rotate(6deg)}}
+@keyframes coinpop0{0%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-14px)}}
+@keyframes coinpop1{0%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-14px)}}
+@keyframes dangerpulse{from{transform:scale(.92)}
+to{transform:scale(1.12)}}
+@keyframes tutring{0%{transform:scale(.8);opacity:.9}100%{transform:scale(1.9);opacity:0}}
+@keyframes tutin{from{transform:translate(-50%,-6px);opacity:0}
+to{transform:translate(-50%,0);opacity:1}}
+@keyframes heroin{0%{transform:translateX(120px);opacity:0}60%{opacity:1}100%{transform:translateX(0);opacity:1}}
+@keyframes herobob{0%,100%{transform:translateY(0) rotate(-.4deg)}50%{transform:translateY(-6px) rotate(.4deg)}}
+@keyframes heroshadow{0%,100%{transform:scaleX(1);opacity:.42}50%{transform:scaleX(.93);opacity:.3}}
+@keyframes heropuff{0%{transform:translate(0,0) scale(.5);opacity:0}18%{opacity:.85}100%{transform:translate(-54px,-26px) scale(1.35);opacity:0}}
+@keyframes busroll{0%,24.9%{opacity:1}25%,100%{opacity:0}}
+@keyframes busbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+@keyframes paxback{0%,62%{opacity:0}74%,100%{opacity:1}}
+@keyframes paxin{0%{transform:translate(var(--sx,25px),var(--sy,0px))}100%{transform:translate(0,0)}}
+@keyframes paxw1{0%,100%{opacity:0}0.000%,12.499%{opacity:1}}
+@keyframes paxw2{0%,100%{opacity:0}12.500%,24.999%{opacity:1}}
+@keyframes paxw3{0%,100%{opacity:0}25.000%,37.499%{opacity:1}}
+@keyframes paxw4{0%,100%{opacity:0}37.500%,49.999%{opacity:1}}
+@keyframes paxw5{0%,100%{opacity:0}50.000%,62.499%{opacity:1}}
+@keyframes paxw6{0%,100%{opacity:0}62.500%,74.999%{opacity:1}}
+@keyframes paxw7{0%,100%{opacity:0}75.000%,87.499%{opacity:1}}
+@keyframes paxw8{0%,100%{opacity:0}87.500%,99.999%{opacity:1}}
+.dv-turn{padding:14px;border-bottom:1px solid rgba(0,0,0,.08);scroll-margin-top:16px}
+.dv-opts{display:flex;flex-wrap:wrap;gap:28px;align-items:flex-start;margin-bottom:34px}
+.dv-opt{flex:none;display:flex;flex-direction:column;gap:9px;scroll-margin-top:16px}
+.game-host { height: 100%; }
+.logic-error { position: absolute; top: 8px; left: 8px; z-index: 2147483647; max-width: 60ch; padding: 6px 10px; background: #b00020; color: #fff; font: 12px/1.4 ui-monospace, monospace; border-radius: 4px; white-space: pre-wrap; pointer-events: none; }

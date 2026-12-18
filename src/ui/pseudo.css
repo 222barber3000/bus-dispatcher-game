@@ -1,0 +1,11 @@
+/* Стили наведения и нажатия (раньше атрибуты style-hover / style-active). */
+.press-1:active { transform:translateY(2px) !important; }
+.hover-2:hover { background:#fff !important; }
+.hover-3:hover { background:#f0ae48 !important; }
+.press-4:active { transform:translateY(3px) !important; box-shadow:0 2px 0 #c07f24 !important; }
+.hover-5:hover { border-color:#2f9bab !important; color:#2f7f8c !important; }
+.hover-6:hover { background:rgba(27,36,29,.12) !important; color:#6b675c !important; }
+.hover-7:hover { background:#33453a !important; }
+.hover-8:hover { background:#4cb26b !important; }
+.hover-9:hover { border-color:#2f9bab !important; }
+.hover-10:hover { transform:translateY(-2px) !important; }
