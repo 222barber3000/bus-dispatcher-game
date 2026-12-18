@@ -7,6 +7,7 @@ const KEYS = {
   opts: 'busdisp.opts',
   tips: 'busdisp.tips',
   garage: 'busdisp.garage',
+  audio: 'busdisp.audio',
 };
 
 function read(key) {
@@ -63,3 +64,20 @@ export function loadGarage(defaults) {
   return out;
 }
 export function saveGarage(gar) { write(KEYS.garage, JSON.stringify(gar)); }
+
+// Громкость: { music, sfx } от 0 до 1 и muted («выключить всё»).
+// Если громкость ещё не сохраняли, учитываем старые переключатели «Звук» и «Музыка» из настроек.
+export function loadAudio(defaults) {
+  const out = { ...defaults };
+  const saved = readJSON(KEYS.audio, null);
+  if (saved) {
+    for (const k of ['music', 'sfx']) if (Number.isFinite(saved[k])) out[k] = Math.max(0, Math.min(1, saved[k]));
+    if (typeof saved.muted === 'boolean') out.muted = saved.muted;
+    return out;
+  }
+  const opts = readJSON(KEYS.opts, {});
+  if (opts.sound === false) out.muted = true;
+  if (opts.music === false) out.music = 0;
+  return out;
+}
+export function saveAudio(a) { write(KEYS.audio, JSON.stringify({ music: a.music, sfx: a.sfx, muted: a.muted })); }

@@ -105,6 +105,7 @@ export default {
         : '',
       exitBtns,
       ...this.bonusVals(g, playing),
+      ...this.volumeVals(g),
       ...(() => { const j = g.status === 'play' ? this.jamWarn() : null; return { jamShow: !!j, jamX: j ? Math.round(j[0]) : -99, jamY: j ? Math.round(j[1]) : -99 }; })(),
       // стрелка «вверх» и «ВПЕРЁД» на выезде сверху краснеют, пока поворот грозит аварией
       ...(() => {

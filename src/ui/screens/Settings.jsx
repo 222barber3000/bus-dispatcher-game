@@ -1,6 +1,7 @@
 // Настройки игры.
 import { Fragment } from 'react';
 import { show, each } from '../helpers.js';
+import VolumeControl from '../VolumeControl.jsx';
 
 export default function Settings({ g }) {
   return (
@@ -21,6 +22,7 @@ export default function Settings({ g }) {
                 </div>
               </div>
               <div style={{ flex: "1" }}></div>
+              <VolumeControl g={g} where="settings" compact />
               <div className="hover-5" onClick={g?.onExit} style={{ height: "32px", padding: "0 14px", borderRadius: "10px", background: "#fff", border: "2px solid #e4dfd0", display: "flex", alignItems: "center", gap: "6px", font: "800 9.6px/1 Onest", color: "#4c4a41", cursor: "pointer" }}>
                 ⌂ ГЛАВНОЕ МЕНЮ
               </div>
