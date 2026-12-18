@@ -5,21 +5,22 @@
 // Порядок в списке — порядок на витрине гаража (от маленького к большому).
 // side — картинка сбоку для витрины, sideW — её ширина относительно «Городского».
 // Картинки моделей (кроме «Городского») — из Gemini по образцу hero-bus.png, фон вырезан.
+// Меняя картинку, давайте файлу новое имя (например long-v3.webp): иначе браузер может показывать старую из кэша.
 export const MODELS = [
   { id: 'van', name: 'Шаттл', seats: -4, speed: 1.35, len: 0.7, board: 1, price: 300, isNew: true,
-    side: 'art/garage/van.webp', sideW: 0.75,
+    side: 'art/garage/van-v2.webp', sideW: 0.75,
     about: '4 места, самый быстрый и короткий: проскакивает перекрёсток первым.' },
   { id: 'mini', name: 'Мини', seats: -2, speed: 1.2, len: 0.85, board: 1, price: 500,
-    side: 'art/garage/mini.webp', sideW: 0.9,
+    side: 'art/garage/mini-v2.webp', sideW: 0.9,
     about: '6 мест, но на 20% быстрее и короче: легче проскочить перекрёсток.' },
   { id: 'city', name: 'Городской', seats: 0, speed: 1, len: 1, board: 1, price: 0,
     side: 'art/hero-bus.png', sideW: 1,
     about: 'Обычный автобус: 8 мест, средняя скорость.' },
   { id: 'long', name: 'Гармошка', seats: 4, speed: 0.85, len: 1.35, board: 1, price: 1500,
-    side: 'art/garage/long.webp', sideW: 1.51,
+    side: 'art/garage/long-v2.webp', sideW: 1.51,
     about: '12 мест, но на 15% медленнее и длиннее: дольше занимает перекрёсток.' },
   { id: 'dd', name: 'Двухэтажный', seats: 8, speed: 0.8, len: 1.1, board: 0.8, price: 3000, isNew: true,
-    side: 'art/garage/dd.webp', sideW: 1.2,
+    side: 'art/garage/dd-v2.webp', sideW: 1.2,
     about: '16 мест, но медленный и посадка на 25% дольше. Короче «Гармошки».' },
 ];
 
