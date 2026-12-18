@@ -59,5 +59,11 @@
 Локально то же самое: 
 `npm test`, `npm run smoke` и список ручной проверки: [docs/manual-checklist.md](docs/manual-checklist.md).
 
+## Где поиграть
+
+После каждого слияния в main игра сама публикуется на GitHub Pages:
+https://222barber3000.github.io/bus-dispatcher-game/ (настройка в `.github/workflows/deploy.yml`).
+Обновление появляется через 1–2 минуты после слияния.
+
 Не включены в репозиторий: крупные исходные спрайт-листы (art/tiles/src-*, ground-*, tex-*,
 art/blocks/, черновики art/_*.png, level*-base/map) и исходные картинки (~150 МБ). Игре они не нужны.
