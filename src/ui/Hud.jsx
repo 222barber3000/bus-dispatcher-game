@@ -1,5 +1,6 @@
 // Панель сверху: цель, время, монеты, кнопки «Уровни» и «Меню».
 import VolumeControl from './VolumeControl.jsx';
+import { ClockIcon, CoinIcon, RoutesIcon, HomeIcon } from './icons.jsx';
 import { show, str } from './helpers.js';
 
 export default function Hud({ g }) {
@@ -23,7 +24,7 @@ export default function Hud({ g }) {
             ВРЕМЯ
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: "4px" }}>
-            <div style={{ width: "8px", height: "8px", borderRadius: "50%", border: `2px solid ${str(g?.clockColor)}` }}></div>
+            <ClockIcon size={11} color={str(g?.clockColor)} />
             <div style={{ font: "800 11px/1 Unbounded", color: g?.clockColor }}>
               {show(g?.clock)}
             </div>
@@ -35,7 +36,7 @@ export default function Hud({ g }) {
             МОНЕТЫ
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: "4px" }}>
-            <div style={{ width: "10px", height: "10px", borderRadius: "50%", background: "radial-gradient(circle at 35% 35%,#ffe39a,#f2c14e 55%,#c98f1c)", boxShadow: "inset 0 0 0 1.5px #d9a52e" }}></div>
+            <CoinIcon size={11} />
             <div style={{ font: "800 11px/1 Unbounded", color: "#1b241d" }}>
               {show(g?.coins)}
             </div>
@@ -61,19 +62,13 @@ export default function Hud({ g }) {
       <div style={{ position: "absolute", right: "14px", top: "10px", zIndex: "8", display: "flex", alignItems: "center", gap: "8px" }}>
         <VolumeControl g={g} where="hud" />
         <div className="btn btn-light btn-sm" onClick={g?.onMenu} style={{ flexDirection: "column", gap: "3px", padding: "5px 8px", borderRadius: "12px" }}>
-          <div style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
-            <div style={{ width: "14px", height: "2px", borderRadius: "1px", background: "#1b241d" }}></div>
-            <div style={{ width: "14px", height: "2px", borderRadius: "1px", background: "#1b241d" }}></div>
-            <div style={{ width: "14px", height: "2px", borderRadius: "1px", background: "#1b241d" }}></div>
-          </div>
+          <RoutesIcon size={16} color="#1b241d" />
           <div style={{ font: "800 8px/1 Onest", color: "#6b675c", letterSpacing: ".08em" }}>
             УРОВНИ
           </div>
         </div>
         <div className="btn btn-light btn-sm" onClick={g?.onExit} style={{ flexDirection: "column", gap: "3px", padding: "5px 8px", borderRadius: "12px" }}>
-          <div style={{ width: "14px", height: "12px", borderRadius: "2px 2px 0 0", border: "2px solid #1b241d", borderBottom: "none", position: "relative" }}>
-            <div style={{ position: "absolute", left: "3px", bottom: "-1px", width: "6px", height: "5px", background: "#1b241d" }}></div>
-          </div>
+          <HomeIcon size={16} color="#1b241d" />
           <div style={{ font: "800 8px/1 Onest", color: "#6b675c", letterSpacing: ".08em" }}>
             МЕНЮ
           </div>

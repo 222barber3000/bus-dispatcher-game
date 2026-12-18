@@ -40,8 +40,6 @@ export default {
       { name:'Крупный шрифт', hint:'для мелких экранов', on:false }
     ].map(s => ({ name: s.name, hint: s.hint, trackBg: s.on ? '#3f9b5c' : '#d9d5c8', knobLeft: s.on ? '23px' : '3px' }));
     const sr = this.starsOf(g), minTrips = sr.minTrips, trips = sr.trips;
-    const starStr = n => '★'.repeat(n) + '☆'.repeat(3 - n);
-    const stars = starStr(sr.count);
     const fmtTime = t => Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0');
     const bestNow = this.best(g.level || 1);
     const plural = (n, a, b, c) => { const m10 = n % 10, m100 = n % 100; return m10 === 1 && m100 !== 11 ? a : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? b : c; };
@@ -99,7 +97,7 @@ export default {
         'Все пассажиры отвезены',
         'Рейсов не больше ' + (minTrips + 1) + ' (у тебя ' + trips + ')',
         g.risky > 0 ? 'Без красных стрелок (проездов на красную: ' + g.risky + ')' : 'Без красных стрелок и с запасом 20% времени'
-      ].map((text, i) => ({ text, icon: sr.list[i] ? '★' : '☆', color: sr.list[i] ? '#1b241d' : '#a8a294' })) : [],
+      ].map((text, i) => ({ text, on: !!sr.list[i], color: sr.list[i] ? '#1b241d' : '#a8a294' })) : [],
       bestLine: g.status === 'win' && bestNow
         ? (g.newRecord ? 'Новый рекорд! ' : '') + 'Лучший результат: ' + tripsTxtOf(bestNow.trips) + ', осталось ' + fmtTime(bestNow.timeLeft)
         : '',
@@ -146,7 +144,7 @@ export default {
       clock: Math.floor(g.timeLeft / 60) + ':' + String(g.timeLeft % 60).padStart(2, '0'),
       clockColor: g.timeLeft <= 15 ? '#c2453f' : g.timeLeft <= 40 ? '#d88a1f' : '#1b241d',
       over: g.status !== 'play' && (!g.crash || !!g.crashCard),
-      stars: g.status === 'win' ? stars : '☆☆☆',
+      stars: g.status === 'win' ? sr.count : 0,
       levelKicker: 'УРОВЕНЬ ' + g.level + ' · ' + this.level(g.level).name.toUpperCase(),
       taskLabel: 'УРОВЕНЬ ' + g.level,
       overTitle: g.status === 'win' ? 'Все на работе!' : g.crash ? 'Авария!' : 'Время вышло!',
@@ -213,9 +211,9 @@ export default {
         const cfg = n <= this.LEVELS.length ? this.level(n) : null;
         const bst = cfg ? this.best(n) : null;
         return { n, name,
-          starsLabel: bst ? starStr(bst.stars) : '',
+          starsN: bst ? bst.stars : 0,
           goalLabel: cfg ? this.goalOf(n) + ' пас. · ' + cfg.seconds + ' с' : 'скоро',
-          badge: n === g.level ? 'ИДЁТ' : unlocked ? 'ОТКРЫТ' : '🔒',
+          badge: n === g.level ? 'ИДЁТ' : unlocked ? 'ОТКРЫТ' : '', locked: !unlocked && n !== g.level,
           badgeColor: n === g.level ? '#3f9b5c' : unlocked ? '#8b8677' : '#b0aa9c',
           border: n === g.level ? '#3f9b5c' : '#e4dfd0',
           cursor: unlocked ? 'pointer' : 'default',

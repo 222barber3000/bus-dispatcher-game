@@ -1,5 +1,6 @@
 // Заставка с автобусом и кнопками «Играть», «Гараж», «Настройки».
 import { show } from '../helpers.js';
+import { BusIcon, GearIcon } from '../icons.jsx';
 import VolumeControl from '../VolumeControl.jsx';
 import HeroBus from './HeroBus.jsx';
 import FullscreenButton from '../stage/FullscreenButton.jsx';
@@ -29,9 +30,11 @@ export default function TitleScreen({ g }) {
                 </div>
                 <div style={{ display: "flex", gap: "9px" }}>
                   <div className="btn btn-cream" onClick={g?.onGarage} style={{ flex: "1", height: "40px", borderRadius: "13px", font: "800 10.4px/1 Onest" }}>
-                    🚌 ГАРАЖ
+                    <BusIcon size={17} />
+                    ГАРАЖ
                   </div>
                   <div className="btn btn-light" onClick={g?.onSettings} style={{ flex: "1", height: "40px", borderRadius: "13px", font: "800 10.4px/1 Onest" }}>
+                    <GearIcon size={17} />
                     НАСТРОЙКИ
                   </div>
                 </div>

@@ -1,5 +1,6 @@
 // Машины, пробка и авария.
 import { Fragment } from 'react';
+import { CrashIcon } from '../icons.jsx';
 import { str, each } from '../helpers.js';
 
 export default function Traffic({ g }) {
@@ -34,8 +35,8 @@ export default function Traffic({ g }) {
         <>
           <div style={{ position: "absolute", left: `${str(g?.crashX)}px`, top: `${str(g?.crashY)}px`, width: "0", height: "0", zIndex: "6", pointerEvents: "none" }}>
             <div style={{ position: "absolute", left: "-24px", top: "-24px", width: "48px", height: "48px", borderRadius: "50%", background: "radial-gradient(circle,#fffbe0 0%,#f2c14e 40%,rgba(232,82,74,.9) 66%,rgba(232,82,74,0) 70%)", animation: "crashpop .4s ease-out both" }}></div>
-            <div style={{ position: "absolute", left: "-13px", top: "-14px", font: "800 22px/1 Onest", animation: "crashpop .4s ease-out both" }}>
-              💥
+            <div style={{ position: "absolute", left: "-14px", top: "-14px", animation: "crashpop .4s ease-out both" }}>
+              <CrashIcon size={28} />
             </div>
           </div>
         </>

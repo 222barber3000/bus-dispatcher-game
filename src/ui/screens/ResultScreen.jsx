@@ -1,5 +1,6 @@
 // Итоги уровня: победа или поражение, звёзды, рекорд.
 import { show, each } from '../helpers.js';
+import { Stars, StarIcon, CoinIcon, HomeIcon } from '../icons.jsx';
 
 export default function ResultScreen({ g }) {
   return (
@@ -14,14 +15,12 @@ export default function ResultScreen({ g }) {
               <div style={{ font: "800 27.2px/1 Unbounded", color: "#1b241d" }}>
                 {show(g?.overTitle)}
               </div>
-              <div style={{ font: "800 20.8px/1 Onest", color: "#e8a33d" }}>
-                {show(g?.stars)}
-              </div>
+              <Stars n={g?.stars} size={26} gap={4} />
               {each(g?.starGoals).length ? (
                 <div style={{ display: "flex", flexDirection: "column", gap: "4px", alignSelf: "stretch", padding: "2px 6px" }}>
                   {each(g?.starGoals).map((sg, i13) => (
                     <div key={i13} style={{ display: "flex", alignItems: "center", gap: "7px", font: "700 10px/1.2 Onest", color: sg?.color }}>
-                      <span style={{ font: "800 13px/1 Onest", color: sg?.icon === "★" ? "#e8a33d" : "#c9c3b4" }}>{show(sg?.icon)}</span>
+                      <StarIcon on={sg?.on} size={13} />
                       {show(sg?.text)}
                     </div>
                   ))}
@@ -43,7 +42,7 @@ export default function ResultScreen({ g }) {
               {g?.coinsLine ? (
                 <>
                   <div style={{ display: "flex", alignItems: "center", gap: "6px", font: "800 12px/1 Unbounded", color: "#b07d14" }}>
-                    <div style={{ width: "14px", height: "14px", borderRadius: "50%", background: "radial-gradient(circle at 35% 35%,#ffe39a,#f2c14e 55%,#c98f1c)", boxShadow: "inset 0 0 0 1.5px #d9a52e" }}></div>
+                    <CoinIcon size={16} />
                     {show(g?.coinsLine)}
                   </div>
                 </>
@@ -53,6 +52,7 @@ export default function ResultScreen({ g }) {
                   {show(g?.overBtn)}
                 </div>
                 <div className="btn btn-light" onClick={g?.onExit} style={{ padding: "13px 18px", borderRadius: "14px", font: "800 9.6px/1 Onest" }}>
+                  <HomeIcon size={16} />
                   В МЕНЮ
                 </div>
               </div>

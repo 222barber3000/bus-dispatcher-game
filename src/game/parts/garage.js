@@ -85,7 +85,8 @@ export default {
       garagePaints: PAINTS.map(p => {
         const owned = gar.paints.includes(p.id), active = gar.paint === p.id, afford = coins >= p.price;
         return { name: p.name, img: 'art/bus-td.png', filter: p.filter, overlay: p.overlay || 'none',
-          btnLabel: active ? 'ВЫБРАНА' : owned ? 'ВЫБРАТЬ' : p.price + ' 🪙',
+          btnLabel: active ? 'ВЫБРАНА' : owned ? 'ВЫБРАТЬ' : p.price,
+          btnCoin: !active && !owned,
           btnKind: active ? 'green' : owned ? 'light' : afford ? 'yellow' : 'off',
           border: active ? '#3f9b5c' : '#e4dfd0',
           onPick: owned ? () => this.pickPaint(p.id) : () => this.buyPaint(p.id) };
@@ -109,7 +110,8 @@ export default {
             { name: 'Манёвренность', n: clamp((1.6 - m.len) / 0.9 * 5), cls: cmp(city.len, m.len), val: '×' + String(m.len).replace('.', ',') },
             { name: 'Посадка', n: (m.board || 1) < 1 ? 2 : 3, cls: cmp(m.board || 1, 1), val: (m.board || 1) === 1 ? 'обычная' : '−' + Math.round((1 / m.board - 1) * 100) + '%' },
           ],
-          btnLabel: active ? 'ВЫБРАН' : owned ? 'ВЫБРАТЬ' : (afford ? 'КУПИТЬ · ' : 'НУЖНО ') + m.price + ' 🪙',
+          btnLabel: active ? 'ВЫБРАН' : owned ? 'ВЫБРАТЬ' : (afford ? 'КУПИТЬ · ' : 'НУЖНО ') + m.price,
+          btnCoin: !owned,
           btnKind: active ? 'green' : owned ? 'light' : afford ? 'yellow' : 'off',
           onPick: owned ? () => this.pickModel(m.id) : () => this.buyModel(m.id),
           onPrev: () => this.garageFlip(-1), onNext: () => this.garageFlip(1),
@@ -119,7 +121,8 @@ export default {
         const lvl = gar[u.id] || 0, max = lvl >= u.prices.length, price = max ? 0 : u.prices[lvl], afford = coins >= price;
         return { name: u.name, about: u.about,
           levelLabel: 'уровень ' + lvl + ' из ' + u.prices.length,
-          btnLabel: max ? 'КУПЛЕНО' : price + ' 🪙',
+          btnLabel: max ? 'КУПЛЕНО' : price,
+          btnCoin: !max,
           btnKind: max ? 'green' : afford ? 'yellow' : 'off',
           onBuy: max ? () => {} : () => this.buyUpgrade(u.id) };
       }),

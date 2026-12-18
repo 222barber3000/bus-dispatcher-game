@@ -1,5 +1,6 @@
 // Выбор маршрута (уровня).
 import { Fragment } from 'react';
+import { BackIcon, HomeIcon, LockIcon, Stars } from '../icons.jsx';
 import { show, str, each } from '../helpers.js';
 
 export default function LevelMenu({ g }) {
@@ -9,8 +10,8 @@ export default function LevelMenu({ g }) {
         <>
           <div style={{ position: "absolute", inset: "0", zIndex: "11", background: "#f7f3e8", padding: "22px 26px", boxSizing: "border-box", display: "flex", flexDirection: "column", gap: "14px" }}>
             <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-              <div className="btn btn-light btn-sm" onClick={g?.onCloseMenu} style={{ width: "34px", height: "34px", borderRadius: "11px", font: "800 13px/1 Onest" }}>
-                ‹
+              <div className="btn btn-light btn-sm" onClick={g?.onCloseMenu} style={{ width: "34px", height: "34px", borderRadius: "11px", font: "800 13px/1 Onest" }} aria-label="Назад">
+                <BackIcon size={16} />
               </div>
               <div style={{ display: "flex", flexDirection: "column", gap: "3px" }}>
                 <div style={{ font: "800 20px/1 Unbounded", color: "#1b241d" }}>
@@ -25,7 +26,8 @@ export default function LevelMenu({ g }) {
                 {show(g?.progressLabel)}
               </div>
               <div className="btn btn-light btn-sm" onClick={g?.onExit} style={{ height: "34px", padding: "0 14px", borderRadius: "11px", font: "800 9.6px/1 Onest" }}>
-                ⌂ ГЛАВНОЕ МЕНЮ
+                <HomeIcon size={16} />
+                ГЛАВНОЕ МЕНЮ
               </div>
             </div>
             <div style={{ flex: "1", display: "grid", gridTemplateColumns: "repeat(5,1fr)", gridTemplateRows: "repeat(2,1fr)", gap: "11px" }}>
@@ -37,7 +39,7 @@ export default function LevelMenu({ g }) {
                         {show(lv?.n)}
                       </div>
                       <div style={{ font: "800 8.8px/1 Onest", color: lv?.badgeColor }}>
-                        {show(lv?.badge)}
+                        {lv?.locked ? <LockIcon size={13} color="#b0aa9c" /> : show(lv?.badge)}
                       </div>
                     </div>
                     <div style={{ font: "800 9.6px/1.15 Onest", color: "#1b241d" }}>
@@ -46,9 +48,9 @@ export default function LevelMenu({ g }) {
                     <div style={{ font: "700 8px/1 Onest", color: "#8b8677" }}>
                       {show(lv?.goalLabel)}
                     </div>
-                    {lv?.starsLabel ? (
-                      <div style={{ font: "800 11px/1 Onest", color: "#e8a33d", letterSpacing: ".06em" }}>
-                        {show(lv?.starsLabel)}
+                    {lv?.starsN ? (
+                      <div style={{ display: "flex" }}>
+                        <Stars n={lv.starsN} size={12} gap={1} />
                       </div>
                     ) : null}
                   </div>

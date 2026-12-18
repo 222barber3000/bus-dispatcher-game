@@ -53,7 +53,7 @@ describe('гараж', () => {
     expect(g.garageVals().garageShow.name).toBe('Городской');
     g.garageFlip(-1); g.garageFlip(-1);
     const v = g.garageVals().garageShow;
-    expect(v.name).toBe('Шаттл'); expect(v.btnLabel).toBe('КУПИТЬ · 300 🪙');
+    expect(v.name).toBe('Шаттл'); expect(v.btnLabel).toBe('КУПИТЬ · 300'); expect(v.btnCoin).toBe(true);
     g.garageFlip(-1);
     expect(g.garageVals().garageShow.name).toBe('Двухэтажный');
     expect(g.garageVals().garageShow.btnKind).toBe('off');

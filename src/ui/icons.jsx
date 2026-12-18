@@ -1,0 +1,136 @@
+// Все иконки интерфейса в одном стиле: сетка 24×24, толстая скруглённая линия
+// цвета текста кнопки (currentColor) и жёлтый акцент игры там, где он к месту.
+// Эмодзи и символы шрифта в интерфейсе не используем: на разных устройствах они выглядят по-разному.
+
+export const AMBER = '#e8a33d';
+const COIN = '#f2c14e', COIN_EDGE = '#c98f1c';
+
+const line = { fill: 'none', stroke: 'currentColor', strokeWidth: 2.4, strokeLinecap: 'round', strokeLinejoin: 'round' };
+const thin = { ...line, strokeWidth: 1.8 };
+
+function Svg({ size = 16, color, style, children, title }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden={title ? undefined : 'true'} role={title ? 'img' : undefined}
+      style={{ flex: 'none', display: 'block', color, overflow: 'visible', ...style }}>
+      {title ? <title>{title}</title> : null}
+      {children}
+    </svg>
+  );
+}
+
+// домик с жёлтой дверкой — «главное меню»
+export const HomeIcon = p => (
+  <Svg {...p}>
+    <path d="M4 11.2 12 4.5l8 6.7" {...line} />
+    <path d="M6.3 9.6V18a1.6 1.6 0 0 0 1.6 1.6h8.2a1.6 1.6 0 0 0 1.6-1.6V9.6" {...line} />
+    <path d="M10 19.6v-4.1a2 2 0 0 1 4 0v4.1z" {...thin} fill={AMBER} />
+  </Svg>
+);
+
+// уголок «назад» и «вперёд»
+export const BackIcon = p => (<Svg {...p}><path d="M14.5 5.5 8 12l6.5 6.5" {...line} strokeWidth={2.8} /></Svg>);
+export const NextIcon = p => (<Svg {...p}><path d="M9.5 5.5 16 12l-6.5 6.5" {...line} strokeWidth={2.8} /></Svg>);
+
+// маршруты: путь от точки к точке с жёлтым флажком финиша
+export const RoutesIcon = p => (
+  <Svg {...p}>
+    <circle cx="6" cy="18" r="2.2" {...line} strokeWidth={2} />
+    <path d="M8.2 18h5.3a3 3 0 0 0 0-6h-3a3 3 0 0 1 0-6H16" {...line} />
+    <path d="M17 3.2v6.4" {...line} />
+    <path d="M17 3.6h3.6l-1 1.6 1 1.6H17z" {...thin} fill={AMBER} />
+  </Svg>
+);
+
+// шестерёнка — «настройки»
+export const GearIcon = p => (
+  <Svg {...p}>
+    <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" {...line} strokeWidth={2.2} />
+    <circle cx="12" cy="12" r="3" {...thin} strokeWidth={2} fill={AMBER} />
+  </Svg>
+);
+
+// автобус спереди: жёлтое стекло, фары, колёса — «гараж»
+export const BusIcon = p => (
+  <Svg {...p}>
+    <rect x="5" y="3.5" width="14" height="15" rx="3" {...line} />
+    <path d="M7.6 6.6h8.8v4.8H7.6z" {...thin} fill={AMBER} />
+    <path d="M8 18.5v2M16 18.5v2" {...line} />
+    <path d="M8.4 15h.01M15.6 15h.01" {...line} strokeWidth={2.8} />
+  </Svg>
+);
+
+// замок
+export const LockIcon = p => (
+  <Svg {...p}>
+    <path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" {...line} />
+    <rect x="5.5" y="10.5" width="13" height="10" rx="2.6" {...line} />
+    <path d="M12 14.5v2" {...line} />
+  </Svg>
+);
+
+// часы — цвет приходит снаружи (краснеют, когда время кончается)
+export const ClockIcon = p => (
+  <Svg {...p}>
+    <circle cx="12" cy="12.5" r="8" {...line} />
+    <path d="M12 8.5v4.2l2.8 1.8" {...line} />
+  </Svg>
+);
+
+// монета игры: жёлтая, с ободком и звёздочкой, как бонус на карте
+export const CoinIcon = p => (
+  <Svg {...p}>
+    <circle cx="12" cy="12" r="9" fill={COIN} stroke={COIN_EDGE} strokeWidth="2" />
+    <circle cx="12" cy="12" r="6.2" fill="none" stroke="#ffe39a" strokeWidth="1.2" opacity=".9" />
+    <path d="m12 7.9 1.2 2.6 2.8.3-2.1 1.9.6 2.8L12 14.1l-2.5 1.4.6-2.8L8 10.8l2.8-.3z" fill={COIN_EDGE} />
+  </Svg>
+);
+
+// звезда оценки: on — жёлтая, иначе пустой контур
+export const StarIcon = ({ on, ...p }) => (
+  <Svg {...p}>
+    <path d="m12 3.6 2.5 5.2 5.7.8-4.1 4 1 5.7L12 16.6l-5.1 2.7 1-5.7-4.1-4 5.7-.8z"
+      fill={on ? AMBER : 'none'} stroke={on ? '#c07f24' : '#c9c3b4'} strokeWidth="2" strokeLinejoin="round" />
+  </Svg>
+);
+export function Stars({ n = 0, of = 3, size = 16, gap = 2 }) {
+  return (
+    <span style={{ display: 'inline-flex', gap: gap + 'px', alignItems: 'center' }} aria-label={'звёзд: ' + n + ' из ' + of} role="img">
+      {Array.from({ length: of }, (_, i) => <StarIcon key={i} on={i < n} size={size} />)}
+    </span>
+  );
+}
+
+// значки подсказок обучения
+export const CheckIcon = p => (<Svg {...p}><path d="m5.5 12.5 4.2 4.2 8.8-9" {...line} strokeWidth={2.8} /></Svg>);
+export const ArrowIcon = p => (<Svg {...p}><path d="M5 12h13M13 6.5l5.5 5.5-5.5 5.5" {...line} strokeWidth={2.6} /></Svg>);
+export const AlertIcon = p => (<Svg {...p}><path d="M12 5.5v8" {...line} strokeWidth={3} /><path d="M12 18.4h.01" {...line} strokeWidth={3.4} /></Svg>);
+export const WalkIcon = p => (
+  <Svg {...p}>
+    <circle cx="13" cy="4.6" r="1.9" fill="currentColor" />
+    <path d="m9.5 20 2.3-5.5 2.6 2.3V21M11.8 14.5l.9-5.4 3.1 3 2.4.6M12.7 9.1 9.3 10.6 8.2 13.4" {...line} strokeWidth={2.2} />
+  </Svg>
+);
+export const PaletteIcon = p => (
+  <Svg {...p}>
+    <path d="M12 3.8a8.2 8.2 0 1 0 0 16.4c1.3 0 1.9-.8 1.9-1.7 0-1.2-1.1-1.6-1.1-2.7 0-1 .8-1.7 1.9-1.7h2.1a3.5 3.5 0 0 0 3.4-3.5c0-3.8-3.7-6.8-8.2-6.8z" {...line} strokeWidth={2} />
+    <circle cx="7.8" cy="11.5" r="1.4" fill="#e8524a" />
+    <circle cx="10.4" cy="7.6" r="1.4" fill="#3f9b5c" />
+    <circle cx="15" cy="7.8" r="1.4" fill="#3a7bd5" />
+  </Svg>
+);
+
+// вспышка аварии на карте
+export const CrashIcon = p => (
+  <Svg {...p}>
+    <path d="m12 2 2.2 5.3 5.2-2.6-1.9 5.5 5 2-5 2 2 5.4-5.3-2.4L12 22l-2.2-4.8-5.3 2.4 2-5.4-5-2 5-2-1.9-5.5 5.2 2.6z"
+      fill="#f2c14e" stroke="#e8524a" strokeWidth="1.8" strokeLinejoin="round" />
+    <path d="M12 8.6v4.4M12 16h.01" stroke="#7a1d18" strokeWidth="2.4" strokeLinecap="round" />
+  </Svg>
+);
+
+// значок шага обучения по его коду
+const STEP = { '✓': CheckIcon, '→': ArrowIcon, '!': AlertIcon, walk: WalkIcon, paint: PaletteIcon };
+export function StepIcon({ step, size = 13 }) {
+  const I = STEP[step];
+  return I ? <I size={size} /> : step;
+}

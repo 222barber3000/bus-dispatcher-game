@@ -1,5 +1,6 @@
 // Гараж: модели автобуса, улучшения и покраска за монеты. Открывается с заставки.
 import { Fragment, useRef, useEffect } from 'react';
+import { BackIcon, NextIcon, CoinIcon } from '../icons.jsx';
 import { show, each } from '../helpers.js';
 import './garage.css';
 
@@ -12,8 +13,8 @@ export default function Garage({ g }) {
     <div data-garage="1" style={{ position: "absolute", inset: "0", zIndex: "12", background: "#f7f3e8", padding: "12px 18px", boxSizing: "border-box", display: "flex", flexDirection: "column", gap: "10px" }}>
       {g?.garageTab === 'models' ? <Showcase s={g?.garageShow} /> : null}
       <div style={{ position: "relative", zIndex: "3", display: "flex", alignItems: "center", gap: "10px" }}>
-        <div className="btn btn-light btn-sm" onClick={g?.onCloseGarage} style={{ width: "34px", height: "34px", borderRadius: "11px", font: "800 13px/1 Onest" }}>
-          ‹
+        <div className="btn btn-light btn-sm" onClick={g?.onCloseGarage} style={{ width: "34px", height: "34px", borderRadius: "11px", font: "800 13px/1 Onest" }} aria-label="Назад">
+          <BackIcon size={16} />
         </div>
         <div style={{ font: "800 18px/1 Unbounded", color: "#1b241d" }}>Гараж</div>
         <div style={{ display: "flex", gap: "6px", marginLeft: "14px" }}>
@@ -23,7 +24,7 @@ export default function Garage({ g }) {
         </div>
         <div style={{ flex: "1" }}></div>
         <div data-garage-coins="1" style={{ height: "32px", padding: "0 14px", borderRadius: "10px", background: "#fff4d8", border: "2px solid #ecc97a", display: "flex", alignItems: "center", gap: "6px", font: "800 12px/1 Unbounded", color: "#22190a" }}>
-          🪙 {show(g?.coins)}
+          <CoinIcon size={16} /> {show(g?.coins)}
         </div>
       </div>
       {g?.garageTab !== 'models' ? <div style={{ font: "600 9.6px/1 Onest", color: "#a8a294" }}>Выбранная модель и улучшения работают на всех уровнях</div> : null}
@@ -37,7 +38,7 @@ export default function Garage({ g }) {
                 <div style={{ font: "600 9px/1.35 Onest", color: "#8b8677" }}>{show(u.about)}</div>
                 <div style={{ font: "700 9px/1 Onest", color: "#4c4a41" }}>{show(u.levelLabel)}</div>
               </div>
-              <div className={"btn btn-sm btn-" + u.btnKind} data-garage-upgrade={i} onClick={u.onBuy} style={{ ...btn, width: "92px" }}>{show(u.btnLabel)}</div>
+              <div className={"btn btn-sm btn-" + u.btnKind} data-garage-upgrade={i} onClick={u.onBuy} style={{ ...btn, width: "92px" }}>{show(u.btnLabel)}{u.btnCoin ? <CoinIcon size={13} /> : null}</div>
             </div>
           </Fragment>
         ))}
@@ -54,7 +55,7 @@ export default function Garage({ g }) {
                   {p.overlay !== 'none' ? <div style={{ position: "absolute", inset: "0", background: p.overlay, WebkitMaskImage: `url(${p.img})`, maskImage: `url(${p.img})`, WebkitMaskSize: "100% 100%", maskSize: "100% 100%" }}></div> : null}
                 </div>
                 <div style={{ font: "800 11px/1 Unbounded", color: "#1b241d" }}>{show(p.name)}</div>
-                <div className={"btn btn-sm btn-" + p.btnKind} data-garage-paint={i} onClick={p.onPick} style={{ ...btn, alignSelf: "stretch" }}>{show(p.btnLabel)}</div>
+                <div className={"btn btn-sm btn-" + p.btnKind} data-garage-paint={i} onClick={p.onPick} style={{ ...btn, alignSelf: "stretch" }}>{show(p.btnLabel)}{p.btnCoin ? <CoinIcon size={13} /> : null}</div>
               </div>
             ))}
           </div>
@@ -94,8 +95,8 @@ function Showcase({ s }) {
         <div key={s.key} className={"gar-bus" + (s.dir ? " gar-in-" + s.dir : "")}>
           <img src={s.img} alt="" draggable="false" style={{ width: s.imgW, filter: s.paintFilter !== 'none' ? s.paintFilter + ' drop-shadow(0 6px 4px rgba(60,40,0,.25))' : undefined }} />
         </div>
-        <div className="btn btn-light gar-arr" data-garage-prev="1" onPointerDown={e => e.stopPropagation()} onClick={s.onPrev} style={{ left: "22px" }}>‹</div>
-        <div className="btn btn-light gar-arr" data-garage-next="1" onPointerDown={e => e.stopPropagation()} onClick={s.onNext} style={{ right: "22px" }}>›</div>
+        <div className="btn btn-light gar-arr" data-garage-prev="1" onPointerDown={e => e.stopPropagation()} onClick={s.onPrev} style={{ left: "22px" }} aria-label="Предыдущая модель"><BackIcon size={22} /></div>
+        <div className="btn btn-light gar-arr" data-garage-next="1" onPointerDown={e => e.stopPropagation()} onClick={s.onNext} style={{ right: "22px" }} aria-label="Следующая модель"><NextIcon size={22} /></div>
       </div>
       <div className="gar-panel">
         <div className="gar-stats">
@@ -109,7 +110,7 @@ function Showcase({ s }) {
         </div>
         <div className="gar-buy">
           <div className="gar-about">{show(s.about)}</div>
-          <div className={"btn btn-" + s.btnKind} data-garage-buy="1" onClick={s.onPick} style={{ height: "38px", borderRadius: "11px", font: "800 12px/1 Onest" }}>{show(s.btnLabel)}</div>
+          <div className={"btn btn-" + s.btnKind} data-garage-buy="1" onClick={s.onPick} style={{ height: "38px", borderRadius: "11px", font: "800 12px/1 Onest" }}>{show(s.btnLabel)}{s.btnCoin ? <CoinIcon size={15} /> : null}</div>
         </div>
       </div>
     </>
