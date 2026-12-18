@@ -1,0 +1,119 @@
+// Остановки: пассажиры, которые идут от домов, таблички остановок и очереди.
+import { Fragment } from 'react';
+import { show, str, each } from '../helpers.js';
+
+export default function Stops({ g }) {
+  return (
+    <>
+      {g?.spawnOn ? (
+        <>
+          {each(g?.houseBadges).map((h, i10) => (
+            <Fragment key={i10}>
+              <div style={{ position: "absolute", left: `${str(h?.x)}px`, top: `${str(h?.y)}px`, transform: "translate(-50%,-100%)", zIndex: "4", display: "flex", flexDirection: "column", alignItems: "center", pointerEvents: "none" }}>
+                <div style={{ width: "20px", height: "20px", borderRadius: "50%", background: h?.color, border: "2px solid #fff", boxShadow: "0 2px 4px rgba(20,30,20,.4)", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                  <div style={{ width: "12px", height: "12px", backgroundImage: h?.sprite, backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "center" }}></div>
+                </div>
+                <div style={{ width: "0", height: "0", borderLeft: "4px solid transparent", borderRight: "4px solid transparent", borderTop: "5px solid #fff", marginTop: "-1px" }}></div>
+              </div>
+            </Fragment>
+          ))}
+          {each(g?.strollers).map((s, i10) => (
+            <Fragment key={i10}>
+              <div style={{ position: "absolute", left: "0", top: "0", width: "0", height: "0", zIndex: "3", offsetPath: `path('${str(s?.path)}')`, offsetRotate: "auto", animationName: "paxwalk0", animationDuration: s?.dur, animationDelay: s?.delay, animationTimingFunction: "linear", animationIterationCount: "infinite", animationPlayState: g?.carPlay }}>
+                <div style={{ position: "absolute", left: "-5px", top: "-5px", width: "10px", height: "10px", backgroundImage: s?.sprite, backgroundSize: "contain", backgroundRepeat: "no-repeat", filter: "drop-shadow(0 1px 1px rgba(20,30,20,.35))", transform: "rotate(90deg)" }}></div>
+              </div>
+            </Fragment>
+          ))}
+          {each(g?.walkers).map((w, i10) => (
+            <Fragment key={i10}>
+              <div style={{ position: "absolute", left: "0", top: "0", width: "0", height: "0", zIndex: "4", offsetPath: `path('${str(w?.path)}')`, offsetRotate: "0deg", opacity: w?.op, animationName: w?.anim, animationDuration: w?.dur, animationTimingFunction: "linear", animationFillMode: "forwards" }}>
+                <div style={{ position: "absolute", left: "-5px", top: "-5px", width: "10px", height: "10px", backgroundImage: w?.sprite, backgroundSize: "contain", backgroundRepeat: "no-repeat", filter: "drop-shadow(0 1px 1px rgba(20,30,20,.35))", animationName: w?.step, animationDuration: ".36s", animationIterationCount: "infinite" }}></div>
+              </div>
+            </Fragment>
+          ))}
+        </>
+      ) : null}
+      <div style={{ position: "absolute", left: `${str(g?.nameAX)}px`, top: `${str(g?.nameAY)}px`, height: "16px", opacity: g?.nameShow, transition: "opacity .2s", zIndex: "5", display: "flex", alignItems: "center", gap: "6px", padding: "0 7px", borderRadius: "5px", background: "#fff", boxShadow: "0 1px 3px rgba(30,45,25,.35)" }}>
+        <div style={{ font: "800 7.2px/1 Onest", color: "#1b241d", letterSpacing: ".04em" }}>
+          {show(g?.nameALabel)}
+        </div>
+        <div style={{ display: "flex", alignItems: "center", gap: "3px" }}>
+          <div style={{ width: "5px", height: "8px", borderRadius: "2px", background: "#e8a33d" }}></div>
+          <div style={{ font: "800 8px/1 Unbounded", color: "#1b241d" }}>
+            {show(g?.waitA)}
+          </div>
+        </div>
+      </div>
+      {each(g?.queueA?.list).map((p, i8) => (
+        <Fragment key={i8}>
+          <div style={{ position: "absolute", left: p?.left, top: p?.top, width: "10px", height: "10px", borderRadius: "50%", filter: "drop-shadow(0 1px 1px rgba(20,30,20,.35))", "--sx": p?.sx, "--sy": p?.sy, transform: `translate(${str(p?.tx)},${str(p?.ty)}) scale(${str(p?.scale)})`, transformOrigin: "bottom center", opacity: p?.op, transition: p?.trans, animationName: p?.arriveName, animationDuration: ".95s", animationTimingFunction: "linear", animationDelay: p?.arriveDelay }}>
+            <div style={{ position: "absolute", inset: "0", backgroundImage: p?.idle, backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "center", opacity: p?.opIdle }}></div>
+            <div style={{ position: "absolute", inset: "0", backgroundImage: p?.f1, backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "center", opacity: "0", animationName: p?.wn1, animationDuration: ".72s", animationTimingFunction: "steps(1)", animationIterationCount: "infinite", animationDelay: p?.walkDelay }}></div>
+            <div style={{ position: "absolute", inset: "0", backgroundImage: p?.f2, backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "center", opacity: "0", animationName: p?.wn2, animationDuration: ".72s", animationTimingFunction: "steps(1)", animationIterationCount: "infinite", animationDelay: p?.walkDelay }}></div>
+            <div style={{ position: "absolute", inset: "0", backgroundImage: p?.f3, backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "center", opacity: "0", animationName: p?.wn3, animationDuration: ".72s", animationTimingFunction: "steps(1)", animationIterationCount: "infinite", animationDelay: p?.walkDelay }}></div>
+            <div style={{ position: "absolute", inset: "0", backgroundImage: p?.f4, backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "center", opacity: "0", animationName: p?.wn4, animationDuration: ".72s", animationTimingFunction: "steps(1)", animationIterationCount: "infinite", animationDelay: p?.walkDelay }}></div>
+            <div style={{ position: "absolute", inset: "0", backgroundImage: p?.f5, backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "center", opacity: "0", animationName: p?.wn5, animationDuration: ".72s", animationTimingFunction: "steps(1)", animationIterationCount: "infinite", animationDelay: p?.walkDelay }}></div>
+            <div style={{ position: "absolute", inset: "0", backgroundImage: p?.f6, backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "center", opacity: "0", animationName: p?.wn6, animationDuration: ".72s", animationTimingFunction: "steps(1)", animationIterationCount: "infinite", animationDelay: p?.walkDelay }}></div>
+            <div style={{ position: "absolute", inset: "0", backgroundImage: p?.f7, backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "center", opacity: "0", animationName: p?.wn7, animationDuration: ".72s", animationTimingFunction: "steps(1)", animationIterationCount: "infinite", animationDelay: p?.walkDelay }}></div>
+            <div style={{ position: "absolute", inset: "0", backgroundImage: p?.f8, backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "center", opacity: "0", animationName: p?.wn8, animationDuration: ".72s", animationTimingFunction: "steps(1)", animationIterationCount: "infinite", animationDelay: p?.walkDelay }}></div>
+            <div style={{ position: "absolute", inset: "0", backgroundImage: p?.back, backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "center", opacity: "0", animationName: p?.backName, animationDuration: ".95s", animationTimingFunction: "linear", animationDelay: p?.walkDelay, animationFillMode: "forwards" }}></div>
+          </div>
+        </Fragment>
+      ))}
+      <div style={{ position: "absolute", left: `${str(g?.nameBX)}px`, top: `${str(g?.nameBY)}px`, height: "16px", opacity: g?.nameShow, transition: "opacity .2s", zIndex: "5", display: "flex", alignItems: "center", gap: "6px", padding: "0 7px", borderRadius: "5px", background: "#fff", boxShadow: "0 1px 3px rgba(30,45,25,.35)" }}>
+        <div style={{ font: "800 7.2px/1 Onest", color: "#1b241d", letterSpacing: ".04em" }}>
+          {show(g?.nameBLabel)}
+        </div>
+        <div style={{ display: "flex", alignItems: "center", gap: "3px" }}>
+          <div style={{ width: "5px", height: "8px", borderRadius: "2px", background: "#e8a33d" }}></div>
+          <div style={{ font: "800 8px/1 Unbounded", color: "#1b241d" }}>
+            {show(g?.waitB)}
+          </div>
+        </div>
+      </div>
+      {each(g?.queueB?.list).map((p, i8) => (
+        <Fragment key={i8}>
+          <div style={{ position: "absolute", left: p?.left, top: p?.top, width: "10px", height: "10px", borderRadius: "50%", filter: "drop-shadow(0 1px 1px rgba(20,30,20,.35))", "--sx": p?.sx, "--sy": p?.sy, transform: `translate(${str(p?.tx)},${str(p?.ty)}) scale(${str(p?.scale)})`, transformOrigin: "bottom center", opacity: p?.op, transition: p?.trans, animationName: p?.arriveName, animationDuration: ".95s", animationTimingFunction: "linear", animationDelay: p?.arriveDelay }}>
+            <div style={{ position: "absolute", inset: "0", backgroundImage: p?.idle, backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "center", opacity: p?.opIdle }}></div>
+            <div style={{ position: "absolute", inset: "0", backgroundImage: p?.f1, backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "center", opacity: "0", animationName: p?.wn1, animationDuration: ".72s", animationTimingFunction: "steps(1)", animationIterationCount: "infinite", animationDelay: p?.walkDelay }}></div>
+            <div style={{ position: "absolute", inset: "0", backgroundImage: p?.f2, backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "center", opacity: "0", animationName: p?.wn2, animationDuration: ".72s", animationTimingFunction: "steps(1)", animationIterationCount: "infinite", animationDelay: p?.walkDelay }}></div>
+            <div style={{ position: "absolute", inset: "0", backgroundImage: p?.f3, backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "center", opacity: "0", animationName: p?.wn3, animationDuration: ".72s", animationTimingFunction: "steps(1)", animationIterationCount: "infinite", animationDelay: p?.walkDelay }}></div>
+            <div style={{ position: "absolute", inset: "0", backgroundImage: p?.f4, backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "center", opacity: "0", animationName: p?.wn4, animationDuration: ".72s", animationTimingFunction: "steps(1)", animationIterationCount: "infinite", animationDelay: p?.walkDelay }}></div>
+            <div style={{ position: "absolute", inset: "0", backgroundImage: p?.f5, backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "center", opacity: "0", animationName: p?.wn5, animationDuration: ".72s", animationTimingFunction: "steps(1)", animationIterationCount: "infinite", animationDelay: p?.walkDelay }}></div>
+            <div style={{ position: "absolute", inset: "0", backgroundImage: p?.f6, backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "center", opacity: "0", animationName: p?.wn6, animationDuration: ".72s", animationTimingFunction: "steps(1)", animationIterationCount: "infinite", animationDelay: p?.walkDelay }}></div>
+            <div style={{ position: "absolute", inset: "0", backgroundImage: p?.f7, backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "center", opacity: "0", animationName: p?.wn7, animationDuration: ".72s", animationTimingFunction: "steps(1)", animationIterationCount: "infinite", animationDelay: p?.walkDelay }}></div>
+            <div style={{ position: "absolute", inset: "0", backgroundImage: p?.f8, backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "center", opacity: "0", animationName: p?.wn8, animationDuration: ".72s", animationTimingFunction: "steps(1)", animationIterationCount: "infinite", animationDelay: p?.walkDelay }}></div>
+            <div style={{ position: "absolute", inset: "0", backgroundImage: p?.back, backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "center", opacity: "0", animationName: p?.backName, animationDuration: ".95s", animationTimingFunction: "linear", animationDelay: p?.walkDelay, animationFillMode: "forwards" }}></div>
+          </div>
+        </Fragment>
+      ))}
+      <div style={{ position: "absolute", left: `${str(g?.nameCX)}px`, top: `${str(g?.nameCY)}px`, height: "16px", opacity: g?.nameCShow, transition: "opacity .2s", zIndex: "5", display: "flex", alignItems: "center", gap: "6px", padding: "0 7px", borderRadius: "5px", background: "#fff", boxShadow: "0 1px 3px rgba(30,45,25,.35)" }}>
+        <div style={{ font: "800 7.2px/1 Onest", color: "#1b241d", letterSpacing: ".04em" }}>
+          {show(g?.nameCLabel)}
+        </div>
+        <div style={{ display: "flex", alignItems: "center", gap: "3px" }}>
+          <div style={{ width: "5px", height: "8px", borderRadius: "2px", background: "#e8a33d" }}></div>
+          <div style={{ font: "800 8px/1 Unbounded", color: "#1b241d" }}>
+            {show(g?.waitC)}
+          </div>
+        </div>
+      </div>
+      {each(g?.queueC?.list).map((p, i8) => (
+        <Fragment key={i8}>
+          <div style={{ position: "absolute", left: p?.left, top: p?.top, width: "10px", height: "10px", borderRadius: "50%", filter: "drop-shadow(0 1px 1px rgba(20,30,20,.35))", "--sx": p?.sx, "--sy": p?.sy, transform: `translate(${str(p?.tx)},${str(p?.ty)}) scale(${str(p?.scale)})`, transformOrigin: "bottom center", opacity: p?.op, transition: p?.trans, animationName: p?.arriveName, animationDuration: ".95s", animationTimingFunction: "linear", animationDelay: p?.arriveDelay }}>
+            <div style={{ position: "absolute", inset: "0", backgroundImage: p?.idle, backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "center", opacity: p?.opIdle }}></div>
+            <div style={{ position: "absolute", inset: "0", backgroundImage: p?.f1, backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "center", opacity: "0", animationName: p?.wn1, animationDuration: ".72s", animationTimingFunction: "steps(1)", animationIterationCount: "infinite", animationDelay: p?.walkDelay }}></div>
+            <div style={{ position: "absolute", inset: "0", backgroundImage: p?.f2, backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "center", opacity: "0", animationName: p?.wn2, animationDuration: ".72s", animationTimingFunction: "steps(1)", animationIterationCount: "infinite", animationDelay: p?.walkDelay }}></div>
+            <div style={{ position: "absolute", inset: "0", backgroundImage: p?.f3, backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "center", opacity: "0", animationName: p?.wn3, animationDuration: ".72s", animationTimingFunction: "steps(1)", animationIterationCount: "infinite", animationDelay: p?.walkDelay }}></div>
+            <div style={{ position: "absolute", inset: "0", backgroundImage: p?.f4, backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "center", opacity: "0", animationName: p?.wn4, animationDuration: ".72s", animationTimingFunction: "steps(1)", animationIterationCount: "infinite", animationDelay: p?.walkDelay }}></div>
+            <div style={{ position: "absolute", inset: "0", backgroundImage: p?.f5, backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "center", opacity: "0", animationName: p?.wn5, animationDuration: ".72s", animationTimingFunction: "steps(1)", animationIterationCount: "infinite", animationDelay: p?.walkDelay }}></div>
+            <div style={{ position: "absolute", inset: "0", backgroundImage: p?.f6, backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "center", opacity: "0", animationName: p?.wn6, animationDuration: ".72s", animationTimingFunction: "steps(1)", animationIterationCount: "infinite", animationDelay: p?.walkDelay }}></div>
+            <div style={{ position: "absolute", inset: "0", backgroundImage: p?.f7, backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "center", opacity: "0", animationName: p?.wn7, animationDuration: ".72s", animationTimingFunction: "steps(1)", animationIterationCount: "infinite", animationDelay: p?.walkDelay }}></div>
+            <div style={{ position: "absolute", inset: "0", backgroundImage: p?.f8, backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "center", opacity: "0", animationName: p?.wn8, animationDuration: ".72s", animationTimingFunction: "steps(1)", animationIterationCount: "infinite", animationDelay: p?.walkDelay }}></div>
+            <div style={{ position: "absolute", inset: "0", backgroundImage: p?.back, backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "center", opacity: "0", animationName: p?.backName, animationDuration: ".95s", animationTimingFunction: "linear", animationDelay: p?.walkDelay, animationFillMode: "forwards" }}></div>
+          </div>
+        </Fragment>
+      ))}
+    </>
+  );
+}
