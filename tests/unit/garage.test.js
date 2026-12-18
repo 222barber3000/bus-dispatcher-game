@@ -38,7 +38,19 @@ describe('гараж', () => {
   });
 
   it('испорченное сохранение не ломает гараж', () => {
-    localStorage.setItem('busdisp.garage', JSON.stringify({ owned: ['mini', 5], model: 'long', doors: -3, motor: 'x' }));
-    expect(save.loadGarage(DEFAULT_GARAGE)).toEqual({ owned: ['city', 'mini'], model: 'city', doors: 0, motor: 0 });
+    localStorage.setItem('busdisp.garage', JSON.stringify({ owned: ['mini', 5], model: 'long', doors: -3, motor: 'x', paints: ['night', null], paint: 'party' }));
+    expect(save.loadGarage(DEFAULT_GARAGE)).toEqual({ owned: ['city', 'mini'], model: 'city', doors: 0, motor: 0, paints: ['std', 'night'], paint: 'std' });
+  });
+
+  it('покраска: покупка, выбор и только на уровнях без цветового правила', () => {
+    save.saveCoins(1000);
+    const g = game();
+    g.buyPaint('night');
+    expect(g.garage().paint).toBe('night');
+    expect(g.coinsTotal()).toBe(600);
+    expect(g.paintNow().id).toBe('night');          // уровень 1: цвета автобуса нет
+    g.state = { g: g.newGame(4) };
+    expect(g.paintNow().id).toBe('std');            // уровень 4: цвет автобуса значимый
+    g.pickPaint('std'); expect(g.garage().paint).toBe('std');
   });
 });

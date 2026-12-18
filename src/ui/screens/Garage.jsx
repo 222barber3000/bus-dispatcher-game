@@ -1,10 +1,9 @@
-// Гараж: модели автобуса и улучшения за монеты. Открывается с заставки.
+// Гараж: модели автобуса, улучшения и покраска за монеты. Открывается с заставки.
 import { Fragment } from 'react';
 import { show, each } from '../helpers.js';
 
 const card = { background: "#fff", border: "2px solid #e4dfd0", borderRadius: "14px", padding: "10px 12px", boxSizing: "border-box", display: "flex", flexDirection: "column", gap: "6px" };
 const btn = { height: "28px", borderRadius: "9px", display: "flex", alignItems: "center", justifyContent: "center", font: "800 10px/1 Onest", cursor: "pointer", border: "2px solid #e4dfd0" };
-const label = { font: "800 9.6px/1 Onest", letterSpacing: ".14em", color: "#8b8677" };
 
 export default function Garage({ g }) {
   if (!g?.garageOpen) return null;
@@ -23,7 +22,12 @@ export default function Garage({ g }) {
           🪙 {show(g?.coins)}
         </div>
       </div>
-      <div style={label}>МОДЕЛИ</div>
+      <div style={{ display: "flex", gap: "8px" }}>
+        {each(g?.garageTabs).map((t, i) => (
+          <div key={i} className="hover-5" data-garage-tab={i} onClick={t.onPick} style={{ ...btn, padding: "0 16px", background: t.on ? "#1b241d" : "#fff", color: t.on ? "#fff" : "#4c4a41", borderColor: t.on ? "#1b241d" : "#e4dfd0" }}>{show(t.name)}</div>
+        ))}
+      </div>
+      {g?.garageTab === 'models' ? (
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "10px" }}>
         {each(g?.garageModels).map((m, i) => (
           <Fragment key={i}>
@@ -39,7 +43,8 @@ export default function Garage({ g }) {
           </Fragment>
         ))}
       </div>
-      <div style={label}>УЛУЧШЕНИЯ</div>
+      ) : null}
+      {g?.garageTab === 'upgrades' ? (
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px" }}>
         {each(g?.garageUpgrades).map((u, i) => (
           <Fragment key={i}>
@@ -54,6 +59,24 @@ export default function Garage({ g }) {
           </Fragment>
         ))}
       </div>
+      ) : null}
+      {g?.garageTab === 'paints' ? (
+        <>
+          <div style={{ font: "600 9.6px/1.3 Onest", color: "#8b8677" }}>Раскраска видна на уровнях, где цвет автобуса ничего не значит. На цветных уровнях автобус в цвете своих пассажиров.</div>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(5,1fr)", gap: "10px" }}>
+            {each(g?.garagePaints).map((p, i) => (
+              <div key={i} style={{ ...card, borderColor: p.border, alignItems: "center" }}>
+                <div style={{ position: "relative", width: "88px", height: "43px" }}>
+                  <img src={p.img} style={{ position: "absolute", inset: "0", width: "100%", height: "100%", filter: p.filter }} />
+                  {p.overlay !== 'none' ? <div style={{ position: "absolute", inset: "0", background: p.overlay, WebkitMaskImage: `url(${p.img})`, maskImage: `url(${p.img})`, WebkitMaskSize: "100% 100%", maskSize: "100% 100%" }}></div> : null}
+                </div>
+                <div style={{ font: "800 11px/1 Unbounded", color: "#1b241d" }}>{show(p.name)}</div>
+                <div className="hover-5" data-garage-paint={i} onClick={p.onPick} style={{ ...btn, alignSelf: "stretch", background: p.btnBg, color: p.btnFg }}>{show(p.btnLabel)}</div>
+              </div>
+            ))}
+          </div>
+        </>
+      ) : null}
     </div>
   );
 }
