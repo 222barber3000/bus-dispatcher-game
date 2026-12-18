@@ -1,0 +1,72 @@
+// Прогресс игрока: открытые уровни, рекорды, звёзды, монеты и настройки.
+// Методы подключаются к GameLogic (см. GameLogic.js), внутри них this — это игра.
+import * as save from '../../storage/save.js';
+
+export default {
+  // настройки и открытые уровни хранятся в этом браузере, как монеты и подсказки
+  loadOpts() {
+    return save.loadOpts({ stopLines: true, stopNames: true, loadBadge: true, autopause: true, bigFont: false, busShadow: true, colorMarks: false });
+  },
+  savedUnlocked() {
+    if (this._unl == null) this._unl = save.loadUnlocked();
+    return this._unl;
+  },
+  saveUnlocked(n) {
+    if (n === this.savedUnlocked()) return;
+    this._unl = n;
+    save.saveUnlocked(n);
+  },
+  // лучшие результаты по уровням: { [уровень]: { stars, trips, timeLeft } }
+  bestAll() {
+    if (this._best == null) this._best = save.loadBest();
+    return this._best;
+  },
+  best(lv) { return this.bestAll()[lv] || null; },
+  saveBest(all) {
+    this._best = all;
+    save.saveBest(all);
+  },
+  // победа: запоминаем лучший результат и даём 50 монет за каждую новую звезду
+  recordWin(g) {
+    if (this._bestRun === g.runId) return;
+    this._bestRun = g.runId;
+    const r = this.starsOf(g), lv = g.level || 1, prev = this.best(lv);
+    const was = prev ? prev.stars : 0, gained = Math.max(0, r.count - was);
+    const next = prev
+      ? { stars: Math.max(prev.stars, r.count), trips: Math.min(prev.trips, r.trips), timeLeft: Math.max(prev.timeLeft, g.timeLeft) }
+      : { stars: r.count, trips: r.trips, timeLeft: g.timeLeft };
+    const record = !prev || r.trips < prev.trips || g.timeLeft > prev.timeLeft;
+    this.saveBest(Object.assign({}, this.bestAll(), { [lv]: next }));
+    const bonus = gained * this.STAR_BONUS;
+    if (bonus > 0) this.addCoins(bonus, g.runId + ':stars');
+    this.setState(s => s.g.runId !== g.runId ? null : { g: Object.assign({}, s.g, { starBonus: bonus, newRecord: !!prev && record, coinsRun: (s.g.coinsRun || 0) + bonus }) });
+  },
+  // три звезды — три цели: 1) все отвезены; 2) рейсов не больше минимума + 1;
+  // 3) ни одного поворота на красную стрелку и осталось не меньше 20% времени
+  starsOf(g) {
+    const crowd = this.props.stopCrowd ?? this.level(g.level).crowd;
+    const minTrips = Math.ceil(crowd / this.cap) * (this.level(g.level).stops || 2);
+    // bus.no is bumped when a bus enters the tunnel, so finished trips = no - 1
+    const trips = Math.max(1, g.bus.no - 1);
+    const won = g.status === 'win';
+    const list = [won, won && trips <= minTrips + 1, won && !(g.risky > 0) && g.timeLeft >= this.limit(g.level) * 0.2];
+    return { list, count: list.filter(Boolean).length, trips, minTrips };
+  },
+  toggleOption(key) {
+    this.opts = Object.assign({}, this.opts, { [key]: !this.opts[key] });
+    save.saveOpts(this.opts);
+    this.forceUpdate();
+  },
+  setUnlocked(n) {
+    this.setState(s => ({ g: Object.assign({}, s.g, { unlocked: n }) }));
+  },
+  // ---- монеты: копятся между уровнями (в этом браузере) ----
+  coinsTotal() { if (this._coins == null) this._coins = save.loadCoins(); return this._coins; },
+  addCoins(n, key) {
+    this._coinKeys = this._coinKeys || {};
+    if (this._coinKeys[key]) return;
+    this._coinKeys[key] = 1;
+    this._coins = this.coinsTotal() + n;
+    save.saveCoins(this._coins);
+  },
+};

@@ -1,0 +1,78 @@
+// Подсказки обучения на уровнях 1–4.
+// Методы подключаются к GameLogic (см. GameLogic.js), внутри них this — это игра.
+import * as save from '../../storage/save.js';
+
+export default {
+  // first-trip coaching: level 1 — the basics, level 2 — turns across oncoming traffic
+  tutorial(g) {
+    const off = { tutShow: false, tutRing: false, tutText: '', tutStep: '', tutBadge: '#f2c14e' };
+    if ((g.level || 1) === 2 && this.curMap.cars) return this.tutorial2(g, off);
+    if ((g.level || 1) === 3) return this.tutorial3(g, off);
+    if ((g.level || 1) === 4) return this.tutorial4(g, off);
+    if ((g.level || 1) !== 1 || g.status !== 'play' || g.menuOpen || g.titleOpen || g.settingsOpen || g.adminOpen) return off;
+    if (g.bus.no > 2 || (g.bus.no === 2 && g.bus.node !== 'IN' && !(g.bus.node === 'j1' && g.moving))) return off;
+    const atStop = g.bus.node === 'a';
+    if (g.bus.no === 2) return { tutShow: true, tutRing: false, tutStep: '✓', tutText: 'Отлично! Едет следующий автобус — забери остальных.' };
+    if (atStop && g.boarding) return { tutShow: true, tutRing: false, tutStep: '2', tutText: 'Пассажиры садятся по очереди. Мест в автобусе — ' + this.cap + '.' };
+    if (atStop && g.waiting) return { tutShow: true, tutRing: true, tutStep: '3', tutText: 'Нажми «ВПЕРЁД», чтобы увезти пассажиров на работу.' };
+    if (atStop && !g.moving) return off;
+    const approaching = g.bus.node === 'IN' || g.bus.node === 'j1' || (atStop && g.moving);
+    if (approaching) return { tutShow: true, tutRing: false, tutStep: '1', tutText: 'Автобус едет к остановке. Отвези всех жёлтых пассажиров.' };
+    return { tutShow: true, tutRing: false, tutStep: '→', tutText: 'Автобус везёт пассажиров на работу.' };
+  },
+  // подсказки второго уровня: первые два автобуса учат поворотам через встречку
+  tutorial2(g, off) {
+    if (g.status !== 'play' || g.menuOpen || g.titleOpen || g.settingsOpen || g.adminOpen) return off;
+    const T = (step, text, danger, ring) => ({ tutShow: true, tutRing: !!ring, tutStep: step, tutText: text, tutBadge: danger ? '#e8524a' : '#f2c14e' });
+    if (g.moving && g.hold && g.hold.at) return T('🚶', 'На переходе пешеходы — автобус их пропускает.');
+    if (g.bus.no > 2 || !g.waiting) return off;
+    const dz = this.dangers(g);
+    if (g.bus.node === 'j1') return dz.up
+      ? T('!', 'Машина близко! Подожди, пока она проедет, — потом поворачивай вверх.', true)
+      : T('1', 'Выбери путь стрелкой. Вверх — через встречку: красная стрелка — опасно! Прямо — пустой рейс.');
+    if (g.bus.node === 'j2' && g.route === 'up') return dz.merge
+      ? T('!', 'Машина справа! Пропусти её, потом жми «ВПЕРЁД».', true)
+      : T('2', 'Выезд через встречку: жми «ВПЕРЁД», когда рядом нет машин.', false, true);
+    if (g.bus.node === 'j2') return T('2', 'Поворот направо встречку не пересекает — можно ехать.', false, true);
+    return off;
+  },
+  // подсказки третьего уровня: две развилки, вторая — через встречку
+  tipSeen(k) {
+    if ((this._tipsMem || {})[k]) return true;
+    return save.isTipSeen(k);
+  },
+  markTip(k) {
+    this._tipsMem = Object.assign({}, this._tipsMem, { [k]: 1 });
+    save.markTipSeen(k);
+  },
+  // четвёртый уровень: один раз объясняем цвета
+  tutorial4(g, off) {
+    if (g.status !== 'play' || g.menuOpen || g.titleOpen || g.settingsOpen || g.adminOpen) return off;
+    const T = (step, text, danger) => ({ tutShow: true, tutRing: false, tutStep: step, tutText: text, tutBadge: danger ? '#e8524a' : '#f2c14e' });
+    const key = g.waiting && g.bus.node === 'j1' ? 'colors' : null;
+    if (this._tipActive && this._tipActive !== key) { this.markTip(this._tipActive); this._tipActive = null; }
+    if (key && !this.tipSeen(key)) { this._tipActive = key; return T('🎨', 'В автобус садятся только пассажиры его цвета. Цвет следующего автобуса — вверху слева. За каждого пассажира — монеты!'); }
+    return off;
+  },
+  // третий уровень: каждая новая ситуация объясняется один раз, при первой встрече
+  tutorial3(g, off) {
+    if (g.status !== 'play' || g.menuOpen || g.titleOpen || g.settingsOpen || g.adminOpen) return off;
+    const T = (step, text, danger) => ({ tutShow: true, tutRing: false, tutStep: step, tutText: text, tutBadge: danger ? '#e8524a' : '#f2c14e' });
+    const TIPS = {
+      jam: ['!', 'За автобусом пробка! Если очередь дойдёт до перекрёстка — машины столкнутся. Поезжай!', true],
+      fork1: ['1', 'Прямо — к Центральной остановке, вниз — к Западной.'],
+      fork2: ['2', 'Налево — к Южной, прямо — выезд. Оба пути через встречку: красная стрелка — опасно.'],
+      exit: ['3', 'Выезд: выбери направление — прямо, вверх или вниз. Красная стрелка — туда едет машина.'],
+      exit2: ['4', 'Ещё один перекрёсток: выбери, куда ехать дальше.']
+    };
+    const fk = this.curMap.forkJ2;
+    const key = this.jamWarn() ? 'jam'
+      : !g.waiting ? null
+      : g.bus.node === 'j1' ? 'fork1'
+      : g.bus.node === 'j2' && fk && g.route === fk.route ? 'fork2'
+      : this.exitFork(g.bus.node, g.route) ? (g.bus.node === 'G' ? 'exit2' : 'exit') : null;
+    if (this._tipActive && this._tipActive !== key) { this.markTip(this._tipActive); this._tipActive = null; }
+    if (key && !this.tipSeen(key)) { this._tipActive = key; const t = TIPS[key]; return T(t[0], t[1], t[2]); }
+    return off;
+  },
+};
