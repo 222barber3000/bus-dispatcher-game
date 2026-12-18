@@ -1,0 +1,35 @@
+{
+  "v": 1,
+  "mode": "omelette",
+  "root": "project/",
+  "title": "Bus dispatcher tower defense",
+  "entry": "Bus Dispatcher Game.dc.html",
+  "pages": [
+    {
+      "path": "Bus Dispatcher Game.dc.html",
+      "title": "Bus Dispatcher Game",
+      "kind": "page"
+    }
+  ],
+  "migratorVersion": "artifact-migrator (claude-design-backend ed667f7ac9c1)",
+  "createdAt": "2026-11-10T19:16:44.712Z",
+  "source": {
+    "v": 1,
+    "app": "claude-design",
+    "url": "https://claude.ai/design/p/fec267a4-737e-48bd-92fa-906238ed32bb",
+    "projectId": "fec267a4-737e-48bd-92fa-906238ed32bb",
+    "exportedAt": "2026-11-10T19:16:44.712Z"
+  },
+  "report": {
+    "itemsVersion": 2,
+    "pages": {
+      "total": 1,
+      "ok": 1,
+      "partial": 0,
+      "notMigrated": 0
+    },
+    "items": [],
+    "truncated": 0,
+    "truncatedLeftOut": 0
+  }
+}
