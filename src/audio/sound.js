@@ -102,17 +102,18 @@ export async function playMusic(url) {
 
 // музыка, собранная кодом (music.js). Браузер даёт играть звук только после первого клика,
 // поэтому до него музыка лишь «заказана» и включится в unlock().
-let gen = null, musicWanted = false, musicStyle = 'chip';
-// style: 'chip' — 8-бит, 'soft' — мягкая
-export function setMusicOn(on, style = musicStyle) {
-  if (style !== musicStyle) { musicStyle = style; if (gen) { gen.stop(); gen = null; } }
-  musicWanted = !!on;
-  if (!on) { if (gen) gen.stop(); return; }
+let gen = null, genTrack = null, musicWanted = false, musicTrack = 'title';
+// track — имя трека из music.js (TRACKS) или 'soft'; смена трека — с плавным переходом
+export function setMusic(on, track = musicTrack) {
+  musicWanted = !!on; musicTrack = track;
+  if (!on) { if (gen) { gen.dispose(); gen = null; genTrack = null; } return; }
   const c = ensure();
   if (c && c.state === 'running') startGenMusic();
 }
 function startGenMusic() {
-  if (!gen) gen = createMusic(ctx, bus.music, musicStyle);
+  if (gen && genTrack === musicTrack && gen.playing) return;
+  if (gen) gen.dispose();
+  gen = createMusic(ctx, bus.music, musicTrack); genTrack = musicTrack;
   gen.start();
 }
 

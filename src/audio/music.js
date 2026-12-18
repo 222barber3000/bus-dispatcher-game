@@ -1,11 +1,48 @@
-// Фоновая музыка, которая собирается кодом (без файлов): лёгкий «городской» грув.
-// Аккорды (пэд), бас, отрывистые аккорды на слабые доли, мелодия и тихий хай-хэт.
-// 8 тактов, потом повтор; мелодия в каждом проходе чуть меняется.
+// Фоновая музыка, которая собирается кодом (без файлов).
+// Стиль 8-бит (как на приставках 90-х): у каждого экрана и группы уровней свой трек (TRACKS),
+// какой трек где играет — в MUSIC_PLAN. Мягкий стиль ('soft') — один спокойный трек на всё.
 // Файл без импортов, чтобы его можно было вставить и на страницу прослушивания.
-// Два стиля: 'soft' — мягкий, 'chip' — 8-бит, как в играх приставок 90-х.
 
-export function createMusic(ctx, out, style = 'chip') {
-  return style === 'chip' ? createChip(ctx, out) : createSoft(ctx, out);
+const FADE = 1;   // смена трека: старый затихает, новый вступает за 1 секунду
+
+// какой трек где: заставка, меню (уровни, настройки, гараж), уровни — смена каждые `every` уровней
+export const MUSIC_PLAN = { title: 'title', menu: 'depot', levels: ['morning', 'rush', 'evening'], every: 3 };
+export function levelTrack(level) {
+  const L = MUSIC_PLAN.levels;
+  return L[Math.min(L.length - 1, Math.floor(((level || 1) - 1) / MUSIC_PLAN.every))];
+}
+
+// Треки 8-бит. chords — аккорд на такт (MIDI-ноты), tune — мелодия по восьмым на такт
+// (нота, -1 — тянуть, 0 — пауза). kick/snare — шестнадцатые такта с ударами, hat — шаг хай-хэта,
+// arp — шаг арпеджио аккорда (1 — шестнадцатые, 2 — восьмые), bass — 'oct' (корень и октава) или 'root',
+// intro — сколько тактов первого прохода без мелодии.
+const C = [60, 64, 67], Am = [57, 60, 64], Dm = [62, 65, 69], G = [55, 59, 62], Em = [52, 55, 59], F = [53, 57, 60];
+export const TRACKS = {
+  title: { name: 'Заставка', bpm: 132, chords: [[65, 69, 72], C, Dm, [58, 62, 65], [65, 69, 72], C, [58, 62, 65], C],
+    tune: [[72, 77, 81, 84, -1, -1, 81, 84], [84, -1, 79, 76, 79, -1, 0, 0], [74, 77, 81, 86, -1, 84, 81, 77], [79, -1, 77, -1, 74, -1, 0, 0],
+           [72, 77, 81, 84, -1, -1, 89, -1], [88, -1, 86, 84, 79, -1, 84, -1], [82, -1, 81, 77, 74, -1, 77, 79], [81, -1, 79, -1, 76, -1, 0, 0]],
+    kick: [0, 6, 8], snare: [4, 12], hat: 2, arp: 1, bass: 'oct', intro: 0 },
+  depot: { name: 'Депо (меню и гараж)', bpm: 100, chords: [Am, F, C, G, Am, F, G, [64, 68, 71]],
+    tune: [[76, -1, -1, -1, 72, -1, 74, -1], [72, -1, -1, -1, 69, -1, -1, -1], [67, -1, 72, -1, 76, -1, 79, -1], [74, -1, -1, -1, 0, 0, 0, 0],
+           [76, -1, -1, -1, 81, -1, 79, -1], [77, -1, 76, -1, 72, -1, -1, -1], [74, -1, 71, -1, 67, -1, 71, -1], [68, -1, -1, -1, 0, 0, 0, 0]],
+    kick: [0, 8], snare: [], hat: 4, arp: 2, bass: 'root', intro: 0 },
+  morning: { name: 'Утренний рейс (уровни 1–3)', bpm: 120, chords: [C, Am, Dm, G, C, Em, F, G],
+    tune: [[76, 79, 84, 79, 76, -1, 74, 76], [72, 76, 81, 76, 72, -1, 71, 72], [74, 77, 81, 77, 74, -1, 72, 74], [71, 74, 79, -1, -1, -1, 0, 0],
+           [79, -1, 76, 79, 84, -1, 83, 81], [79, -1, 76, 71, 76, -1, 74, 76], [77, 81, 84, 81, 77, -1, 76, 77], [79, -1, 74, -1, 71, -1, 0, 0]],
+    kick: [0, 8, 10], snare: [4, 12], hat: 2, arp: 1, bass: 'oct', intro: 4 },
+  rush: { name: 'Час пик (уровни 4–6)', bpm: 144, chords: [Dm, [58, 62, 65], C, [57, 61, 64], Dm, [58, 62, 65], [55, 58, 62], [57, 61, 64]],
+    tune: [[74, 74, 77, 74, 81, 74, 77, 74], [74, 74, 77, 74, 82, -1, 81, 77], [76, 76, 79, 76, 84, 76, 79, 76], [73, -1, 76, -1, 81, -1, 79, 76],
+           [86, -1, 84, 82, 81, -1, 77, -1], [82, -1, 81, 79, 77, -1, 74, -1], [79, -1, 77, 74, 70, -1, 74, -1], [73, -1, 76, -1, 69, -1, 0, 0]],
+    kick: [0, 4, 8, 12], snare: [4, 12], hat: 2, arp: 1, bass: 'oct', intro: 2 },
+  evening: { name: 'Вечерний город (уровни 7–10)', bpm: 108, chords: [[63, 67, 70], [60, 63, 67], [56, 60, 63], [58, 62, 65], [63, 67, 70], [55, 58, 62], [56, 60, 63], [58, 62, 65]],
+    tune: [[79, -1, 75, -1, 70, 72, 75, -1], [79, -1, -1, 77, 75, -1, 72, -1], [75, -1, 72, -1, 68, 70, 72, -1], [74, -1, -1, -1, 0, 0, 70, 72],
+           [75, -1, 79, -1, 82, -1, 84, 82], [79, -1, -1, 77, 74, -1, 70, -1], [72, -1, 75, -1, 77, -1, 79, -1], [77, -1, 74, -1, 0, 0, 0, 0]],
+    kick: [0, 10], snare: [4, 12], hat: 2, arp: 2, bass: 'root', intro: 2 },
+};
+
+// track — имя из TRACKS или 'soft'
+export function createMusic(ctx, out, track = 'morning') {
+  return track === 'soft' ? createSoft(ctx, out) : createChip(ctx, out, TRACKS[track] || TRACKS.morning);
 }
 
 function createSoft(ctx, out) {
@@ -77,30 +114,24 @@ function createSoft(ctx, out) {
     start() {
       if (timer) return;
       i = 0; next = ctx.currentTime + 0.1;
-      master.gain.cancelScheduledValues(ctx.currentTime); master.gain.setValueAtTime(2, ctx.currentTime);
+      master.gain.cancelScheduledValues(ctx.currentTime); master.gain.setValueAtTime(0, ctx.currentTime); master.gain.linearRampToValueAtTime(2, ctx.currentTime + FADE);
       timer = setInterval(() => schedule(ctx.currentTime + 0.4), 100);
       schedule(ctx.currentTime + 0.4);
     },
     stop() {
       clearInterval(timer); timer = null;
-      const t = ctx.currentTime; master.gain.setValueAtTime(master.gain.value, t); master.gain.linearRampToValueAtTime(0, t + 0.5);
+      const t = ctx.currentTime; master.gain.setValueAtTime(master.gain.value, t); master.gain.linearRampToValueAtTime(0, t + FADE);
     },
+    // остановить и через время затухания отключить от выхода
+    dispose() { this.stop(); setTimeout(() => { try { master.disconnect(); } catch (e) {} }, FADE * 1000 + 300); },
     get playing() { return !!timer; },
   };
 }
 
 // ---- 8-бит: квадратные волны с разной скважностью, треугольный бас, шумовые барабаны ----
-function createChip(ctx, out) {
-  const BPM = 120, S16 = 60 / BPM / 4;
+function createChip(ctx, out, T) {
+  const S16 = 60 / T.bpm / 4;
   const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
-  const CHORDS = [[60, 64, 67], [57, 60, 64], [62, 65, 69], [55, 59, 62], [60, 64, 67], [52, 55, 59], [53, 57, 60], [55, 59, 62]];
-  // мелодия по восьмым: нота (MIDI), -1 — тянуть, 0 — пауза
-  const TUNE = [
-    [76, 79, 84, 79, 76, -1, 74, 76], [72, 76, 81, 76, 72, -1, 71, 72],
-    [74, 77, 81, 77, 74, -1, 72, 74], [71, 74, 79, -1, -1, -1, 0, 0],
-    [79, -1, 76, 79, 84, -1, 83, 81], [79, -1, 76, 71, 76, -1, 74, 76],
-    [77, 81, 84, 81, 77, -1, 76, 77], [79, -1, 74, -1, 71, -1, 0, 0],
-  ];
   // «пульс» с узкой скважностью — тот самый звук старых приставок
   function pulse(duty) {
     const n = 32, re = new Float32Array(n), im = new Float32Array(n);
@@ -147,25 +178,26 @@ function createChip(ctx, out) {
     s.connect(f).connect(g).connect(master); s.start(t); s.stop(t + len + 0.01);
   }
 
+  const bars = T.chords.length;
   function step(i, t) {
-    const s = i % 16, bar = Math.floor(i / 16), pass = Math.floor(bar / 8), b8 = bar % 8, ch = CHORDS[b8];
-    // бас: восьмые, корень и октава по очереди
-    if (s % 2 === 0) note(t, mtof(ch[0] - 24 + (s % 4 === 2 ? 12 : 0)), S16 * 1.8, 0.28, 'triangle');
-    // аккорд быстрым арпеджио (каждую шестнадцатую — следующая нота аккорда)
-    note(t, mtof(ch[s % 3] + 12), S16 * 0.9, 0.045, P12);
+    const s = i % 16, bar = Math.floor(i / 16), pass = Math.floor(bar / bars), b = bar % bars, ch = T.chords[b];
+    // бас: восьмые «корень–октава» или корень на сильные доли
+    if (T.bass === 'oct' ? s % 2 === 0 : (s === 0 || s === 6 || s === 8)) note(t, mtof(ch[0] - 24 + (T.bass === 'oct' && s % 4 === 2 ? 12 : 0)), S16 * (T.bass === 'oct' ? 1.8 : 3.5), 0.28, 'triangle');
+    // аккорд быстрым арпеджио
+    if (s % T.arp === 0) note(t, mtof(ch[(s / T.arp) % 3] + 12), S16 * T.arp * 0.9, 0.045, P12);
     // барабаны
-    if (s === 0 || s === 8 || s === 10) drum(t, 'kick');
-    if (s === 4 || s === 12) drum(t, 'snare');
-    if (s % 2 === 0) drum(t, 'hat');
-    // мелодия: в первом проходе вступает со второй половины, дальше играет целиком
-    if (pass === 0 && b8 < 4) return;
+    if (T.kick.includes(s)) drum(t, 'kick');
+    if (T.snare.includes(s)) drum(t, 'snare');
+    if (s % T.hat === 0) drum(t, 'hat');
+    // мелодия: в первом проходе вступает после вступления, второй голос — с третьего прохода
+    if (pass === 0 && b < T.intro) return;
     if (s % 2 === 0) {
-      const row = TUNE[b8], k = s / 2, m = row[k];
+      const row = T.tune[b], k = s / 2, m = row[k];
       if (m > 0) {
         let len = 1; while (k + len < 8 && row[k + len] === -1) len++;
         const lead = pass % 2 ? P25 : P50;
         note(t, mtof(m), S16 * 2 * len * 0.92, 0.09, lead, true);
-        if (pass >= 2) note(t, mtof(m - (pass % 2 ? 5 : 3)), S16 * 2 * len * 0.92, 0.04, P25);   // второй голос с третьего прохода
+        if (pass >= 2) note(t, mtof(m - (pass % 2 ? 5 : 3)), S16 * 2 * len * 0.92, 0.04, P25);
       }
     }
   }
@@ -176,15 +208,18 @@ function createChip(ctx, out) {
     schedule,
     start() {
       if (timer) return;
-      i = 0; next = ctx.currentTime + 0.1;
-      master.gain.cancelScheduledValues(ctx.currentTime); master.gain.setValueAtTime(1, ctx.currentTime);
+      const t = ctx.currentTime;
+      i = 0; next = t + 0.1;
+      master.gain.cancelScheduledValues(t); master.gain.setValueAtTime(0, t); master.gain.linearRampToValueAtTime(1, t + FADE);
       timer = setInterval(() => schedule(ctx.currentTime + 0.4), 100);
-      schedule(ctx.currentTime + 0.4);
+      schedule(t + 0.4);
     },
     stop() {
       clearInterval(timer); timer = null;
-      const t = ctx.currentTime; master.gain.setValueAtTime(master.gain.value, t); master.gain.linearRampToValueAtTime(0, t + 0.5);
+      const t = ctx.currentTime; master.gain.cancelScheduledValues(t); master.gain.setValueAtTime(master.gain.value, t); master.gain.linearRampToValueAtTime(0, t + FADE);
     },
+    // остановить и через время затухания отключить от выхода
+    dispose() { this.stop(); setTimeout(() => { try { master.disconnect(); } catch (e) {} }, FADE * 1000 + 300); },
     get playing() { return !!timer; },
   };
 }
