@@ -1,4 +1,4 @@
-// Заставка с автобусом и кнопками «Играть», «Настройки».
+// Заставка с автобусом и кнопками «Играть», «Гараж», «Настройки».
 import { show } from '../helpers.js';
 
 export default function TitleScreen({ g }) {
@@ -24,8 +24,13 @@ export default function TitleScreen({ g }) {
                 <div className="hover-3 press-4" onClick={g?.onPlay} style={{ display: "flex", alignItems: "center", justifyContent: "center", height: "50px", borderRadius: "16px", background: "#e8a33d", boxShadow: "0 5px 0 #c07f24", font: "800 16.8px/1 Unbounded", color: "#22190a", cursor: "pointer" }}>
                   ИГРАТЬ
                 </div>
-                <div className="hover-5" onClick={g?.onSettings} style={{ display: "flex", alignItems: "center", justifyContent: "center", height: "40px", borderRadius: "13px", background: "#fff", border: "2px solid #e4dfd0", font: "800 10.4px/1 Onest", color: "#4c4a41", cursor: "pointer" }}>
-                  НАСТРОЙКИ
+                <div style={{ display: "flex", gap: "9px" }}>
+                  <div className="hover-5" onClick={g?.onGarage} style={{ flex: "1", display: "flex", alignItems: "center", justifyContent: "center", height: "40px", borderRadius: "13px", background: "#fff4d8", border: "2px solid #ecc97a", font: "800 10.4px/1 Onest", color: "#4c4a41", cursor: "pointer" }}>
+                    🚌 ГАРАЖ
+                  </div>
+                  <div className="hover-5" onClick={g?.onSettings} style={{ flex: "1", display: "flex", alignItems: "center", justifyContent: "center", height: "40px", borderRadius: "13px", background: "#fff", border: "2px solid #e4dfd0", font: "800 10.4px/1 Onest", color: "#4c4a41", cursor: "pointer" }}>
+                    НАСТРОЙКИ
+                  </div>
                 </div>
                 <div className="hover-6" onClick={g?.onAdmin} style={{ alignSelf: "flex-start", marginTop: "2px", padding: "4px 8px", borderRadius: "7px", background: "rgba(27,36,29,.06)", font: "800 7.2px/1 Onest", color: "#a8a294", letterSpacing: ".14em", cursor: "pointer" }}>
                   ADMIN

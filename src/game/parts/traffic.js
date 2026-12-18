@@ -161,7 +161,7 @@ export default {
         if (Math.abs(pts[i][ax] - c.lane) < 12 && pts[i][0] > 0 && pts[i][0] < 844 && pts[i][1] > 0 && pts[i][1] < 390) { if (a == null) a = cum[i]; b = cum[i]; }
       }
       if (a == null) continue;
-      b = Math.min(b, a + 44);
+      b = Math.min(b, a + 44 + (this.busLen() - 34));   // длинный автобус дольше занимает перекрёсток
       for (let d = a; d <= b + 0.01; d += 2) {
         const t = now + (d - d0) / v * 1000, p = this.pointAt(route, d), cp = this.carPos(c, act + (t - real));
         if (Math.abs(cp[1 - ax] - p[1 - ax]) < tol) { if (!best || t < best.t) best = { t, d, p: [Math.round((cp[0] + p[0]) / 2), Math.round((cp[1] + p[1]) / 2)] }; break; }

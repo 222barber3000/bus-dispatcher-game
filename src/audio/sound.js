@@ -5,7 +5,8 @@
 // Браузер не даёт играть звук до первого нажатия, поэтому контекст создаётся
 // и «будится» по первому клику (unlock вызывается сам).
 import { ZZFX } from './zzfx.js';
-import { SFX } from './sfx.js';
+import { SFX, JINGLES } from './sfx.js';
+import { createMusic } from './music.js';
 
 // громкость музыки по месту, где игрок (ТЗ, раздел «Фоновая музыка»)
 export const MUSIC_LEVEL = { menu: 0.7, level: 0.22, result: 0.12 };
@@ -19,6 +20,7 @@ let musicSrc = null, musicUrl = null, musicPlace = 'menu';
 
 function ensure() {
   if (ctx) return ctx;
+  if (typeof window === 'undefined') return null;   // тесты без браузера
   const AC = window.AudioContext || window.webkitAudioContext;
   if (!AC) return null;
   ctx = new AC();
@@ -42,6 +44,7 @@ function applyVolumes(fade = FADE) {
 export function unlock() {
   const c = ensure();
   if (c && c.state === 'suspended') c.resume();
+  if (c && musicWanted) startGenMusic();
 }
 if (typeof window !== 'undefined') {
   const once = () => { unlock(); window.removeEventListener('pointerdown', once); window.removeEventListener('keydown', once); };
@@ -53,11 +56,17 @@ if (typeof window !== 'undefined') {
 export function setVolumes(v) { Object.assign(settings, v); applyVolumes(0.15); }
 export function getVolumes() { return Object.assign({}, settings); }
 
-// короткий звук по имени из sfx.js, или по своим параметрам ZzFX
-export function play(name, params) {
+// звук по имени из sfx.js (несколько голосов). shift — сдвиг всех нот в полутонах.
+export function play(name, opt = {}) {
+  const s = SFX[name] || JINGLES[name];
+  if (s) for (const [t, p] of s.notes) playNote(p, (opt.delay || 0) + t, opt.shift || 0);
+}
+export const playJingle = name => play(name);
+
+// одна нота по параметрам ZzFX
+export function playNote(params, delay = 0, shift = 0) {
   const c = ensure(); if (!c || c.state !== 'running') return;
-  const p = params || (SFX[name] && SFX[name].params);
-  if (!p) return;
+  const p = shift ? params.map((x, i) => (i === 2 ? x * 2 ** (shift / 12) : x)) : params;
   const key = JSON.stringify(p);
   let buf = buffers.get(key);
   if (!buf) {
@@ -71,7 +80,7 @@ export function play(name, params) {
   g.gain.value = ZZFX.volume;
   src.buffer = buf;
   src.connect(g).connect(bus.sfx);
-  src.start();
+  src.start(c.currentTime + delay);
 }
 
 // фоновая музыка: файл зациклен; смена трека — с плавным переходом
@@ -89,6 +98,22 @@ export async function playMusic(url) {
   src.connect(bus.music);
   src.start();
   musicSrc = src;
+}
+
+// музыка, собранная кодом (music.js). Браузер даёт играть звук только после первого клика,
+// поэтому до него музыка лишь «заказана» и включится в unlock().
+let gen = null, musicWanted = false, musicStyle = 'chip';
+// style: 'chip' — 8-бит, 'soft' — мягкая
+export function setMusicOn(on, style = musicStyle) {
+  if (style !== musicStyle) { musicStyle = style; if (gen) { gen.stop(); gen = null; } }
+  musicWanted = !!on;
+  if (!on) { if (gen) gen.stop(); return; }
+  const c = ensure();
+  if (c && c.state === 'running') startGenMusic();
+}
+function startGenMusic() {
+  if (!gen) gen = createMusic(ctx, bus.music, musicStyle);
+  gen.start();
 }
 
 // где сейчас игрок: 'menu' (меню, гараж), 'level' (идёт уровень), 'result' (экран итога)
