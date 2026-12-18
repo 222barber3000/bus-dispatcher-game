@@ -102,15 +102,17 @@ export async function playMusic(url) {
 
 // музыка, собранная кодом (music.js). Браузер даёт играть звук только после первого клика,
 // поэтому до него музыка лишь «заказана» и включится в unlock().
-let gen = null, musicWanted = false;
-export function setMusicOn(on) {
+let gen = null, musicWanted = false, musicStyle = 'chip';
+// style: 'chip' — 8-бит, 'soft' — мягкая
+export function setMusicOn(on, style = musicStyle) {
+  if (style !== musicStyle) { musicStyle = style; if (gen) { gen.stop(); gen = null; } }
   musicWanted = !!on;
   if (!on) { if (gen) gen.stop(); return; }
   const c = ensure();
   if (c && c.state === 'running') startGenMusic();
 }
 function startGenMusic() {
-  if (!gen) gen = createMusic(ctx, bus.music);
+  if (!gen) gen = createMusic(ctx, bus.music, musicStyle);
   gen.start();
 }
 

@@ -11,8 +11,8 @@ export default {
   soundTick(g) {
     const muted = !this.opts.sound;
     if (this._sndMuted !== muted) { this._sndMuted = muted; setVolumes({ muted }); }
-    const music = !!this.opts.music && !muted;
-    if (this._sndMusic !== music) { this._sndMusic = music; setMusicOn(music); }
+    const music = !!this.opts.music && !muted, style = this.opts.chipMusic ? 'chip' : 'soft';
+    if (this._sndMusic !== music + style) { this._sndMusic = music + style; setMusicOn(music, style); }
     const place = g.status !== 'play' ? 'result' : (g.titleOpen || g.menuOpen || g.settingsOpen || g.adminOpen || g.garageOpen) ? 'menu' : 'level';
     if (place !== this._sndPlace) { this._sndPlace = place; setMusicPlace(place); }
 

@@ -2,8 +2,13 @@
 // Аккорды (пэд), бас, отрывистые аккорды на слабые доли, мелодия и тихий хай-хэт.
 // 8 тактов, потом повтор; мелодия в каждом проходе чуть меняется.
 // Файл без импортов, чтобы его можно было вставить и на страницу прослушивания.
+// Два стиля: 'soft' — мягкий, 'chip' — 8-бит, как в играх приставок 90-х.
 
-export function createMusic(ctx, out) {
+export function createMusic(ctx, out, style = 'chip') {
+  return style === 'chip' ? createChip(ctx, out) : createSoft(ctx, out);
+}
+
+function createSoft(ctx, out) {
   const BPM = 96, S16 = 60 / BPM / 4;                     // длительность шестнадцатой
   const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
   // аккорды по тактам (MIDI-ноты), до мажор: C Am Dm G | C Em F G
@@ -73,6 +78,106 @@ export function createMusic(ctx, out) {
       if (timer) return;
       i = 0; next = ctx.currentTime + 0.1;
       master.gain.cancelScheduledValues(ctx.currentTime); master.gain.setValueAtTime(2, ctx.currentTime);
+      timer = setInterval(() => schedule(ctx.currentTime + 0.4), 100);
+      schedule(ctx.currentTime + 0.4);
+    },
+    stop() {
+      clearInterval(timer); timer = null;
+      const t = ctx.currentTime; master.gain.setValueAtTime(master.gain.value, t); master.gain.linearRampToValueAtTime(0, t + 0.5);
+    },
+    get playing() { return !!timer; },
+  };
+}
+
+// ---- 8-бит: квадратные волны с разной скважностью, треугольный бас, шумовые барабаны ----
+function createChip(ctx, out) {
+  const BPM = 120, S16 = 60 / BPM / 4;
+  const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
+  const CHORDS = [[60, 64, 67], [57, 60, 64], [62, 65, 69], [55, 59, 62], [60, 64, 67], [52, 55, 59], [53, 57, 60], [55, 59, 62]];
+  // мелодия по восьмым: нота (MIDI), -1 — тянуть, 0 — пауза
+  const TUNE = [
+    [76, 79, 84, 79, 76, -1, 74, 76], [72, 76, 81, 76, 72, -1, 71, 72],
+    [74, 77, 81, 77, 74, -1, 72, 74], [71, 74, 79, -1, -1, -1, 0, 0],
+    [79, -1, 76, 79, 84, -1, 83, 81], [79, -1, 76, 71, 76, -1, 74, 76],
+    [77, 81, 84, 81, 77, -1, 76, 77], [79, -1, 74, -1, 71, -1, 0, 0],
+  ];
+  // «пульс» с узкой скважностью — тот самый звук старых приставок
+  function pulse(duty) {
+    const n = 32, re = new Float32Array(n), im = new Float32Array(n);
+    for (let k = 1; k < n; k++) im[k] = (2 / (k * Math.PI)) * Math.sin(k * Math.PI * duty);
+    return ctx.createPeriodicWave(re, im);
+  }
+  const P12 = pulse(0.125), P25 = pulse(0.25), P50 = pulse(0.5);
+
+  const master = ctx.createGain(); master.gain.value = 1; master.connect(out);
+  const echo = ctx.createDelay(1); echo.delayTime.value = S16 * 3;
+  const fb = ctx.createGain(); fb.gain.value = 0.25; const wet = ctx.createGain(); wet.gain.value = 0.18;
+  echo.connect(fb).connect(echo); echo.connect(wet).connect(master);
+
+  let noise = null;
+  function noiseBuf() {
+    if (noise) return noise;
+    // «приставочный» шум: значения держатся по несколько отсчётов
+    noise = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.3), ctx.sampleRate);
+    const d = noise.getChannelData(0); let v = 0;
+    for (let i = 0; i < d.length; i++) { if (i % 4 === 0) v = Math.random() > 0.5 ? 1 : -1; d[i] = v; }
+    return noise;
+  }
+  function note(t, freq, len, vol, wave, toEcho = false) {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    if (typeof wave === 'string') o.type = wave; else o.setPeriodicWave(wave);
+    o.frequency.value = freq;
+    g.gain.setValueAtTime(vol, t);
+    g.gain.setValueAtTime(vol, t + len * 0.75);
+    g.gain.linearRampToValueAtTime(0, t + len);
+    o.connect(g).connect(master); if (toEcho) g.connect(echo);
+    o.start(t); o.stop(t + len + 0.01);
+    return o;
+  }
+  function drum(t, kind) {
+    if (kind === 'kick') {                       // бочка: треугольник, тон резко падает
+      const o = note(t, 160, 0.12, 0.5, 'triangle');
+      o.frequency.setValueAtTime(160, t); o.frequency.exponentialRampToValueAtTime(40, t + 0.1);
+      return;
+    }
+    const s = ctx.createBufferSource(), g = ctx.createGain(), f = ctx.createBiquadFilter();
+    s.buffer = noiseBuf(); f.type = 'highpass'; f.frequency.value = kind === 'hat' ? 6000 : 1200;
+    const len = kind === 'hat' ? 0.03 : 0.14, vol = kind === 'hat' ? 0.07 : 0.22;
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + len);
+    s.connect(f).connect(g).connect(master); s.start(t); s.stop(t + len + 0.01);
+  }
+
+  function step(i, t) {
+    const s = i % 16, bar = Math.floor(i / 16), pass = Math.floor(bar / 8), b8 = bar % 8, ch = CHORDS[b8];
+    // бас: восьмые, корень и октава по очереди
+    if (s % 2 === 0) note(t, mtof(ch[0] - 24 + (s % 4 === 2 ? 12 : 0)), S16 * 1.8, 0.28, 'triangle');
+    // аккорд быстрым арпеджио (каждую шестнадцатую — следующая нота аккорда)
+    note(t, mtof(ch[s % 3] + 12), S16 * 0.9, 0.045, P12);
+    // барабаны
+    if (s === 0 || s === 8 || s === 10) drum(t, 'kick');
+    if (s === 4 || s === 12) drum(t, 'snare');
+    if (s % 2 === 0) drum(t, 'hat');
+    // мелодия: в первом проходе вступает со второй половины, дальше играет целиком
+    if (pass === 0 && b8 < 4) return;
+    if (s % 2 === 0) {
+      const row = TUNE[b8], k = s / 2, m = row[k];
+      if (m > 0) {
+        let len = 1; while (k + len < 8 && row[k + len] === -1) len++;
+        const lead = pass % 2 ? P25 : P50;
+        note(t, mtof(m), S16 * 2 * len * 0.92, 0.09, lead, true);
+        if (pass >= 2) note(t, mtof(m - (pass % 2 ? 5 : 3)), S16 * 2 * len * 0.92, 0.04, P25);   // второй голос с третьего прохода
+      }
+    }
+  }
+
+  let i = 0, next = 0, timer = null;
+  function schedule(until) { while (next < until) { step(i, next); i++; next += S16; } }
+  return {
+    schedule,
+    start() {
+      if (timer) return;
+      i = 0; next = ctx.currentTime + 0.1;
+      master.gain.cancelScheduledValues(ctx.currentTime); master.gain.setValueAtTime(1, ctx.currentTime);
       timer = setInterval(() => schedule(ctx.currentTime + 0.4), 100);
       schedule(ctx.currentTime + 0.4);
     },
