@@ -4,7 +4,7 @@
 // board — скорость посадки (0.8 — посадка на 25% дольше).
 // Порядок в списке — порядок на витрине гаража (от маленького к большому).
 // side — картинка сбоку для витрины, sideW — её ширина относительно «Городского».
-// «Шаттл» и «Гармошка» собраны из hero-bus.png (tools/make-shuttle.py, tools/make-long-bus.py); «Мини» и «Двухэтажный» пока эскизы (public/art/garage/*.svg).
+// «Гармошка» собрана из hero-bus.png (tools/make-long-bus.py), «Шаттл» нарисован по деталям hero-bus (tools/shuttle-source.svg); «Мини» и «Двухэтажный» пока эскизы (public/art/garage/*.svg).
 export const MODELS = [
   { id: 'van', name: 'Шаттл', seats: -4, speed: 1.35, len: 0.7, board: 1, price: 300, isNew: true,
     side: 'art/garage/van.webp', sideW: 0.73,
