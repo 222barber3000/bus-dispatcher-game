@@ -4,7 +4,7 @@
 // board — скорость посадки (0.8 — посадка на 25% дольше).
 // Порядок в списке — порядок на витрине гаража (от маленького к большому).
 // side — картинка сбоку для витрины, sideW — её ширина относительно «Городского».
-// «Гармошка» собрана из hero-bus.png (tools/make-long-bus.py), «Шаттл» нарисован по деталям hero-bus (tools/shuttle-source.svg); «Мини» и «Двухэтажный» пока эскизы (public/art/garage/*.svg).
+// «Шаттл» и «Гармошка» — картинки из Gemini по образцу hero-bus.png (фон вырезан); «Мини» и «Двухэтажный» пока эскизы (public/art/garage/*.svg).
 export const MODELS = [
   { id: 'van', name: 'Шаттл', seats: -4, speed: 1.35, len: 0.7, board: 1, price: 300, isNew: true,
     side: 'art/garage/van.webp', sideW: 0.78,
@@ -16,7 +16,7 @@ export const MODELS = [
     side: 'art/hero-bus.png', sideW: 1,
     about: 'Обычный автобус: 8 мест, средняя скорость.' },
   { id: 'long', name: 'Гармошка', seats: 4, speed: 0.85, len: 1.35, board: 1, price: 1500,
-    side: 'art/garage/long.webp', sideW: 1.32,
+    side: 'art/garage/long.webp', sideW: 1.51,
     about: '12 мест, но на 15% медленнее и длиннее: дольше занимает перекрёсток.' },
   { id: 'dd', name: 'Двухэтажный', seats: 8, speed: 0.8, len: 1.1, board: 0.8, price: 3000, isNew: true,
     side: 'art/garage/dd.svg', sideW: 1.1,
