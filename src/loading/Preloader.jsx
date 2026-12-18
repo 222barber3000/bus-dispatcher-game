@@ -6,6 +6,7 @@ import assets from 'virtual:asset-manifest';
 import { LEVELS } from '../levels/index.js';
 import { preloadAssets, fontsReady } from './preload.js';
 import './preloader.css';
+import Stage from '../ui/stage/Stage.jsx';
 // Тот же автобус, что на заставке игры (public/art/hero-bus.png), уменьшенный до 16 КБ:
 // он приходит вместе с кодом прелоадера и виден сразу, ещё до загрузки остального.
 import busImg from '../art/hero-bus-small.webp';
@@ -89,52 +90,46 @@ export default function Preloader({ extra = [], onReady, onGone }) {
 
   return (
     <div className={'pl-overlay' + (fading ? ' pl-fade' : '')}>
-      {/* те же рамки, что у экрана игры (GameView), чтобы прелоадер стоял ровно на месте игры */}
-      <section className="dv-turn">
-        <div className="dv-opts">
-          <div className="dv-opt">
-            <div style={{ padding: '11px', background: '#12140f', borderRadius: '40px', boxShadow: '0 14px 38px rgba(0,0,0,.3)' }}>
-              <div className="pl-screen" role="progressbar" aria-label="Загрузка игры" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}>
-                <div className="pl-top">
-                  <div>
-                    <div className="pl-kicker"><i />ДИСПЕТЧЕРСКАЯ · ВЫХОД НА ЛИНИЮ</div>
-                    <div className="pl-title">АВТОБУС<br />ВЫЕЗЖАЕТ</div>
-                  </div>
-                  <div className="pl-pct">{pct}<small>%</small></div>
+      {/* та же вписанная в экран сцена, что у игры (ui/stage/Stage.jsx), чтобы прелоадер стоял ровно на месте игры */}
+      <Stage>
+        <div className="pl-screen" role="progressbar" aria-label="Загрузка игры" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}>
+          <div className="pl-top">
+            <div>
+              <div className="pl-kicker"><i />ДИСПЕТЧЕРСКАЯ · ВЫХОД НА ЛИНИЮ</div>
+              <div className="pl-title">АВТОБУС<br />ВЫЕЗЖАЕТ</div>
+            </div>
+            <div className="pl-pct">{pct}<small>%</small></div>
+          </div>
+          <div className="pl-land" />
+          <div className="pl-track">
+            <div className="pl-fill" style={{ width: Math.max(0, p * TRACK_W) + 'px' }} />
+          </div>
+          {STOPS.map((s, i) => (
+            <div key={s.name} className={'pl-stop' + (p >= s.at - 0.001 ? ' on' : '') + (i === STOPS.length - 1 ? ' last' : '')} style={{ left: TRACK_X + s.at * TRACK_W - (i === STOPS.length - 1 ? 14 : 0) + 'px' }}>
+              <div className="pole" />
+              <div className="sign">А</div>
+              <div className="label">{s.name}</div>
+            </div>
+          ))}
+          <div className={'pl-bus' + (moving ? ' moving' : '')} style={{ transform: `translateX(${front - BUS_W + 8 + off}px)` }}>
+            <div className="pl-puff" />
+            <div className="pl-puff b" />
+            <div className="pl-shadow" />
+            <div className="pl-body">
+              <img src={busImg} alt="" width={BUS_W} height={BUS_H} draggable="false" />
+              {WHEELS.map(([src, x, y, w, h]) => (
+                <div key={src} className="pl-wheel" style={{ left: x * S + 'px', top: y * S + 'px', width: w * S + 'px', height: h * S + 'px' }}>
+                  <img src={src} alt="" draggable="false" style={{ width: h * S + 'px', height: h * S + 'px', marginLeft: (w - h) / 2 * S + 'px', transform: `scaleX(${w / h}) rotate(${angle}deg)` }} />
                 </div>
-                <div className="pl-land" />
-                <div className="pl-track">
-                  <div className="pl-fill" style={{ width: Math.max(0, p * TRACK_W) + 'px' }} />
-                </div>
-                {STOPS.map((s, i) => (
-                  <div key={s.name} className={'pl-stop' + (p >= s.at - 0.001 ? ' on' : '') + (i === STOPS.length - 1 ? ' last' : '')} style={{ left: TRACK_X + s.at * TRACK_W - (i === STOPS.length - 1 ? 14 : 0) + 'px' }}>
-                    <div className="pole" />
-                    <div className="sign">А</div>
-                    <div className="label">{s.name}</div>
-                  </div>
-                ))}
-                <div className={'pl-bus' + (moving ? ' moving' : '')} style={{ transform: `translateX(${front - BUS_W + 8 + off}px)` }}>
-                  <div className="pl-puff" />
-                  <div className="pl-puff b" />
-                  <div className="pl-shadow" />
-                  <div className="pl-body">
-                    <img src={busImg} alt="" width={BUS_W} height={BUS_H} draggable="false" />
-                    {WHEELS.map(([src, x, y, w, h]) => (
-                      <div key={src} className="pl-wheel" style={{ left: x * S + 'px', top: y * S + 'px', width: w * S + 'px', height: h * S + 'px' }}>
-                        <img src={src} alt="" draggable="false" style={{ width: h * S + 'px', height: h * S + 'px', marginLeft: (w - h) / 2 * S + 'px', transform: `scaleX(${w / h}) rotate(${angle}deg)` }} />
-                      </div>
-                    ))}
-                  </div>
-                </div>
-                <div className="pl-status">
-                  <span>{phrase(p)}…</span>
-                  <span>{info.files} из {info.totalFiles} файлов · {mb(info.loaded)} из {mb(info.total)} МБ</span>
-                </div>
-              </div>
+              ))}
             </div>
           </div>
+          <div className="pl-status">
+            <span>{phrase(p)}…</span>
+            <span>{info.files} из {info.totalFiles} файлов · {mb(info.loaded)} из {mb(info.total)} МБ</span>
+          </div>
         </div>
-      </section>
+      </Stage>
     </div>
   );
 }

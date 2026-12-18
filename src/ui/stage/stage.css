@@ -1,0 +1,25 @@
+/* Экран игры на весь размер окна. Сцена 844×390 вписывается по центру. */
+.stage { position: fixed; inset: 0; box-sizing: border-box; display: flex; align-items: center; justify-content: center;
+  overflow: hidden; background: #f0eee9;
+  /* вырезы и «чёлки» телефонов: сцену туда не ставим */
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); }
+.stage-box { position: relative; flex: none; }
+.stage-scene { position: absolute; left: 0; top: 0; width: 844px; height: 390px; transform-origin: 0 0; overflow: hidden; }
+
+/* Большой экран с мышью (ПК, ноутбук): небольшой отступ от краёв, скругление и тень,
+   чтобы игра смотрелась аккуратной карточкой. На телефоне и планшете — во весь экран. */
+@media (hover: hover) and (pointer: fine) and (min-width: 1000px) and (min-height: 560px) {
+  .stage { padding: 24px; }
+  .stage-scene { border-radius: calc(22px / var(--s, 1)); box-shadow: 0 14px 38px rgba(0,0,0,.18); }
+}
+
+/* Экран «Поверните телефон»: только для сенсорных экранов в вертикальном положении. */
+.rotate-hint { display: none; }
+@media (orientation: portrait) and (pointer: coarse) {
+  .rotate-hint { position: fixed; inset: 0; z-index: 2000; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 14px; padding: 24px; box-sizing: border-box; background: #f7f3e8; text-align: center; }
+  .rotate-phone { animation: rotate-phone 2.4s ease-in-out infinite; }
+  .rotate-title { font: 800 22px/1.1 Unbounded, system-ui, sans-serif; color: #1b241d; }
+  .rotate-text { font: 600 14px/1.4 Onest, system-ui, sans-serif; color: #6b675c; }
+}
+@keyframes rotate-phone { 0%, 25% { transform: rotate(0deg); } 55%, 85% { transform: rotate(-90deg); } 100% { transform: rotate(0deg); } }

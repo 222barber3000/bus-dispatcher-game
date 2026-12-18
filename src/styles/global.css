@@ -1,5 +1,10 @@
 /* Общие стили и анимации игры (раньше блок <helmet> в .dc.html). */
 html, body { height: 100%; margin: 0; }
+/* Игра на весь экран: страница не прокручивается, не «тянется» и не зумится двойным тапом,
+   текст и картинки не выделяются долгим нажатием, нет синей вспышки при касании. */
+html, body { overflow: hidden; overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
+body { touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+img { -webkit-user-drag: none; }
 #root { height: 100%; }
 body{margin:0;background:#f0eee9;font-family:Onest,system-ui,sans-serif}
 @keyframes paxwalk0{from{offset-distance:0%}
@@ -46,9 +51,6 @@ to{transform:translate(-50%,0);opacity:1}}
 @keyframes paxw6{0%,100%{opacity:0}62.500%,74.999%{opacity:1}}
 @keyframes paxw7{0%,100%{opacity:0}75.000%,87.499%{opacity:1}}
 @keyframes paxw8{0%,100%{opacity:0}87.500%,99.999%{opacity:1}}
-.dv-turn{padding:14px;border-bottom:1px solid rgba(0,0,0,.08);scroll-margin-top:16px}
-.dv-opts{display:flex;flex-wrap:wrap;gap:28px;align-items:flex-start;margin-bottom:34px}
-.dv-opt{flex:none;display:flex;flex-direction:column;gap:9px;scroll-margin-top:16px}
 .game-host { height: 100%; }
 .logic-error { position: absolute; top: 8px; left: 8px; z-index: 2147483647; max-width: 60ch; padding: 6px 10px; background: #b00020; color: #fff; font: 12px/1.4 ui-monospace, monospace; border-radius: 4px; white-space: pre-wrap; pointer-events: none; }
 
