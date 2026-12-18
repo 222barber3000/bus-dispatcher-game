@@ -789,7 +789,7 @@ class Component extends DCLogic {
   get LEVELS() {
     return [
       { n: 1, name: 'СПАЛЬНЫЙ РАЙОН', crowd: 16, seconds: 75, stops: 1 },
-      { n: 2, name: 'ЗАВОДСКАЯ ОКРАИНА', crowd: 15, seconds: 600 },
+      { n: 2, name: 'ЗАВОДСКАЯ ОКРАИНА', crowd: 15, seconds: 150 },
       { n: 3, name: 'СТАРЫЙ ЦЕНТР', crowd: 20, seconds: 180, stops: 3 },
       { n: 4, name: 'РЫНОК', crowd: 15, seconds: 240, stops: 3 }
     ];
@@ -804,9 +804,30 @@ class Component extends DCLogic {
     { key: 'bigFont', name: 'Крупный интерфейс', hint: 'увеличить панель задачи и время' },
     { key: 'busShadow', name: 'Тень автобуса', hint: 'мягкая тень под кузовом' }
   ];
-  opts = { stopLines: true, stopNames: true, loadBadge: true, autopause: true, bigFont: false, busShadow: true };
+  opts = this.loadOpts();
+  // настройки и открытые уровни хранятся в этом браузере, как монеты и подсказки
+  loadOpts() {
+    const def = { stopLines: true, stopNames: true, loadBadge: true, autopause: true, bigFont: false, busShadow: true };
+    try { const o = JSON.parse(localStorage.getItem('busdisp.opts') || '{}'); for (const k of Object.keys(def)) if (typeof o[k] === 'boolean') def[k] = o[k]; } catch (e) {}
+    return def;
+  }
+  savedUnlocked() {
+    if (this._unl == null) { try { this._unl = Math.max(1, Math.floor(+localStorage.getItem('busdisp.unlocked') || 1)); } catch (e) { this._unl = 1; } }
+    return this._unl;
+  }
+  saveUnlocked(n) {
+    if (n === this.savedUnlocked()) return;
+    this._unl = n;
+    try { localStorage.setItem('busdisp.unlocked', String(n)); } catch (e) {}
+  }
+  componentDidUpdate() {
+    const g = this.state.g; if (!g) return;
+    const lv = g.level || 1, won = g.status === 'win' ? Math.min(lv + 1, this.LEVELS.length) : lv;
+    this.saveUnlocked(Math.max(g.unlocked || 1, won));
+  }
   toggleOption(key) {
     this.opts = Object.assign({}, this.opts, { [key]: !this.opts[key] });
+    try { localStorage.setItem('busdisp.opts', JSON.stringify(this.opts)); } catch (e) {}
     this.forceUpdate();
   }
   openAdmin() {
@@ -874,9 +895,9 @@ class Component extends DCLogic {
     return { tutShow: true, tutRing: false, tutStep: '→', tutText: 'Автобус везёт пассажиров на работу.' };
   }
   startLevel(n) {
-    clearTimeout(this.boardTimer); this.boardTimer = null;
-    clearTimeout(this.moveTimer); this.moveTimer = null;
-    clearTimeout(this.arriveTimer); clearTimeout(this.crashTimer);
+    this.stopT('boardTimer'); this.boardTimer = null;
+    this.stopT('moveTimer'); this.moveTimer = null;
+    clearTimeout(this.arriveTimer); this.stopT('crashTimer');
     clearTimeout(this.timer);
     const unlocked = Math.max(this.state.g ? (this.state.g.unlocked || 1) : 1, 1);
     const g = this.newGame(n);
@@ -891,7 +912,7 @@ class Component extends DCLogic {
   newGame(lv) {
     const level = lv || 1, cfg = this.level(level);
     const crowd = this.props.stopCrowd ?? cfg.crowd;
-    return { level, unlocked: Math.max(level, this.state && this.state.g ? (this.state.g.unlocked || 1) : 1), menuOpen: false, titleOpen: !(this.state && this.state.g), turn: 1, delivered: 0, timeLeft: this.limit(level), dir: 'up', waitA: this.map(level).spawn ? 0 : crowd, waitB: this.map(level).spawn ? 0 : crowd, waitC: (cfg.stops === 3 && !this.map(level).spawn ? crowd : 0),
+    return { level, unlocked: Math.max(level, this.state && this.state.g ? (this.state.g.unlocked || 1) : this.savedUnlocked()), menuOpen: false, titleOpen: !(this.state && this.state.g), turn: 1, delivered: 0, timeLeft: this.limit(level), dir: 'up', waitA: this.map(level).spawn ? 0 : crowd, waitB: this.map(level).spawn ? 0 : crowd, waitC: (cfg.stops === 3 && !this.map(level).spawn ? crowd : 0),
       qA: [], qB: [], qC: [], pid: 1, boardId: null, coinsRun: 0, coinPop: null, ...this.initColors(level, crowd),
       pendA: crowd, pendB: crowd, pendC: crowd, spawnedA: 0, spawnedB: 0, spawnedC: 0, flyA: 0, flyB: 0, flyC: 0, runId: Math.random(), walkers: [0,1,2,3,4,5,6,7,8,9].map(() => ({ active: false, gen: 0 })), takenA: 0, takenB: 0, takenC: 0, route: 'up',
       bus: { node: 'IN', load: 0, no: 1 }, moving: false, waiting: false, fresh: true, status: 'play', used: 0 };
@@ -944,7 +965,7 @@ class Component extends DCLogic {
         if (g.status !== 'play' || g.menuOpen || g.titleOpen || g.settingsOpen || g.adminOpen) return null;
         const left = g.timeLeft - 1;
         if (left > 0) return { g: Object.assign({}, g, { timeLeft: left }) };
-        clearTimeout(this.moveTimer); clearTimeout(this.boardTimer); clearTimeout(this.timer);
+        this.stopT('moveTimer'); this.stopT('boardTimer'); clearTimeout(this.timer);
         return { g: Object.assign({}, g, { timeLeft: 0, status: 'lose', moving: false, boarding: null, boardN: 0 }) };
       });
     }, 1000);
@@ -953,18 +974,20 @@ class Component extends DCLogic {
     const c = this.props.busCapacity ?? 8;
     return Math.max(2, c % 2 ? c - 1 : c);
   }
-  get goal() {
+  get goal() { return this.goalOf(this.state.g ? this.state.g.level : 1); }
+  // цель уровня: пассажиры на каждой остановке × число остановок (одна формула для игры и меню)
+  goalOf(lv) {
     if (this.props.passengerGoal) return this.props.passengerGoal;
-    const cfg = this.level(this.state.g ? this.state.g.level : 1);
+    const cfg = this.level(lv);
     const crowd = this.props.stopCrowd ?? cfg.crowd;
     return crowd * (cfg.stops || 2);
   }
 
   exitToTitle() {
     clearInterval(this.clock);
-    clearTimeout(this.boardTimer); this.boardTimer = null;
-    clearTimeout(this.moveTimer); this.moveTimer = null;
-    clearTimeout(this.arriveTimer); clearTimeout(this.crashTimer);
+    this.stopT('boardTimer'); this.boardTimer = null;
+    this.stopT('moveTimer'); this.moveTimer = null;
+    clearTimeout(this.arriveTimer); this.stopT('crashTimer');
     clearTimeout(this.timer); this.timer = null;
     const cur = this.state.g;
     const g = this.newGame(cur.level || 1);
@@ -978,7 +1001,7 @@ class Component extends DCLogic {
   visDist(g) {
     g = g || this.state.g;
     const L = this.leg;
-    if (g.moving && L) return Math.max(L.d0, Math.min(L.d1, L.d0 + L.v * (Date.now() - L.t0) / 1000));
+    if (g.moving && L) return Math.max(L.d0, Math.min(L.d1, L.d0 + L.v * (this.busNow() - L.t0) / 1000));
     const atStart = g.bus.node === 'IN' || g.bus.node === 'j1', dir = atStart ? g.dir : (g.route || 'up');
     const i = this.IDX[g.bus.node] != null ? this.IDX[g.bus.node] : 0;
     return Math.max(0, this.cum(dir)[i] - this.backAt(g.bus.node, dir));
@@ -997,7 +1020,7 @@ class Component extends DCLogic {
     this.watchdog = setInterval(() => this.tick(), 600);
     this.startClock();
   }
-  componentWillUnmount() { cancelAnimationFrame(this.raf); clearInterval(this.spawner); this.spawner = null; clearTimeout(this.timer); clearTimeout(this.moveTimer); clearTimeout(this.boardTimer); clearTimeout(this.arriveTimer); clearTimeout(this.crashTimer); clearInterval(this.watchdog); clearInterval(this.clock); }
+  componentWillUnmount() { cancelAnimationFrame(this.raf); clearInterval(this.spawner); this.spawner = null; clearTimeout(this.timer); this.stopT('moveTimer'); this.stopT('boardTimer'); clearTimeout(this.arriveTimer); this.stopT('crashTimer'); clearInterval(this.watchdog); clearInterval(this.clock); }
   schedule(ms) {
     clearTimeout(this.timer);
     this.timer = setTimeout(() => { this.timer = null; this.advance(); }, ms);
@@ -1117,12 +1140,54 @@ class Component extends DCLogic {
       }) };
     });
     if (this.autoBlocked) { this.autoBlocked = false; this.schedule(120); return; }
-    clearTimeout(this.moveTimer);
-    clearTimeout(this.crashTimer);
-    if (this.pendingCrash) { const pc = this.pendingCrash; this.crashTimer = setTimeout(() => this.crash(pc), Math.max(0, pc.t - Date.now())); }
+    this.stopT('moveTimer');
+    this.stopT('crashTimer');
+    if (this.pendingCrash) { const pc = this.pendingCrash; this.crashTimer = this.after('crashTimer', () => this.crash(pc), Math.max(0, pc.t - Date.now())); }
     const ms = Math.max(0, Math.round(this.pendingDur * 1000 - (this.pendingLag || 0)));
-    if (this.pendingHold) this.moveTimer = setTimeout(() => this.zebraWait(), ms);
-    else this.moveTimer = setTimeout(() => { this.moveTimer = null; this.arrive(); }, ms);
+    if (this.pendingHold) this.moveTimer = this.after('moveTimer', () => this.zebraWait(), ms);
+    else this.moveTimer = this.after('moveTimer', () => { this.moveTimer = null; this.arrive(); }, ms);
+  }
+  // ---- таймеры автобуса, которые замирают на паузе ----
+  after(name, fn, ms) {
+    clearTimeout(this[name]);
+    const runId = this.state.g ? this.state.g.runId : null;
+    this._due = this._due || {};
+    const id = setTimeout(() => {
+      if (this[name] === id) this[name] = null;
+      if (this._due[name] && this._due[name].id === id) delete this._due[name];
+      fn();
+    }, ms);
+    this._due[name] = { id, fn, at: Date.now() + ms, runId };
+    this[name] = id;
+    return id;
+  }
+  stopT(name) {
+    clearTimeout(this[name]);
+    this[name] = null;
+    if (this._due) delete this._due[name];
+  }
+  // «реальное» время автобуса: на паузе стоит на месте
+  busNow() { return this._frozen ? this._frozen.at : Date.now(); }
+  // пауза: автобус останавливается посреди отрезка, отложенные приезд, посадка и авария ждут
+  freezeBus() {
+    if (this._frozen) return;
+    const now = Date.now(), due = this._due || {}, g = this.state.g, timers = {};
+    for (const k of ['moveTimer', 'crashTimer', 'boardTimer']) {
+      const d = due[k];
+      if (this[k] && d && d.id === this[k] && d.runId === g.runId) timers[k] = { fn: d.fn, left: Math.max(0, d.at - now) };
+      if (this[k] && d && d.id === this[k]) this.stopT(k);
+    }
+    this._frozen = { at: now, runId: g.runId, timers };
+  }
+  thawBus() {
+    const f = this._frozen;
+    if (!f) return;
+    this._frozen = null;
+    if (!this.state.g || this.state.g.runId !== f.runId) return;
+    const shift = Date.now() - f.at;
+    if (this.leg) this.leg = Object.assign({}, this.leg, { t0: this.leg.t0 + shift });
+    if (this.busZ) this.busZ = { from: this.busZ.from + shift, to: this.busZ.to + shift };
+    for (const k of Object.keys(f.timers)) this.after(k, f.timers[k].fn, f.timers[k].left);
   }
   // ---- машины на дороге ----
   // «игровое» время: идёт только пока уровень не на паузе (так же, как CSS-анимация машин)
@@ -1151,7 +1216,7 @@ class Component extends DCLogic {
     if (this.followTick(t)) changed = true;
     // машины, едущие поперёк, врезаются друг в друга (например, в очередь, которая выросла до перекрёстка)
     const hit = this.carHit(t);
-    if (hit) { clearTimeout(this.crashTimer); this.crash({ p: hit, d: this.busDist(), kind: 'jam' }); this.forceUpdate(); return; }
+    if (hit) { this.stopT('crashTimer'); this.crash({ p: hit, d: this.busDist(), kind: 'jam' }); this.forceUpdate(); return; }
     lanes.forEach((l, li) => {
       if (t < this.nextCars[li]) return;
       const i = this.cars.findIndex(c => !c.active);
@@ -1184,7 +1249,7 @@ class Component extends DCLogic {
   // сколько автобус проехал по своему маршруту
   busDist() {
     const g = this.state.g, L = this.leg;
-    if (g.moving && L) return Math.min(L.d1, L.d0 + L.v * (Date.now() - L.t0) / 1000);
+    if (g.moving && L) return Math.min(L.d1, L.d0 + L.v * (this.busNow() - L.t0) / 1000);
     const i = this.IDX[g.bus.node];
     return i == null ? 0 : this.cum(g.route)[i] - this.backAt(g.bus.node, g.route);
   }
@@ -1219,7 +1284,7 @@ class Component extends DCLogic {
     const g = this.state.g; if (!g || !g.bus) return null;
     const L = this.leg;
     if (g.moving && L) {
-      const d = Math.min(L.d1, L.d0 + L.v * (Date.now() - L.t0) / 1000);
+      const d = Math.min(L.d1, L.d0 + L.v * (this.busNow() - L.t0) / 1000);
       return { p: this.pointAt(L.route, d), still: !!g.hold || d >= L.d1 - 0.5 };
     }
     const i = this.IDX[g.bus.node]; if (i == null) return null;
@@ -1298,8 +1363,8 @@ class Component extends DCLogic {
   // авария: всё замирает, уровень проигран
   crash(pc) {
     this.leg = { route: this.state.g.route, d0: pc.d, d1: pc.d, t0: Date.now(), v: 1 };
-    clearTimeout(this.moveTimer); this.moveTimer = null;
-    clearTimeout(this.boardTimer); this.boardTimer = null;
+    this.stopT('moveTimer'); this.moveTimer = null;
+    this.stopT('boardTimer'); this.boardTimer = null;
     clearTimeout(this.timer); this.timer = null;
     this.setState(s => ({ g: Object.assign({}, s.g, { status: 'lose', crash: true, crashKind: pc.kind || 'bus', crashAt: pc.p, moving: true, waiting: false,
       hold: { d: pc.d, zA: 0, zB: 0, end: pc.d }, moveDur: 0.05 }) }));
@@ -1474,13 +1539,13 @@ class Component extends DCLogic {
     const tOut = now + (h.zB + 20 - h.d) / v * 1000;
     if (g.status !== 'play' || this.zebraBusy(now, tOut)) {
       if (!h.at && g.status === 'play') this.setState(s => ({ g: Object.assign({}, s.g, { hold: Object.assign({}, s.g.hold, { at: true }) }) }));
-      this.moveTimer = setTimeout(() => this.zebraWait(), 150); return;
+      this.moveTimer = this.after('moveTimer', () => this.zebraWait(), 150); return;
     }
     const dur = Math.max(0.05, (h.end - h.d) / v);
     this.busZ = { from: now, to: tOut };
     this.leg = { route: g.route, d0: h.d, d1: h.end, t0: now, v };
     this.setState(s => ({ g: Object.assign({}, s.g, { hold: null, moveDur: dur }) }));
-    this.moveTimer = setTimeout(() => { this.moveTimer = null; this.arrive(); }, Math.round(dur * 1000));
+    this.moveTimer = this.after('moveTimer', () => { this.moveTimer = null; this.arrive(); }, Math.round(dur * 1000));
   }
   arrive() {
     this.setState(s => {
@@ -1496,8 +1561,8 @@ class Component extends DCLogic {
         const match = this.paxColor(sk) === this.busColor;
         const free = cap - load, n = mine ? (this.noBay ? 0 : Math.min(free, mine.length)) : match && !this.noBay ? Math.min(free, sk === 'a' ? waitA : sk === 'c' ? (g.waitC || 0) : waitB) : 0;
         if (n > 0) {
-          clearTimeout(this.boardTimer);
-          this.boardTimer = setTimeout(() => { this.boardTimer = null; this.board(); }, this.DOOR_MS + this.STEP_MS);
+          this.stopT('boardTimer');
+          this.boardTimer = this.after('boardTimer', () => { this.boardTimer = null; this.board(); }, this.DOOR_MS + this.STEP_MS);
           return { g: Object.assign({}, g, { moving: false, hold: null, fresh: false, waiting: false, boarding: sk, boardN: 1, boardDelay: this.DOOR_MS / 1000, boardId: mine ? mine[0].id : null }) };
         }
         // пустая остановка (никого нет и никто не идёт) или полный автобус — проезжаем мимо
@@ -1626,8 +1691,8 @@ class Component extends DCLogic {
     if (this.mixed) {
       const mine = (g['q' + stop.toUpperCase()] || []).filter(p => p.c === this.busColor);
       if (!mine.length || g.bus.load >= this.cap) return;
-      clearTimeout(this.boardTimer);
-      this.boardTimer = setTimeout(() => { this.boardTimer = null; this.board(); }, this.STEP_MS);
+      this.stopT('boardTimer');
+      this.boardTimer = this.after('boardTimer', () => { this.boardTimer = null; this.board(); }, this.STEP_MS);
       this.setState({ g: Object.assign({}, g, { waiting: false, boarding: stop, boardN: 1, boardDelay: 0, boardId: mine[0].id }) });
       return;
     }
@@ -1635,8 +1700,8 @@ class Component extends DCLogic {
     const left = stop === 'a' ? g.waitA : stop === 'b' ? g.waitB : (g.waitC || 0);
     const n = Math.min(this.cap - g.bus.load, left);
     if (n <= 0) return;
-    clearTimeout(this.boardTimer);
-    this.boardTimer = setTimeout(() => { this.boardTimer = null; this.board(); }, this.STEP_MS);
+    this.stopT('boardTimer');
+    this.boardTimer = this.after('boardTimer', () => { this.boardTimer = null; this.board(); }, this.STEP_MS);
     this.setState({ g: Object.assign({}, g, { waiting: false, boarding: stop, boardN: 1, boardDelay: 0 }) });
   }
   // watchdog: never let the level sit with no control and no pending timer
@@ -1658,11 +1723,11 @@ class Component extends DCLogic {
     this._sig = sig;
   }
   reset() {
-    clearTimeout(this.boardTimer);
+    this.stopT('boardTimer');
     this.boardTimer = null;
-    clearTimeout(this.moveTimer);
+    this.stopT('moveTimer');
     this.moveTimer = null;
-    clearTimeout(this.arriveTimer); clearTimeout(this.crashTimer);
+    clearTimeout(this.arriveTimer); this.stopT('crashTimer');
     clearTimeout(this.timer);
     // win advances to the next level, a loss replays the current one
     const cur = this.state.g;
@@ -1908,6 +1973,7 @@ class Component extends DCLogic {
     const g = this.state.g, goal = this.goal;
     const playing = g.status === 'play' && !g.menuOpen && !g.titleOpen && !g.settingsOpen && !g.adminOpen;
     this.trackPlay(playing);
+    if (playing) this.thawBus(); else if (g.status === 'play') this.freezeBus();
     const CAR_FILTER = { red: 'none', blue: 'hue-rotate(205deg) saturate(1.1)', green: 'hue-rotate(110deg) saturate(.9)', yellow: 'hue-rotate(45deg) brightness(1.15)' };
     const carList = this.curMap.cars && this.cars && this._carRun === g.runId ? this.cars.map(c => {
       const v = c.axis === 'v', back = (c.x1 || 0) < (c.x0 || 0);
@@ -1947,7 +2013,7 @@ class Component extends DCLogic {
     const plural = (n, a, b, c) => { const m10 = n % 10, m100 = n % 100; return m10 === 1 && m100 !== 11 ? a : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? b : c; };
     const tripsTxt = trips + ' ' + plural(trips, 'рейс', 'рейса', 'рейсов');
     const nextCfg = this.level(g.level + 1);
-    const nextTxt = nextCfg ? (nextCfg.crowd * (nextCfg.stops || 2)) + ' пас. за ' + Math.round(nextCfg.seconds / 60) + ' мин.' : '';
+    const nextTxt = nextCfg ? this.goalOf(g.level + 1) + ' пас. за ' + Math.round(nextCfg.seconds / 60) + ' мин.' : '';
     return { levels, settings, g: {
       delivered: g.delivered, goal, waitA: g.waitA, waitB: g.waitB,
       pct: Math.min(100, Math.round(g.delivered / goal * 100)) + '%',
@@ -2076,7 +2142,7 @@ class Component extends DCLogic {
         const n = i + 1, hasMap = !!this.MAPS[n], open = n <= Math.max(g.unlocked || 1, g.level);
         const cfg = n <= this.LEVELS.length ? this.level(n) : null;
         return { n, name,
-          rules: cfg ? cfg.crowd * 2 + ' пас · ' + cfg.seconds + ' с' : 'правил нет',
+          rules: cfg ? this.goalOf(n) + ' пас · ' + cfg.seconds + ' с' : 'правил нет',
           stateLabel: n === g.level ? 'ИДЁТ' : open ? 'OPEN' : 'LOCK',
           stateColor: n === g.level ? '#f2c14e' : open ? '#69c47f' : '#5f7367',
           border: n === g.level ? '#f2c14e' : open ? '#33453a' : '#26332a',
@@ -2097,7 +2163,7 @@ class Component extends DCLogic {
         const n = i + 1, unlocked = n <= Math.max(g.unlocked || 1, g.level);
         const cfg = n <= this.LEVELS.length ? this.level(n) : null;
         return { n, name,
-          goalLabel: cfg ? cfg.crowd * 2 + ' пас. · ' + cfg.seconds + ' с' : 'скоро',
+          goalLabel: cfg ? this.goalOf(n) + ' пас. · ' + cfg.seconds + ' с' : 'скоро',
           badge: n === g.level ? 'ИДЁТ' : unlocked ? 'ОТКРЫТ' : '🔒',
           badgeColor: n === g.level ? '#3f9b5c' : unlocked ? '#8b8677' : '#b0aa9c',
           border: n === g.level ? '#3f9b5c' : '#e4dfd0',
