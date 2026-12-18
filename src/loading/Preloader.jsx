@@ -1,4 +1,4 @@
-// Главный прелоадер: дорога работает полосой загрузки, автобус едет по ней в такт скачанным байтам.
+// Главный прелоадер: дорога работает полосой загрузки, автобус с заставки едет по ней в такт скачанным байтам.
 // На дороге остановки с названиями уровней: зажигаются, когда автобус их проезжает.
 // Когда всё скачано, автобус уезжает за край экрана, и прелоадер плавно исчезает над игрой.
 import { useEffect, useRef, useState } from 'react';
@@ -6,11 +6,13 @@ import assets from 'virtual:asset-manifest';
 import { LEVELS } from '../levels/index.js';
 import { preloadAssets, fontsReady } from './preload.js';
 import './preloader.css';
+// Тот же автобус, что на заставке игры (public/art/hero-bus.png), уменьшенный до 16 КБ:
+// он приходит вместе с кодом прелоадера и виден сразу, ещё до загрузки остального.
+import busImg from './bus.webp';
 
 const TRACK_X = 40;
 const TRACK_W = 764;
-const BUS_W = 104;
-const WHEEL_R = 7.8; // радиус колеса на экране, px: от него зависит скорость вращения
+const BUS_W = 140;
 const MIN_TIME = 1.2; // даже из кэша поездка длится не меньше этого, секунды
 const FONT_WEIGHT = 40000; // вес шрифтов в полосе, «байт»
 
@@ -24,35 +26,6 @@ const PHRASES = [
 ];
 const phrase = p => (PHRASES.find(([lim]) => p < lim) || [0, 'Поехали!'])[1];
 const mb = b => (b / 1048576).toLocaleString('ru-RU', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-
-function Bus({ angle }) {
-  const wheel = cx => (
-    <g transform={`rotate(${angle} ${cx} 47)`}>
-      <circle cx={cx} cy="47" r="9" fill="#1b241d" />
-      <circle cx={cx} cy="47" r="4.2" fill="#c9c2b0" />
-      <rect x={cx - 0.9} y="39.5" width="1.8" height="15" rx=".9" fill="#1b241d" opacity=".55" />
-      <rect x={cx - 7.5} y="46.1" width="15" height="1.8" rx=".9" fill="#1b241d" opacity=".55" />
-    </g>
-  );
-  return (
-    <svg viewBox="0 0 120 57" width={BUS_W} height="49" aria-hidden="true" style={{ display: 'block', overflow: 'visible' }}>
-      <path d="M8 4h92c9 0 16 7 17 16l1 20c0 3-2 5-5 5H6c-3 0-5-2-5-5V11c0-4 3-7 7-7z" fill="#f4c430" />
-      <path d="M1 34h117v6c0 3-2 5-5 5H6c-3 0-5-2-5-5z" fill="#d9a21b" />
-      <rect x="1" y="30" width="117" height="3" fill="#1b241d" opacity=".85" />
-      {[8, 25, 42, 59].map(x => <rect key={x} x={x} y="10" width="14" height="14" rx="3" fill="#9fd0ee" stroke="#1b241d" strokeWidth="1.6" />)}
-      <rect x="77" y="10" width="13" height="23" rx="2.5" fill="#9fd0ee" stroke="#1b241d" strokeWidth="1.6" />
-      <line x1="83.5" y1="10" x2="83.5" y2="33" stroke="#1b241d" strokeWidth="1.2" />
-      <path d="M96 10h8c5 0 8.5 4 9.5 9l.5 5H96z" fill="#9fd0ee" stroke="#1b241d" strokeWidth="1.6" strokeLinejoin="round" />
-      <rect x="94" y="5.5" width="14" height="3.4" rx="1" fill="#1b241d" />
-      <text x="101" y="8.3" textAnchor="middle" fontSize="3.2" fontWeight="800" fill="#f3d27a" fontFamily="Onest, sans-serif">7</text>
-      <rect x="113.5" y="33" width="4.5" height="4" rx="1.5" fill="#fff4c2" />
-      <rect x="1" y="33" width="3" height="4" rx="1" fill="#d9472b" />
-      <path d="M10 10l9 0" stroke="#fff" strokeOpacity=".55" strokeWidth="1.5" strokeLinecap="round" />
-      {wheel(27)}
-      {wheel(93)}
-    </svg>
-  );
-}
 
 // extra: дополнительные шаги загрузки, например код самой игры: [{ weight, promise }].
 export default function Preloader({ extra = [], onReady, onGone }) {
@@ -103,8 +76,6 @@ export default function Preloader({ extra = [], onReady, onGone }) {
 
   const { p, off, moving, fading } = view;
   const front = TRACK_X + p * TRACK_W;
-  const dist = p * TRACK_W + off;
-  const angle = (dist / WHEEL_R) * (180 / Math.PI);
   const pct = Math.round(p * 100);
 
   return (
@@ -133,10 +104,11 @@ export default function Preloader({ extra = [], onReady, onGone }) {
                     <div className="label">{s.name}</div>
                   </div>
                 ))}
-                <div className={'pl-bus' + (moving ? ' moving' : '')} style={{ transform: `translateX(${front - BUS_W + 4 + off}px)` }}>
+                <div className={'pl-bus' + (moving ? ' moving' : '')} style={{ transform: `translateX(${front - BUS_W + 8 + off}px)` }}>
                   <div className="pl-puff" />
                   <div className="pl-puff b" />
-                  <Bus angle={angle} />
+                  <div className="pl-shadow" />
+                  <img src={busImg} alt="" width={BUS_W} height="72" draggable="false" />
                 </div>
                 <div className="pl-status">
                   <span>{phrase(p)}…</span>

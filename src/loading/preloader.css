@@ -26,9 +26,11 @@
 .pl-stop.on .label { color: #3f6b4a; }
 .pl-stop.last .label { transform: translateX(-100%); }
 
-.pl-bus { position: absolute; top: 178px; width: 104px; height: 49px; will-change: transform; }
-.pl-bus.moving svg { animation: busbob .35s ease-in-out infinite; }
-.pl-puff { position: absolute; left: -10px; bottom: 6px; width: 14px; height: 14px; border-radius: 50%; background: #c9c3b3; opacity: 0; }
+.pl-bus { position: absolute; top: 160px; width: 140px; height: 72px; will-change: transform; }
+.pl-bus img { position: relative; display: block; width: 140px; height: 72px; }
+.pl-bus.moving img { animation: busbob .35s ease-in-out infinite; }
+.pl-shadow { position: absolute; left: 10px; right: 6px; bottom: -5px; height: 9px; border-radius: 50%; background: rgba(27,36,29,.28); }
+.pl-puff { position: absolute; left: -8px; bottom: 16px; width: 14px; height: 14px; border-radius: 50%; background: #c9c3b3; opacity: 0; }
 .pl-bus.moving .pl-puff { animation: pl-puff 0.9s ease-out infinite; }
 .pl-bus.moving .pl-puff.b { animation-delay: .45s; }
 
@@ -41,5 +43,5 @@
 @keyframes pl-puff { 0% { transform: translate(0, 0) scale(.4); opacity: 0; } 20% { opacity: .8; } 100% { transform: translate(-26px, -12px) scale(1.4); opacity: 0; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .pl-fill::before, .pl-kicker i, .pl-bus.moving svg, .pl-bus.moving .pl-puff { animation: none; }
+  .pl-fill::before, .pl-kicker i, .pl-bus.moving img, .pl-bus.moving .pl-puff { animation: none; }
 }
