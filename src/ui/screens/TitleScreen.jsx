@@ -9,9 +9,6 @@ export default function TitleScreen({ g }) {
       {g?.titleOpen ? (
         <>
           <div style={{ position: "absolute", inset: "0", zIndex: "10", background: "#f7f3e8", display: "flex" }}>
-            <div style={{ position: "absolute", right: "436px", top: "14px", zIndex: "11" }}>
-              <VolumeControl g={g} where="title" />
-            </div>
             <div style={{ flex: "1", padding: "26px 28px", display: "flex", flexDirection: "column", justifyContent: "center", gap: "14px" }}>
               <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
                 <div style={{ width: "9px", height: "9px", borderRadius: "50%", background: "#e8a33d" }}></div>
@@ -47,11 +44,14 @@ export default function TitleScreen({ g }) {
             <div style={{ width: "422px", position: "relative", overflow: "hidden" }}>
               <HeroBus />
             </div>
-            <div style={{ position: "absolute", top: "14px", right: "20px", display: "flex", alignItems: "center", gap: "6px", background: "#fff", border: "2px solid #e4dfd0", borderRadius: "999px", padding: "5px 11px" }}>
+            <div style={{ position: "absolute", top: "14px", left: "28px", display: "flex", alignItems: "center", gap: "6px", background: "#fff", border: "2px solid #e4dfd0", borderRadius: "999px", padding: "5px 11px" }}>
               <div style={{ width: "8px", height: "8px", borderRadius: "50%", background: "#3f9b5c" }}></div>
               <div style={{ font: "800 10.4px/1 Onest", color: "#3f9b5c" }}>
                 {show(g?.progressLabel)}
               </div>
+            </div>
+            <div style={{ position: "absolute", right: "18px", top: "14px", zIndex: "11" }}>
+              <VolumeControl g={g} where="title" variant="play" />
             </div>
           </div>
         </>

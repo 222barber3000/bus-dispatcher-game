@@ -2,33 +2,18 @@
 // where — где стоит кнопка ('title', 'hud', 'settings'): панель открыта только у одной.
 import { show } from './helpers.js';
 
-// пиксельный динамик: high — две волны, low — одна, off — перечёркнут
-function SpeakerIcon({ state }) {
+// динамик со скруглёнными линиями: high — две волны, low — одна, off — крестик
+export function SpeakerIcon({ state, size = 16, color = "#1b241d" }) {
+  const line = { fill: "none", stroke: color, strokeWidth: 2.4, strokeLinecap: "round", strokeLinejoin: "round" };
   return (
-    <svg width="16" height="14" viewBox="0 0 16 14" shapeRendering="crispEdges" aria-hidden="true">
-      <rect x="1" y="5" width="3" height="4" fill="#1b241d" />
-      <rect x="4" y="4" width="1" height="6" fill="#1b241d" />
-      <rect x="5" y="3" width="1" height="8" fill="#1b241d" />
-      <rect x="6" y="2" width="1" height="10" fill="#1b241d" />
-      <rect x="7" y="1" width="1" height="12" fill="#1b241d" />
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M3.5 9.2h3.6L12 4.8v14.4l-4.9-4.4H3.5z" fill={color} stroke={color} strokeWidth="1.6" strokeLinejoin="round" />
       {state === 'off' ? (
-        <>
-          <rect x="10" y="4" width="1" height="1" fill="#d9483b" /><rect x="11" y="5" width="1" height="1" fill="#d9483b" />
-          <rect x="12" y="6" width="2" height="2" fill="#d9483b" /><rect x="14" y="8" width="1" height="1" fill="#d9483b" />
-          <rect x="15" y="9" width="1" height="1" fill="#d9483b" /><rect x="14" y="5" width="1" height="1" fill="#d9483b" />
-          <rect x="15" y="4" width="1" height="1" fill="#d9483b" /><rect x="11" y="8" width="1" height="1" fill="#d9483b" />
-          <rect x="10" y="9" width="1" height="1" fill="#d9483b" />
-        </>
+        <path d="M16 9.5l5 5M21 9.5l-5 5" {...line} />
       ) : (
         <>
-          <rect x="9" y="5" width="1" height="4" fill="#1b241d" />
-          <rect x="10" y="4" width="1" height="1" fill="#1b241d" /><rect x="10" y="9" width="1" height="1" fill="#1b241d" />
-          {state === 'high' ? (
-            <>
-              <rect x="12" y="3" width="1" height="8" fill="#1b241d" />
-              <rect x="13" y="2" width="1" height="1" fill="#1b241d" /><rect x="13" y="11" width="1" height="1" fill="#1b241d" />
-            </>
-          ) : null}
+          <path d="M15.6 9.2a4 4 0 0 1 0 5.6" {...line} />
+          {state === 'high' ? <path d="M18.4 6.4a8 8 0 0 1 0 11.2" {...line} /> : null}
         </>
       )}
     </svg>
@@ -52,19 +37,30 @@ function Row({ label, value, onChange, dim }) {
   );
 }
 
-export default function VolumeControl({ g, where, align = 'right', compact = false }) {
+// variant: 'chip' — белая плашка (уровень), 'compact' — строка в настройках, 'play' — как кнопка «ИГРАТЬ»
+export default function VolumeControl({ g, where, align = 'right', compact = false, variant = compact ? 'compact' : 'chip' }) {
   if (!g) return null;
   const open = g.volOpen === where;
   return (
     <div style={{ position: "relative" }} onClick={e => e.stopPropagation()}>
-      <div className="hover-2" data-vol-btn={where} onClick={() => g.onVolToggle(where)} title="Звук (клавиша M)"
-        style={{ display: "flex", flexDirection: compact ? "row" : "column", alignItems: "center", gap: compact ? "6px" : "3px",
-          padding: compact ? "0 12px" : "6px 9px", height: compact ? "32px" : "auto", boxSizing: "border-box", borderRadius: compact ? "10px" : "12px",
-          background: open ? "#fff4d8" : "rgba(255,255,255,.96)", border: compact ? "2px solid #e4dfd0" : "none",
-          boxShadow: compact ? "none" : "0 4px 10px rgba(20,30,20,.18)", cursor: "pointer" }}>
-        <SpeakerIcon state={g.volIcon} />
-        <div style={{ font: "800 8px/1 Onest", color: "#6b675c", letterSpacing: ".08em" }}>ЗВУК</div>
-      </div>
+      {variant === 'play' ? (
+        <div className="hover-3 press-4" data-vol-btn={where} onClick={() => g.onVolToggle(where)} title="Звук (клавиша M)"
+          aria-label="Звук"
+          style={{ display: "flex", alignItems: "center", justifyContent: "center", width: "46px", height: "46px",
+            borderRadius: "15px", background: open ? "#f0ae48" : "#e8a33d", boxShadow: "0 4px 0 #c07f24",
+            cursor: "pointer", boxSizing: "border-box" }}>
+          <SpeakerIcon state={g.volIcon} size={24} color="#22190a" />
+        </div>
+      ) : (
+        <div className="hover-2" data-vol-btn={where} onClick={() => g.onVolToggle(where)} title="Звук (клавиша M)"
+          style={{ display: "flex", flexDirection: compact ? "row" : "column", alignItems: "center", gap: compact ? "6px" : "3px",
+            padding: compact ? "0 12px" : "6px 9px", height: compact ? "32px" : "auto", boxSizing: "border-box", borderRadius: compact ? "10px" : "12px",
+            background: open ? "#fff4d8" : "rgba(255,255,255,.96)", border: compact ? "2px solid #e4dfd0" : "none",
+            boxShadow: compact ? "none" : "0 4px 10px rgba(20,30,20,.18)", cursor: "pointer" }}>
+          <SpeakerIcon state={g.volIcon} />
+          <div style={{ font: "800 8px/1 Onest", color: "#6b675c", letterSpacing: ".08em" }}>ЗВУК</div>
+        </div>
+      )}
       {open ? (
         <>
           <div onClick={g.onVolClose} style={{ position: "fixed", inset: "0", zIndex: "29", cursor: "default" }}></div>
