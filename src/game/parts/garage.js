@@ -58,8 +58,18 @@ export default {
   // раскраска на карте: только на уровнях без цветового правила (там цвет автобуса что-то значит)
   paintNow() { return this.curMap.busColors ? paintOf('std') : paintOf(this.garage().paint); },
   setGarageTab(tab) { play('click'); this.setState(s => ({ g: Object.assign({}, s.g, { garageTab: tab }) })); },
+  // витрина открывается на выбранной модели
   openGarage() {
-    this.setState(s => ({ g: Object.assign({}, s.g, { garageOpen: true }) }));
+    const idx = Math.max(0, MODELS.findIndex(m => m.id === this.garage().model));
+    this.setState(s => ({ g: Object.assign({}, s.g, { garageOpen: true, garageIdx: idx, garageDir: 0 }) }));
+  },
+  // листание витрины: dir = 1 вперёд, −1 назад, по кругу
+  garageFlip(dir) {
+    play('click');
+    this.setState(s => {
+      const n = MODELS.length, i = ((s.g.garageIdx || 0) + dir + n) % n;
+      return { g: Object.assign({}, s.g, { garageIdx: i, garageDir: dir }) };
+    });
   },
   closeGarage() {
     this.setState(s => ({ g: Object.assign({}, s.g, { garageOpen: false }) }));
@@ -80,15 +90,31 @@ export default {
           border: active ? '#3f9b5c' : '#e4dfd0',
           onPick: owned ? () => this.pickPaint(p.id) : () => this.buyPaint(p.id) };
       }),
-      garageModels: MODELS.map(m => {
+      garageShow: (() => {
+        const i = Math.min(MODELS.length - 1, Math.max(0, this.state.g.garageIdx || 0)), m = MODELS[i], city = modelOf('city');
         const owned = gar.owned.includes(m.id), active = gar.model === m.id, afford = coins >= m.price;
-        return { name: m.name, about: m.about, seats: (base + m.seats) + ' мест', speed: 'скорость ' + pct(m.speed),
-          lenW: Math.round(54 * m.len) + 'px', img: 'art/bus-td.png',
-          btnLabel: active ? 'ВЫБРАН' : owned ? 'ВЫБРАТЬ' : m.price + ' 🪙',
+        const seats = base + m.seats, cmp = (a, b) => (a > b ? 'up' : a < b ? 'dn' : '');
+        const clamp = x => Math.max(1, Math.min(5, Math.round(x)));
+        const paint = paintOf(gar.paint);
+        return {
+          idx: i, dir: this.state.g.garageDir || 0, key: m.id,
+          name: m.name, about: m.about, img: m.side, imgW: Math.round(231 * m.sideW) + 'px',
+          paintFilter: paint.filter,
+          chip: m.price === 0 ? 'стартовый' : m.isNew ? 'новинка' : owned ? 'в гараже' : '',
+          chipNew: !!m.isNew,
+          dots: MODELS.map((x, j) => j === i),
+          stats: [
+            { name: 'Места', n: clamp(seats / 16 * 5), cls: cmp(seats, base + city.seats), val: String(seats) },
+            { name: 'Скорость', n: clamp((m.speed - 0.6) / 0.75 * 5), cls: cmp(m.speed, city.speed), val: pct(m.speed) },
+            { name: 'Манёвренность', n: clamp((1.6 - m.len) / 0.9 * 5), cls: cmp(city.len, m.len), val: '×' + String(m.len).replace('.', ',') },
+            { name: 'Посадка', n: (m.board || 1) < 1 ? 2 : 3, cls: cmp(m.board || 1, 1), val: (m.board || 1) === 1 ? 'обычная' : '−' + Math.round((1 / m.board - 1) * 100) + '%' },
+          ],
+          btnLabel: active ? 'ВЫБРАН' : owned ? 'ВЫБРАТЬ' : (afford ? 'КУПИТЬ · ' : 'НУЖНО ') + m.price + ' 🪙',
           btnKind: active ? 'green' : owned ? 'light' : afford ? 'yellow' : 'off',
-          border: active ? '#3f9b5c' : '#e4dfd0',
-          onPick: owned ? () => this.pickModel(m.id) : () => this.buyModel(m.id) };
-      }),
+          onPick: owned ? () => this.pickModel(m.id) : () => this.buyModel(m.id),
+          onPrev: () => this.garageFlip(-1), onNext: () => this.garageFlip(1),
+        };
+      })(),
       garageUpgrades: UPGRADES.map(u => {
         const lvl = gar[u.id] || 0, max = lvl >= u.prices.length, price = max ? 0 : u.prices[lvl], afford = coins >= price;
         return { name: u.name, about: u.about,

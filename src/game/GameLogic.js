@@ -166,7 +166,7 @@ export default class GameLogic extends Logic {
   }
   TOKEN = 10;
   // шаг посадки одного пассажира; «Быстрые двери» из гаража его сокращают
-  get STEP_MS() { return Math.round(230 * (1 - DOORS_STEP * (this.garage().doors || 0))); }
+  get STEP_MS() { return Math.round(230 * (1 - DOORS_STEP * (this.garage().doors || 0)) / (this.busModel().board || 1)); }
   DOOR_MS = 300;
   // shift the driving line onto the right-hand lane (perpendicular offset)
   LANE = 9;

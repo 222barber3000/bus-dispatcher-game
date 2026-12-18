@@ -1,6 +1,7 @@
 // Гараж: модели автобуса, улучшения и покраска за монеты. Открывается с заставки.
-import { Fragment } from 'react';
+import { Fragment, useRef, useEffect } from 'react';
 import { show, each } from '../helpers.js';
+import './garage.css';
 
 const card = { background: "#fff", border: "2px solid #e4dfd0", borderRadius: "14px", padding: "10px 12px", boxSizing: "border-box", display: "flex", flexDirection: "column", gap: "6px" };
 const btn = { height: "30px", borderRadius: "10px", font: "800 10px/1 Onest" };
@@ -8,42 +9,24 @@ const btn = { height: "30px", borderRadius: "10px", font: "800 10px/1 Onest" };
 export default function Garage({ g }) {
   if (!g?.garageOpen) return null;
   return (
-    <div data-garage="1" style={{ position: "absolute", inset: "0", zIndex: "12", background: "#f7f3e8", padding: "18px 24px", boxSizing: "border-box", display: "flex", flexDirection: "column", gap: "10px" }}>
-      <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+    <div data-garage="1" style={{ position: "absolute", inset: "0", zIndex: "12", background: "#f7f3e8", padding: "12px 18px", boxSizing: "border-box", display: "flex", flexDirection: "column", gap: "10px" }}>
+      {g?.garageTab === 'models' ? <Showcase s={g?.garageShow} /> : null}
+      <div style={{ position: "relative", zIndex: "3", display: "flex", alignItems: "center", gap: "10px" }}>
         <div className="btn btn-light btn-sm" onClick={g?.onCloseGarage} style={{ width: "34px", height: "34px", borderRadius: "11px", font: "800 13px/1 Onest" }}>
           ‹
         </div>
-        <div style={{ display: "flex", flexDirection: "column", gap: "3px" }}>
-          <div style={{ font: "800 20px/1 Unbounded", color: "#1b241d" }}>Гараж</div>
-          <div style={{ font: "600 9.6px/1 Onest", color: "#a8a294" }}>Выбранная модель и улучшения работают на всех уровнях</div>
+        <div style={{ font: "800 18px/1 Unbounded", color: "#1b241d" }}>Гараж</div>
+        <div style={{ display: "flex", gap: "6px", marginLeft: "14px" }}>
+          {each(g?.garageTabs).map((t, i) => (
+            <div key={i} className={"btn btn-sm " + (t.on ? "btn-ink" : "btn-light")} data-garage-tab={i} onClick={t.onPick} style={{ ...btn, height: "32px", padding: "0 14px" }}>{show(t.name)}</div>
+          ))}
         </div>
         <div style={{ flex: "1" }}></div>
         <div data-garage-coins="1" style={{ height: "32px", padding: "0 14px", borderRadius: "10px", background: "#fff4d8", border: "2px solid #ecc97a", display: "flex", alignItems: "center", gap: "6px", font: "800 12px/1 Unbounded", color: "#22190a" }}>
           🪙 {show(g?.coins)}
         </div>
       </div>
-      <div style={{ display: "flex", gap: "8px" }}>
-        {each(g?.garageTabs).map((t, i) => (
-          <div key={i} className={"btn btn-sm " + (t.on ? "btn-ink" : "btn-light")} data-garage-tab={i} onClick={t.onPick} style={{ ...btn, padding: "0 16px" }}>{show(t.name)}</div>
-        ))}
-      </div>
-      {g?.garageTab === 'models' ? (
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "10px" }}>
-        {each(g?.garageModels).map((m, i) => (
-          <Fragment key={i}>
-            <div style={{ ...card, borderColor: m.border }}>
-              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", height: "26px" }}>
-                <div style={{ font: "800 13px/1 Unbounded", color: "#1b241d" }}>{show(m.name)}</div>
-                <img src={m.img} style={{ width: m.lenW, height: "26px" }} />
-              </div>
-              <div style={{ font: "700 10px/1 Onest", color: "#4c4a41" }}>{show(m.seats)} · {show(m.speed)}</div>
-              <div style={{ font: "600 9px/1.35 Onest", color: "#8b8677", minHeight: "36px" }}>{show(m.about)}</div>
-              <div className={"btn btn-sm btn-" + m.btnKind} data-garage-model={i} onClick={m.onPick} style={btn}>{show(m.btnLabel)}</div>
-            </div>
-          </Fragment>
-        ))}
-      </div>
-      ) : null}
+      {g?.garageTab !== 'models' ? <div style={{ font: "600 9.6px/1 Onest", color: "#a8a294" }}>Выбранная модель и улучшения работают на всех уровнях</div> : null}
       {g?.garageTab === 'upgrades' ? (
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px" }}>
         {each(g?.garageUpgrades).map((u, i) => (
@@ -78,5 +61,57 @@ export default function Garage({ g }) {
         </>
       ) : null}
     </div>
+  );
+}
+
+// Витрина: автобус на платформе, стрелки и свайп, ниже характеристики и кнопка.
+function Showcase({ s }) {
+  const sx = useRef(null);
+  useEffect(() => {
+    if (!s) return undefined;
+    const onKey = e => { if (e.key === 'ArrowLeft') s.onPrev(); else if (e.key === 'ArrowRight') s.onNext(); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [s?.onPrev, s?.onNext]);
+  if (!s) return null;
+  const down = e => { sx.current = e.clientX; };
+  const up = e => {
+    if (sx.current == null) return;
+    const dx = e.clientX - sx.current; sx.current = null;
+    if (Math.abs(dx) > 40) (dx < 0 ? s.onNext : s.onPrev)();
+  };
+  return (
+    <>
+      <div className="gar-stage" data-garage-stage="1" onPointerDown={down} onPointerUp={up} onPointerCancel={() => { sx.current = null; }}>
+        <div className="gar-wall"></div><div className="gar-floor"></div>
+        <div className="gar-beam"></div><div className="gar-lamp"></div>
+        <div className="gar-name" data-garage-name="1">
+          {show(s.name)}
+          {s.chip ? <div><span className={"gar-chip" + (s.chipNew ? " new" : "")}>{show(s.chip)}</span></div> : null}
+        </div>
+        <div className="gar-dots">{each(s.dots).map((on, i) => <i key={i} className={on ? "on" : ""}></i>)}</div>
+        <div className="gar-plat"></div>
+        <div key={s.key} className={"gar-bus" + (s.dir ? " gar-in-" + s.dir : "")}>
+          <img src={s.img} alt="" draggable="false" style={{ width: s.imgW, filter: s.paintFilter !== 'none' ? s.paintFilter + ' drop-shadow(0 6px 4px rgba(60,40,0,.25))' : undefined }} />
+        </div>
+        <div className="btn btn-light gar-arr" data-garage-prev="1" onPointerDown={e => e.stopPropagation()} onClick={s.onPrev} style={{ left: "22px" }}>‹</div>
+        <div className="btn btn-light gar-arr" data-garage-next="1" onPointerDown={e => e.stopPropagation()} onClick={s.onNext} style={{ right: "22px" }}>›</div>
+      </div>
+      <div className="gar-panel">
+        <div className="gar-stats">
+          {each(s.stats).map((t, i) => (
+            <div key={i} className="gar-st">
+              <span>{show(t.name)}</span>
+              <div className="gar-bar">{[1, 2, 3, 4, 5].map(k => <i key={k} className={k <= t.n ? "f " + t.cls : ""}></i>)}</div>
+              <b>{show(t.val)}</b>
+            </div>
+          ))}
+        </div>
+        <div className="gar-buy">
+          <div className="gar-about">{show(s.about)}</div>
+          <div className={"btn btn-" + s.btnKind} data-garage-buy="1" onClick={s.onPick} style={{ height: "38px", borderRadius: "11px", font: "800 12px/1 Onest" }}>{show(s.btnLabel)}</div>
+        </div>
+      </div>
+    </>
   );
 }

@@ -1,0 +1,33 @@
+/* Гараж: витрина моделей. Автобус на подсвеченной платформе, модели листаются. */
+.gar-stage { position:absolute; left:0; right:0; top:0; height:262px; overflow:hidden; background:#efe7d3; touch-action:pan-y; }
+.gar-wall { position:absolute; left:0; right:0; top:58px; height:94px; background:repeating-linear-gradient(90deg,transparent 0 118px,rgba(120,100,60,.12) 118px 121px); }
+.gar-floor { position:absolute; left:0; right:0; top:152px; bottom:0; background:linear-gradient(#e6dbc1,#d9ccae); }
+.gar-lamp { position:absolute; left:50%; top:-6px; width:120px; height:16px; margin-left:-60px; background:#3b3a33; border-radius:0 0 10px 10px; }
+.gar-lamp::after { content:''; position:absolute; left:30px; right:30px; bottom:-5px; height:6px; border-radius:0 0 6px 6px; background:#fff6cf; box-shadow:0 0 18px 6px rgba(255,232,150,.9); }
+.gar-beam { position:absolute; left:50%; top:10px; width:460px; height:240px; margin-left:-230px; background:linear-gradient(rgba(255,240,180,.55),rgba(255,236,160,.08)); clip-path:polygon(43% 0,57% 0,100% 100%,0 100%); pointer-events:none; }
+.gar-plat { position:absolute; left:50%; top:208px; width:400px; height:58px; margin-left:-200px; }
+.gar-plat::before { content:''; position:absolute; inset:14px 0 0; border-radius:50%; background:#6b604a; }
+.gar-plat::after { content:''; position:absolute; inset:0 0 12px; border-radius:50%; background:radial-gradient(ellipse at 50% 45%,#fff3c4 0,#f6d36e 42%,#e7b23e 70%,#c58f26 100%); box-shadow:0 0 0 3px #f8df8e inset,0 0 28px 6px rgba(255,214,110,.55); }
+.gar-bus { position:absolute; left:50%; bottom:36px; transform:translateX(-50%); }
+.gar-bus img { display:block; filter:drop-shadow(0 6px 4px rgba(60,40,0,.25)); user-select:none; -webkit-user-drag:none; }
+.gar-in-1 { animation:gar-in-r .38s cubic-bezier(.2,.7,.3,1) both; }
+.gar-in--1 { animation:gar-in-l .38s cubic-bezier(.2,.7,.3,1) both; }
+@keyframes gar-in-r { from { opacity:0; transform:translateX(-50%) translateX(150px); } to { opacity:1; transform:translateX(-50%); } }
+@keyframes gar-in-l { from { opacity:0; transform:translateX(-50%) translateX(-150px); } to { opacity:1; transform:translateX(-50%); } }
+.gar-arr { position:absolute; top:150px; width:44px; height:44px; border-radius:14px; font:800 20px/1 Onest; z-index:2; }
+.gar-name { position:absolute; left:24px; top:62px; z-index:2; font:800 22px/1 Unbounded; color:#1b241d; }
+.gar-chip { display:inline-block; margin-top:6px; font:800 9px/1 Onest; background:#1b241d; color:#fff; border-radius:6px; padding:4px 7px; }
+.gar-chip.new { background:#d6342c; }
+.gar-dots { position:absolute; right:24px; top:70px; display:flex; gap:5px; z-index:2; }
+.gar-dots i { width:8px; height:8px; border-radius:4px; background:#cfc4a8; transition:width .2s; }
+.gar-dots i.on { background:#1b241d; width:20px; }
+.gar-panel { position:absolute; left:18px; right:18px; bottom:12px; height:110px; background:#fff; border:2px solid #e4dfd0; border-radius:16px; display:grid; grid-template-columns:1.55fr 1fr; gap:16px; padding:12px 14px; box-sizing:border-box; }
+.gar-stats { display:grid; grid-template-columns:1fr 1fr; gap:9px 18px; align-content:center; }
+.gar-st { display:grid; grid-template-columns:88px 1fr 58px; align-items:center; gap:8px; font:700 10.5px/1 Onest; color:#4c4a41; }
+.gar-st b { text-align:right; font:800 10.5px/1 Unbounded; color:#1b241d; }
+.gar-bar { height:8px; display:flex; gap:2px; }
+.gar-bar i { flex:1; background:#efeadc; border-radius:2px; }
+.gar-bar i.f { background:#e8a33c; } .gar-bar i.f.up { background:#3f9b5c; } .gar-bar i.f.dn { background:#d6342c; }
+.gar-buy { display:flex; flex-direction:column; gap:8px; justify-content:center; }
+.gar-about { font:600 10px/1.35 Onest; color:#8b8677; }
+@media (prefers-reduced-motion: reduce) { .gar-in-1, .gar-in--1 { animation:none; } }

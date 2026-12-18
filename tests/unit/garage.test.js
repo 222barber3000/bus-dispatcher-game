@@ -31,6 +31,34 @@ describe('гараж', () => {
     expect(g.cap).toBe(8);
   });
 
+  it('новые модели: Шаттл и Двухэтажный', () => {
+    save.saveCoins(5000);
+    const g = game();
+    g.buyModel('van');
+    expect(g.cap).toBe(4); expect(g.speed).toBe(284); expect(g.busLen()).toBe(24); expect(g.STEP_MS).toBe(230);
+    g.buyModel('dd');
+    expect(g.cap).toBe(16); expect(g.speed).toBe(168); expect(g.busLen()).toBe(37);
+    expect(g.STEP_MS).toBe(288);                    // посадка на 25% дольше
+    g.buyUpgrade('doors');
+    expect(g.STEP_MS).toBe(244);
+    expect(g.coinsTotal()).toBe(5000 - 300 - 3000 - 300);
+  });
+
+  it('витрина открывается на выбранной модели и листается по кругу', () => {
+    save.saveCoins(400);
+    const g = game();
+    g.state = { g: { ...g.state.g } };
+    g.setState = fn => { g.state = { ...g.state, ...(typeof fn === 'function' ? fn(g.state) : fn) }; };
+    g.openGarage();
+    expect(g.garageVals().garageShow.name).toBe('Городской');
+    g.garageFlip(-1); g.garageFlip(-1);
+    const v = g.garageVals().garageShow;
+    expect(v.name).toBe('Шаттл'); expect(v.btnLabel).toBe('КУПИТЬ · 300 🪙');
+    g.garageFlip(-1);
+    expect(g.garageVals().garageShow.name).toBe('Двухэтажный');
+    expect(g.garageVals().garageShow.btnKind).toBe('off');
+  });
+
   it('без денег ничего не покупается', () => {
     const g = game();
     g.buyModel('mini'); g.buyUpgrade('motor');
