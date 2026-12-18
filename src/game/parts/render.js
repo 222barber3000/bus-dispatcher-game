@@ -197,6 +197,7 @@ export default {
           cursor: hasMap ? 'pointer' : 'default',
           onStart: hasMap ? () => { this.setUnlocked(Math.max(g.unlocked || 1, n)); this.startLevel(n); } : () => {} };
       }),
+      adminShow: this.devMode(),
       onAdmin: () => this.openAdmin(),
       onCloseAdmin: () => this.closeAdmin(),
       onUnlockAll: () => this.setUnlocked(10),
