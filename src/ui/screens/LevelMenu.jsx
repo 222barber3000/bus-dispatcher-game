@@ -9,7 +9,7 @@ export default function LevelMenu({ g }) {
         <>
           <div style={{ position: "absolute", inset: "0", zIndex: "11", background: "#f7f3e8", padding: "22px 26px", boxSizing: "border-box", display: "flex", flexDirection: "column", gap: "14px" }}>
             <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-              <div className="hover-5" onClick={g?.onCloseMenu} style={{ width: "32px", height: "32px", borderRadius: "10px", background: "#fff", border: "2px solid #e4dfd0", display: "flex", alignItems: "center", justifyContent: "center", font: "800 13px/1 Onest", color: "#4c4a41", cursor: "pointer" }}>
+              <div className="btn btn-light btn-sm" onClick={g?.onCloseMenu} style={{ width: "34px", height: "34px", borderRadius: "11px", font: "800 13px/1 Onest" }}>
                 ‹
               </div>
               <div style={{ display: "flex", flexDirection: "column", gap: "3px" }}>
@@ -24,7 +24,7 @@ export default function LevelMenu({ g }) {
               <div style={{ display: "flex", alignItems: "center", gap: "6px", background: "#fff", border: "2px solid #e4dfd0", borderRadius: "999px", padding: "6px 12px", font: "800 9.6px/1 Onest", color: "#8b8677" }}>
                 {show(g?.progressLabel)}
               </div>
-              <div className="hover-5" onClick={g?.onExit} style={{ height: "32px", padding: "0 14px", borderRadius: "10px", background: "#fff", border: "2px solid #e4dfd0", display: "flex", alignItems: "center", gap: "6px", font: "800 9.6px/1 Onest", color: "#4c4a41", cursor: "pointer" }}>
+              <div className="btn btn-light btn-sm" onClick={g?.onExit} style={{ height: "34px", padding: "0 14px", borderRadius: "11px", font: "800 9.6px/1 Onest" }}>
                 ⌂ ГЛАВНОЕ МЕНЮ
               </div>
             </div>

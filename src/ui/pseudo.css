@@ -9,3 +9,24 @@
 .hover-8:hover { background:#4cb26b !important; }
 .hover-9:hover { border-color:#2f9bab !important; }
 .hover-10:hover { transform:translateY(-2px) !important; }
+
+/* Единый стиль кнопок, как у «ИГРАТЬ»: цветная лицевая часть и подложка снизу,
+   при нажатии кнопка «проседает». Цвет задаёт модификатор btn-*. */
+.btn { --face:#fff; --hover:#fffaf0; --edge:#d9d3c2; --line:#e4dfd0; --ink:#4c4a41; --d:4px;
+  display:flex; align-items:center; justify-content:center; gap:6px; box-sizing:border-box;
+  background:var(--face); color:var(--ink); border:2px solid var(--line); box-shadow:0 var(--d) 0 var(--edge);
+  cursor:pointer; user-select:none; transition:transform .06s, box-shadow .06s, background .12s; }
+.btn:hover { background:var(--hover); }
+.btn:active { transform:translateY(calc(var(--d) - 1px)); box-shadow:0 1px 0 var(--edge); }
+.btn-sm { --d:3px; }
+.btn-primary { --face:#e8a33d; --hover:#f0ae48; --edge:#c07f24; --line:#e8a33d; --ink:#22190a; }
+.btn-light   { --face:#fff;    --hover:#fffaf0; --edge:#d9d3c2; --line:#e4dfd0; --ink:#4c4a41; }
+.btn-cream   { --face:#fff4d8; --hover:#fff8e8; --edge:#dcb560; --line:#ecc97a; --ink:#4c4a41; }
+.btn-yellow  { --face:#f2c14e; --hover:#f6cd66; --edge:#c99a2a; --line:#f2c14e; --ink:#22190a; }
+.btn-green   { --face:#3f9b5c; --hover:#4cb26b; --edge:#2b7042; --line:#3f9b5c; --ink:#fff; }
+.btn-ink     { --face:#1b241d; --hover:#2a372d; --edge:#000;    --line:#1b241d; --ink:#fff; }
+.btn-dark    { --face:#26332a; --hover:#33453a; --edge:#111813; --line:#26332a; --ink:#cfd8cf; }
+.btn-off     { --face:#e9e5da; --hover:#e9e5da; --edge:#d6d1c3; --line:#e9e5da; --ink:#a8a294; cursor:default; }
+.btn-off:active { transform:none; box-shadow:0 var(--d) 0 var(--edge); }
+.btn-dark-off { --face:#1f2a22; --hover:#1f2a22; --edge:#111813; --line:#1f2a22; --ink:#5f7367; cursor:default; }
+.btn-dark-off:active { transform:none; box-shadow:0 var(--d) 0 var(--edge); }

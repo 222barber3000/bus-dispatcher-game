@@ -23,14 +23,14 @@ export default function TitleScreen({ g }) {
                 Ты диспетчер автопарка. На стоп-линии выбери стрелкой, куда свернёт микроавтобус, забери пассажиров и увези их в туннель.
               </div>
               <div style={{ display: "flex", flexDirection: "column", gap: "9px", width: "262px", marginTop: "4px" }}>
-                <div className="hover-3 press-4" onClick={g?.onPlay} style={{ display: "flex", alignItems: "center", justifyContent: "center", height: "50px", borderRadius: "16px", background: "#e8a33d", boxShadow: "0 5px 0 #c07f24", font: "800 16.8px/1 Unbounded", color: "#22190a", cursor: "pointer" }}>
+                <div className="btn btn-primary" onClick={g?.onPlay} style={{ "--d": "5px", height: "50px", borderRadius: "16px", font: "800 16.8px/1 Unbounded" }}>
                   ИГРАТЬ
                 </div>
                 <div style={{ display: "flex", gap: "9px" }}>
-                  <div className="hover-5" onClick={g?.onGarage} style={{ flex: "1", display: "flex", alignItems: "center", justifyContent: "center", height: "40px", borderRadius: "13px", background: "#fff4d8", border: "2px solid #ecc97a", font: "800 10.4px/1 Onest", color: "#4c4a41", cursor: "pointer" }}>
+                  <div className="btn btn-cream" onClick={g?.onGarage} style={{ flex: "1", height: "40px", borderRadius: "13px", font: "800 10.4px/1 Onest" }}>
                     🚌 ГАРАЖ
                   </div>
-                  <div className="hover-5" onClick={g?.onSettings} style={{ flex: "1", display: "flex", alignItems: "center", justifyContent: "center", height: "40px", borderRadius: "13px", background: "#fff", border: "2px solid #e4dfd0", font: "800 10.4px/1 Onest", color: "#4c4a41", cursor: "pointer" }}>
+                  <div className="btn btn-light" onClick={g?.onSettings} style={{ flex: "1", height: "40px", borderRadius: "13px", font: "800 10.4px/1 Onest" }}>
                     НАСТРОЙКИ
                   </div>
                 </div>
