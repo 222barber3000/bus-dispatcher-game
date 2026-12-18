@@ -2,6 +2,10 @@
 // и проигрываем подходящий звук. Сами звуки описаны в src/audio/sfx.js.
 // Методы подключаются к GameLogic (см. GameLogic.js), внутри них this — это игра.
 import { play, playJingle, setVolumes, setMusicPlace } from '../../audio/sound.js';
+import { BOARD_STEPS } from '../../audio/sfx.js';
+
+// гудки машин в пробке (см. JINGLES в sfx.js)
+const HORNS = ['hornCar', 'hornBeep', 'hornTruck', 'hornAngry'];
 
 export default {
   soundTick(g) {
@@ -22,12 +26,24 @@ export default {
     if (g.status !== 'play') return;
 
     if (this._snd.k !== p.k && g.coinPop) play('coinTrip');
-    if (g.bus.no === p.no && g.bus.load > p.load) play(g.bus.load >= this.cap ? 'busFull' : 'board');
+    if (g.bus.no === p.no && g.bus.load > p.load) {
+      if (g.bus.load >= this.cap) play('busFull');
+      else play('board', { shift: BOARD_STEPS[Math.min(g.bus.load - 1, BOARD_STEPS.length - 1)] });
+    }
     if (p.waiting && !g.waiting) play('arrow');
-    if (g.timeLeft !== p.time && g.timeLeft > 0 && g.timeLeft <= 10) play('tick');
+    if (g.timeLeft !== p.time && g.timeLeft > 0 && g.timeLeft <= 10) play(g.timeLeft <= 3 ? 'tickLast' : 'tick');
     // новая опасность рядом (красная стрелка) или затор на дороге
     const danger = s => s.replace('J', '');
     if (danger(sig) && danger(sig) !== danger(p.sig) && g.waiting) play('danger');
-    if (sig.includes('J') && !p.sig.includes('J')) play('jam');
+    if (sig.includes('J') && !p.sig.includes('J')) this.honk();
+  },
+  // в пробке гудят разные машины: случайный гудок, немного выше или ниже,
+  // иногда сзади отвечает вторая машина
+  honk() {
+    const pick = () => HORNS[Math.floor(Math.random() * HORNS.length)];
+    const shift = () => Math.round(Math.random() * 4 - 2);
+    const first = pick();
+    play(first, { shift: shift() });
+    if (Math.random() < 0.4) { let second = pick(); if (second === first) second = HORNS[(HORNS.indexOf(first) + 1) % HORNS.length]; play(second, { shift: shift(), delay: .35 + Math.random() * .3 }); }
   },
 };

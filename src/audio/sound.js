@@ -54,11 +54,17 @@ if (typeof window !== 'undefined') {
 export function setVolumes(v) { Object.assign(settings, v); applyVolumes(0.15); }
 export function getVolumes() { return Object.assign({}, settings); }
 
-// короткий звук по имени из sfx.js, или по своим параметрам ZzFX
-export function play(name, params, delay = 0) {
+// звук по имени из sfx.js (несколько голосов). shift — сдвиг всех нот в полутонах.
+export function play(name, opt = {}) {
+  const s = SFX[name] || JINGLES[name];
+  if (s) for (const [t, p] of s.notes) playNote(p, (opt.delay || 0) + t, opt.shift || 0);
+}
+export const playJingle = name => play(name);
+
+// одна нота по параметрам ZzFX
+export function playNote(params, delay = 0, shift = 0) {
   const c = ensure(); if (!c || c.state !== 'running') return;
-  const p = params || (SFX[name] && SFX[name].params);
-  if (!p) return;
+  const p = shift ? params.map((x, i) => (i === 2 ? x * 2 ** (shift / 12) : x)) : params;
   const key = JSON.stringify(p);
   let buf = buffers.get(key);
   if (!buf) {
@@ -73,12 +79,6 @@ export function play(name, params, delay = 0) {
   src.buffer = buf;
   src.connect(g).connect(bus.sfx);
   src.start(c.currentTime + delay);
-}
-
-// мелодия из нескольких нот (см. JINGLES в sfx.js)
-export function playJingle(name) {
-  const j = JINGLES[name]; if (!j) return;
-  for (const [t, p] of j.notes) play(null, p, t);
 }
 
 // фоновая музыка: файл зациклен; смена трека — с плавным переходом
