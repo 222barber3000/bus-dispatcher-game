@@ -8,7 +8,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "smoke": "node tests/smoke.mjs",
-    "test": "vitest run"
+    "test": "vitest run",
+    "preloader-demo": "vite --config .preview/vite.config.js"
   },
   "dependencies": {
     "react": "^18.3.1",

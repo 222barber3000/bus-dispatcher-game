@@ -1,10 +1,38 @@
+import { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import LogicHost from './engine/LogicHost.jsx';
-import GameLogic from './game/GameLogic.js';
-import GameView from './ui/GameView.jsx';
+import Preloader from './loading/Preloader.jsx';
 import { DEFAULT_PROPS } from './game/constants.js';
 import './styles/global.css';
 
-createRoot(document.getElementById('root')).render(
-  <LogicHost logic={GameLogic} view={GameView} {...DEFAULT_PROPS} />
-);
+// Код игры скачивается отдельным файлом, пока на экране уже едет автобус прелоадера:
+// так прелоадер появляется сразу, а загрузка кода тоже видна на полосе.
+const gameCode = Promise.all([
+  import('./engine/LogicHost.jsx'),
+  import('./game/GameLogic.js'),
+  import('./ui/GameView.jsx'),
+]).then(([host, logic, view]) => ({ LogicHost: host.default, GameLogic: logic.default, GameView: view.default }));
+// примерный размер кода игры в байтах, чтобы он занял честную долю полосы
+const GAME_CODE_WEIGHT = 120000;
+const EXTRA = [{ weight: GAME_CODE_WEIGHT, promise: gameCode }];
+
+// Сначала прелоадер скачивает код, картинки и звуки, потом под ним запускается игра,
+// а прелоадер плавно исчезает.
+function App() {
+  const [game, setGame] = useState(null);
+  const [error, setError] = useState(null);
+  const [ready, setReady] = useState(false);
+  const [loading, setLoading] = useState(true);
+  useEffect(() => {
+    gameCode.then(setGame, e => { console.error(e); setError('Не удалось загрузить игру. Обновите страницу.'); });
+  }, []);
+  if (error) return <div className="logic-error">{error}</div>;
+  const { LogicHost, GameLogic, GameView } = game || {};
+  return (
+    <>
+      {ready && game && <LogicHost logic={GameLogic} view={GameView} {...DEFAULT_PROPS} />}
+      {loading && <Preloader extra={EXTRA} onReady={() => setReady(true)} onGone={() => setLoading(false)} />}
+    </>
+  );
+}
+
+createRoot(document.getElementById('root')).render(<App />);
