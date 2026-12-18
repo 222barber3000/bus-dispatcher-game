@@ -4,13 +4,13 @@
 // board — скорость посадки (0.8 — посадка на 25% дольше).
 // Порядок в списке — порядок на витрине гаража (от маленького к большому).
 // side — картинка сбоку для витрины, sideW — её ширина относительно «Городского».
-// «Шаттл», «Гармошка» и «Двухэтажный» — картинки из Gemini по образцу hero-bus.png (фон вырезан); «Мини» пока эскиз (public/art/garage/mini.svg).
+// Картинки моделей (кроме «Городского») — из Gemini по образцу hero-bus.png, фон вырезан.
 export const MODELS = [
   { id: 'van', name: 'Шаттл', seats: -4, speed: 1.35, len: 0.7, board: 1, price: 300, isNew: true,
     side: 'art/garage/van.webp', sideW: 0.78,
     about: '4 места, самый быстрый и короткий: проскакивает перекрёсток первым.' },
   { id: 'mini', name: 'Мини', seats: -2, speed: 1.2, len: 0.85, board: 1, price: 500,
-    side: 'art/garage/mini.svg', sideW: 0.85,
+    side: 'art/garage/mini.webp', sideW: 0.9,
     about: '6 мест, но на 20% быстрее и короче: легче проскочить перекрёсток.' },
   { id: 'city', name: 'Городской', seats: 0, speed: 1, len: 1, board: 1, price: 0,
     side: 'art/hero-bus.png', sideW: 1,
