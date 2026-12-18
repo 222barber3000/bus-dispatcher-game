@@ -5,7 +5,7 @@ import * as save from '../../storage/save.js';
 export default {
   // настройки и открытые уровни хранятся в этом браузере, как монеты и подсказки
   loadOpts() {
-    return save.loadOpts({ stopLines: true, stopNames: true, loadBadge: true, autopause: true, bigFont: false, busShadow: true, colorMarks: false });
+    return save.loadOpts({ stopLines: true, stopNames: true, loadBadge: true, autopause: true, bigFont: false, busShadow: true, colorMarks: false, sound: true });
   },
   savedUnlocked() {
     if (this._unl == null) this._unl = save.loadUnlocked();

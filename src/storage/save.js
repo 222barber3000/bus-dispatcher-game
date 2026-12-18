@@ -6,6 +6,7 @@ const KEYS = {
   best: 'busdisp.best',
   opts: 'busdisp.opts',
   tips: 'busdisp.tips',
+  garage: 'busdisp.garage',
 };
 
 function read(key) {
@@ -46,3 +47,14 @@ export function markTipSeen(k) {
   o[k] = 1;
   write(KEYS.tips, JSON.stringify(o));
 }
+
+// Гараж: купленные модели, выбранная модель и уровни улучшений.
+export function loadGarage(defaults) {
+  const saved = readJSON(KEYS.garage, {});
+  const out = { ...defaults, owned: [...defaults.owned] };
+  if (Array.isArray(saved.owned)) out.owned = [...new Set([...defaults.owned, ...saved.owned.filter(x => typeof x === 'string')])];
+  if (typeof saved.model === 'string' && out.owned.includes(saved.model)) out.model = saved.model;
+  for (const k of Object.keys(defaults)) if (typeof defaults[k] === 'number' && Number.isFinite(saved[k])) out[k] = Math.max(0, Math.floor(saved[k]));
+  return out;
+}
+export function saveGarage(gar) { write(KEYS.garage, JSON.stringify(gar)); }

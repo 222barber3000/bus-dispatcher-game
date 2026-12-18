@@ -13,6 +13,7 @@ import Hud from './Hud.jsx';
 import TitleScreen from './screens/TitleScreen.jsx';
 import AdminPanel from './screens/AdminPanel.jsx';
 import Settings from './screens/Settings.jsx';
+import Garage from './screens/Garage.jsx';
 import LevelMenu from './screens/LevelMenu.jsx';
 import ResultScreen from './screens/ResultScreen.jsx';
 
@@ -36,6 +37,7 @@ export default function GameView({ g }) {
                 <TitleScreen g={g} />
                 <AdminPanel g={g} />
                 <Settings g={g} />
+                <Garage g={g} />
                 <LevelMenu g={g} />
                 <ResultScreen g={g} />
               </div>

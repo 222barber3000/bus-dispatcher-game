@@ -5,7 +5,7 @@
 // Браузер не даёт играть звук до первого нажатия, поэтому контекст создаётся
 // и «будится» по первому клику (unlock вызывается сам).
 import { ZZFX } from './zzfx.js';
-import { SFX } from './sfx.js';
+import { SFX, JINGLES } from './sfx.js';
 
 // громкость музыки по месту, где игрок (ТЗ, раздел «Фоновая музыка»)
 export const MUSIC_LEVEL = { menu: 0.7, level: 0.22, result: 0.12 };
@@ -19,6 +19,7 @@ let musicSrc = null, musicUrl = null, musicPlace = 'menu';
 
 function ensure() {
   if (ctx) return ctx;
+  if (typeof window === 'undefined') return null;   // тесты без браузера
   const AC = window.AudioContext || window.webkitAudioContext;
   if (!AC) return null;
   ctx = new AC();
@@ -54,7 +55,7 @@ export function setVolumes(v) { Object.assign(settings, v); applyVolumes(0.15); 
 export function getVolumes() { return Object.assign({}, settings); }
 
 // короткий звук по имени из sfx.js, или по своим параметрам ZzFX
-export function play(name, params) {
+export function play(name, params, delay = 0) {
   const c = ensure(); if (!c || c.state !== 'running') return;
   const p = params || (SFX[name] && SFX[name].params);
   if (!p) return;
@@ -71,7 +72,13 @@ export function play(name, params) {
   g.gain.value = ZZFX.volume;
   src.buffer = buf;
   src.connect(g).connect(bus.sfx);
-  src.start();
+  src.start(c.currentTime + delay);
+}
+
+// мелодия из нескольких нот (см. JINGLES в sfx.js)
+export function playJingle(name) {
+  const j = JINGLES[name]; if (!j) return;
+  for (const [t, p] of j.notes) play(null, p, t);
 }
 
 // фоновая музыка: файл зациклен; смена трека — с плавным переходом

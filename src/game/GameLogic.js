@@ -13,6 +13,9 @@ import tutorial from './parts/tutorial.js';
 import progress from './parts/progress.js';
 import menus from './parts/menus.js';
 import render from './parts/render.js';
+import garage from './parts/garage.js';
+import sound from './parts/sound.js';
+import { DOORS_STEP, MOTOR_BOOST } from './garage.js';
 
 export default class GameLogic extends Logic {
   get MAPS() { return MAPS; }
@@ -54,6 +57,7 @@ export default class GameLogic extends Logic {
     { key: 'autopause', name: 'Автопауза', hint: 'останавливать время в меню' },
     { key: 'bigFont', name: 'Крупный интерфейс', hint: 'увеличить панель задачи и время' },
     { key: 'busShadow', name: 'Тень автобуса', hint: 'мягкая тень под кузовом' },
+    { key: 'sound', name: 'Звук', hint: 'звуки посадки, монет, стрелок и аварий' },
     { key: 'colorMarks', name: 'Значки цветов', hint: 'фигура на пассажирах и автобусах — для дальтоников' }
   ];
   opts = this.loadOpts();
@@ -61,6 +65,7 @@ export default class GameLogic extends Logic {
   componentDidUpdate() {
     const g = this.state.g; if (!g) return;
     if (g.status === 'win') this.recordWin(g);
+    this.soundTick(g);
     const lv = g.level || 1, won = g.status === 'win' ? Math.min(lv + 1, this.LEVELS.length) : lv;
     this.saveUnlocked(Math.max(g.unlocked || 1, won));
   }
@@ -74,7 +79,11 @@ export default class GameLogic extends Logic {
   }
   // colour system: sprite number per passenger colour (pax1..5)
   PAX_SPRITE = { blue: 1, green: 2, yellow: 3, red: 4, purple: 5 };
-  get speed() { return this.props.busSpeed ?? 210; }
+  // скорость и места зависят от модели автобуса и улучшений из гаража (см. garage.js)
+  get speed() {
+    const m = this.busModel(), motor = this.garage().motor ? 1 + MOTOR_BOOST : 1;
+    return Math.round((this.props.busSpeed ?? 210) * m.speed * motor);
+  }
   limit(lv) { return this.props.roundSeconds ?? this.level(lv || (this.state.g ? this.state.g.level : 1)).seconds; }
   startClock() {
     clearInterval(this.clock);
@@ -90,7 +99,7 @@ export default class GameLogic extends Logic {
     }, 1000);
   }
   get cap() {
-    const c = this.props.busCapacity ?? 8;
+    const c = (this.props.busCapacity ?? 8) + this.busModel().seats;
     return Math.max(2, c % 2 ? c - 1 : c);
   }
   get goal() { return this.goalOf(this.state.g ? this.state.g.level : 1); }
@@ -151,14 +160,16 @@ export default class GameLogic extends Logic {
     this.schedule(700);
   }
   TOKEN = 10;
-  STEP_MS = 230; DOOR_MS = 300;
+  // шаг посадки одного пассажира; «Быстрые двери» из гаража его сокращают
+  get STEP_MS() { return Math.round(230 * (1 - DOORS_STEP * (this.garage().doors || 0))); }
+  DOOR_MS = 300;
   // shift the driving line onto the right-hand lane (perpendicular offset)
   LANE = 9;
 }
 
 // Подключаем методы из тематических файлов к классу игры.
 // Если два файла объявят метод с одним именем, сразу будет ошибка.
-const PARTS = { bus, traffic, zebra, passengers, tutorial, progress, menus, render };
+const PARTS = { bus, traffic, zebra, passengers, tutorial, progress, menus, render, garage, sound };
 for (const [part, methods] of Object.entries(PARTS)) {
   for (const [name, desc] of Object.entries(Object.getOwnPropertyDescriptors(methods))) {
     if (Object.prototype.hasOwnProperty.call(GameLogic.prototype, name)) {

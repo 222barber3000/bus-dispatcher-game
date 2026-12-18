@@ -201,6 +201,10 @@ export default {
       onUnlockAll: () => this.setUnlocked(10),
       onLockAll: () => this.setUnlocked(1),
       onSettings: () => this.openSettings(),
+      garageOpen: !!g.garageOpen,
+      onGarage: () => this.openGarage(),
+      onCloseGarage: () => this.closeGarage(),
+      ...(g.garageOpen ? this.garageVals() : {}),
       onCloseSettings: () => this.closeSettings(),
       onResetProgress: () => this.resetProgress(),
       levelPicker: this.ALL_NAMES.map((name, i) => {
