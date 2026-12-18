@@ -21,6 +21,9 @@
 - `project/tools/` — скрипты, которыми собиралась карта 1-го уровня.
 - `project/compat.json` — метаданные проекта.
 
+## Проверка перед слиянием
+Список ручной проверки: [docs/manual-checklist.md](docs/manual-checklist.md).
+
 Не включены: крупные исходные спрайт-листы (art/tiles/src-*, ground-*, tex-*,
 art/blocks/, черновики art/_*.png, level*-base/map) и папка uploads/ с исходными
 картинками (~150 МБ). Игре они не нужны.
