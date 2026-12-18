@@ -1,0 +1,45 @@
+/* Прелоадер: дорога-полоса загрузки и автобус. */
+.pl-overlay { position: fixed; inset: 0; z-index: 1000; background: #f0eee9; transition: opacity .45s ease; }
+.pl-overlay.pl-fade { opacity: 0; pointer-events: none; }
+.pl-screen { position: relative; width: 844px; height: 390px; border-radius: 29px; overflow: hidden; background: #f7f3e8; }
+
+.pl-top { position: absolute; left: 40px; right: 40px; top: 34px; display: flex; justify-content: space-between; align-items: flex-end; }
+.pl-kicker { display: flex; align-items: center; gap: 8px; font: 800 9.6px/1 Onest, system-ui, sans-serif; letter-spacing: .18em; color: #8b8677; margin-bottom: 12px; }
+.pl-kicker i { width: 9px; height: 9px; border-radius: 50%; background: #e8a33d; animation: pl-blink 1.2s ease-in-out infinite; }
+.pl-title { font: 800 34px/.95 Unbounded, system-ui, sans-serif; color: #1b241d; letter-spacing: -.01em; }
+.pl-pct { font: 800 46px/1 Unbounded, system-ui, sans-serif; color: #e8a33d; font-variant-numeric: tabular-nums; text-shadow: 0 3px 0 #f0dcb4; }
+.pl-pct small { font-size: 22px; margin-left: 2px; }
+
+.pl-land { position: absolute; left: 0; right: 0; top: 248px; bottom: 0; background: #dfe7d4; }
+.pl-land::after { content: ''; position: absolute; left: 0; right: 0; top: 46px; bottom: 0; background: #cfdcc2; }
+
+.pl-track { position: absolute; left: 40px; width: 764px; top: 226px; height: 30px; border-radius: 15px; background: #ece6d6; box-shadow: inset 0 0 0 2px #e0d9c6; }
+.pl-track::before { content: ''; position: absolute; left: 14px; right: 14px; top: 14px; height: 2px; background: repeating-linear-gradient(90deg, #d6ceb8 0 10px, transparent 10px 22px); }
+.pl-fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 15px; background: #3b443d; box-shadow: inset 0 -3px 0 rgba(0,0,0,.18); overflow: hidden; }
+.pl-fill::before { content: ''; position: absolute; left: 0; right: -30px; top: 14px; height: 2px; background: repeating-linear-gradient(90deg, #f3d27a 0 14px, transparent 14px 30px); animation: pl-dash .6s linear infinite; }
+
+.pl-stop { position: absolute; top: 186px; width: 0; }
+.pl-stop .pole { position: absolute; left: -1px; top: 14px; width: 3px; height: 30px; background: #b9b19c; border-radius: 2px; }
+.pl-stop .sign { position: absolute; left: -10px; top: 0; width: 20px; height: 20px; border-radius: 50%; background: #d8d1bd; color: #fff; display: flex; align-items: center; justify-content: center; font: 800 10px/1 Onest, system-ui, sans-serif; transition: background .25s, transform .25s; }
+.pl-stop .label { position: absolute; top: 80px; transform: translateX(-50%); white-space: nowrap; font: 800 8.8px/1 Onest, system-ui, sans-serif; letter-spacing: .06em; color: #a39d8c; transition: color .25s; }
+.pl-stop.on .sign { background: #3f9b5c; transform: scale(1.12); animation: pl-pop .35s ease-out; }
+.pl-stop.on .label { color: #3f6b4a; }
+.pl-stop.last .label { transform: translateX(-100%); }
+
+.pl-bus { position: absolute; top: 178px; width: 104px; height: 49px; will-change: transform; }
+.pl-bus.moving svg { animation: busbob .35s ease-in-out infinite; }
+.pl-puff { position: absolute; left: -10px; bottom: 6px; width: 14px; height: 14px; border-radius: 50%; background: #c9c3b3; opacity: 0; }
+.pl-bus.moving .pl-puff { animation: pl-puff 0.9s ease-out infinite; }
+.pl-bus.moving .pl-puff.b { animation-delay: .45s; }
+
+.pl-status { position: absolute; left: 40px; right: 40px; top: 302px; display: flex; justify-content: space-between; font: 700 11.5px/1.3 Onest, system-ui, sans-serif; color: #4c5a4f; }
+.pl-status span:last-child { color: #7f8a79; font-variant-numeric: tabular-nums; }
+
+@keyframes pl-dash { from { transform: translateX(0); } to { transform: translateX(-30px); } }
+@keyframes pl-blink { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+@keyframes pl-pop { 0% { transform: scale(.7); } 60% { transform: scale(1.3); } 100% { transform: scale(1.12); } }
+@keyframes pl-puff { 0% { transform: translate(0, 0) scale(.4); opacity: 0; } 20% { opacity: .8; } 100% { transform: translate(-26px, -12px) scale(1.4); opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .pl-fill::before, .pl-kicker i, .pl-bus.moving svg, .pl-bus.moving .pl-puff { animation: none; }
+}
