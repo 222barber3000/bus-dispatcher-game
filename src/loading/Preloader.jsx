@@ -8,10 +8,10 @@ import { preloadAssets, fontsReady } from './preload.js';
 import './preloader.css';
 // Тот же автобус, что на заставке игры (public/art/hero-bus.png), уменьшенный до 16 КБ:
 // он приходит вместе с кодом прелоадера и виден сразу, ещё до загрузки остального.
-import busImg from './bus.webp';
+import busImg from '../art/hero-bus-small.webp';
 // Диски колёс, вырезанные из той же картинки и растянутые в круг: крутятся поверх автобуса.
-import wheelRear from './wheel-rear.webp';
-import wheelFront from './wheel-front.webp';
+import wheelRear from '../art/hero-wheel-rear.webp';
+import wheelFront from '../art/hero-wheel-front.webp';
 
 const TRACK_X = 40;
 const TRACK_W = 764;

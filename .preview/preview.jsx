@@ -3,6 +3,8 @@ import { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import Preloader from '../src/loading/Preloader.jsx';
 import '../src/styles/global.css';
+import '../src/ui/pseudo.css';
+import TitleScreen from '../src/ui/screens/TitleScreen.jsx';
 
 // Поддельная сеть: каждый файл «скачивается» кусками со случайной скоростью.
 const BPS = 650 * 1024;
@@ -49,9 +51,8 @@ function App() {
       <Fit>
         {ready && (
           <section className="dv-turn"><div style={{ padding: 11, background: '#12140f', borderRadius: 40, width: 844 }}>
-            <div style={{ height: 390, borderRadius: 29, background: '#f7f3e8', display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column', gap: 10 }}>
-              <div style={{ font: '800 40px/1 Unbounded, sans-serif', color: '#1b241d' }}>ПОЕХАЛИ!</div>
-              <div style={{ font: '600 14px Onest, sans-serif', color: '#6b675c' }}>Здесь открывается заставка игры</div>
+            <div style={{ position: 'relative', height: 390, borderRadius: 29, overflow: 'hidden', background: '#f7f3e8' }}>
+              <TitleScreen g={{ titleOpen: true, progressLabel: '1 / 10 маршрутов' }} />
             </div>
           </div></section>
         )}
@@ -59,7 +60,7 @@ function App() {
       </Fit>
       <div style={{ padding: '6px 14px 20px', display: 'flex', gap: 14, alignItems: 'center', flexWrap: 'wrap' }}>
         <button onClick={again} style={{ minHeight: 44, padding: '0 22px', border: 0, borderRadius: 14, background: '#e8a33d', boxShadow: '0 4px 0 #c07f24', font: '800 15px Onest, sans-serif', color: '#22190a', cursor: 'pointer' }}>Повторить</button>
-        <span style={{ font: '600 14px Onest, sans-serif', color: '#6b675c' }}>Загрузка здесь имитируется, в игре автобус едет по настоящим скачанным файлам.</span>
+        <span style={{ font: '600 14px Onest, sans-serif', color: '#6b675c' }}>Загрузка здесь имитируется, в игре автобус едет по настоящим скачанным файлам. После загрузки открывается заставка игры, кнопки в превью не работают.</span>
       </div>
     </>
   );

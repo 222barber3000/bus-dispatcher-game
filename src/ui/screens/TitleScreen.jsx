@@ -1,5 +1,6 @@
 // Заставка с автобусом и кнопками «Играть», «Гараж», «Настройки».
 import { show } from '../helpers.js';
+import HeroBus from './HeroBus.jsx';
 
 export default function TitleScreen({ g }) {
   return (
@@ -37,14 +38,8 @@ export default function TitleScreen({ g }) {
                 </div>
               </div>
             </div>
-            <div style={{ width: "422px", position: "relative", background: "#dfe7d4", overflow: "hidden" }}>
-              <div style={{ position: "absolute", left: "0", right: "0", bottom: "0", height: "116px", background: "#cfdcc2" }}></div>
-              <div style={{ position: "absolute", left: "0", right: "0", bottom: "112px", height: "3px", background: "rgba(255,255,255,.5)" }}></div>
-              <div style={{ position: "absolute", left: "66px", bottom: "86px", width: "280px", animation: "heroin 1.1s cubic-bezier(.2,.7,.3,1) both" }}>
-                <img src="art/hero-exhaust.png" style={{ position: "absolute", left: "-2px", bottom: "20px", width: "46px", opacity: "0", animation: "heropuff 2.6s ease-out infinite 1.1s" }} />
-                <img src="art/hero-shadow.png" style={{ position: "absolute", left: "12px", bottom: "-11px", width: "256px", opacity: ".42", animation: "heroshadow 1.9s ease-in-out infinite" }} />
-                <img src="art/hero-bus.png" style={{ position: "relative", width: "280px", display: "block", animation: "herobob 1.9s ease-in-out infinite" }} />
-              </div>
+            <div style={{ width: "422px", position: "relative", overflow: "hidden" }}>
+              <HeroBus />
             </div>
             <div style={{ position: "absolute", top: "14px", right: "20px", display: "flex", alignItems: "center", gap: "6px", background: "#fff", border: "2px solid #e4dfd0", borderRadius: "999px", padding: "5px 11px" }}>
               <div style={{ width: "8px", height: "8px", borderRadius: "50%", background: "#3f9b5c" }}></div>
