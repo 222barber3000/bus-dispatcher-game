@@ -44,19 +44,15 @@ export default function VolumeControl({ g, where, align = 'right', compact = fal
   return (
     <div style={{ position: "relative" }} onClick={e => e.stopPropagation()}>
       {variant === 'play' ? (
-        <div className="hover-3 press-4" data-vol-btn={where} onClick={() => g.onVolToggle(where)} title="Звук (клавиша M)"
+        <div className="btn btn-primary" data-vol-btn={where} onClick={() => g.onVolToggle(where)} title="Звук (клавиша M)"
           aria-label="Звук"
-          style={{ display: "flex", alignItems: "center", justifyContent: "center", width: "46px", height: "46px",
-            borderRadius: "15px", background: open ? "#f0ae48" : "#e8a33d", boxShadow: "0 4px 0 #c07f24",
-            cursor: "pointer", boxSizing: "border-box" }}>
+          style={{ width: "46px", height: "46px", borderRadius: "15px", ...(open ? { "--face": "#f0ae48" } : null) }}>
           <SpeakerIcon state={g.volIcon} size={24} color="#22190a" />
         </div>
       ) : (
-        <div className="hover-2" data-vol-btn={where} onClick={() => g.onVolToggle(where)} title="Звук (клавиша M)"
-          style={{ display: "flex", flexDirection: compact ? "row" : "column", alignItems: "center", gap: compact ? "6px" : "3px",
-            padding: compact ? "0 12px" : "6px 9px", height: compact ? "32px" : "auto", boxSizing: "border-box", borderRadius: compact ? "10px" : "12px",
-            background: open ? "#fff4d8" : "rgba(255,255,255,.96)", border: compact ? "2px solid #e4dfd0" : "none",
-            boxShadow: compact ? "none" : "0 4px 10px rgba(20,30,20,.18)", cursor: "pointer" }}>
+        <div className={"btn btn-sm " + (open ? "btn-cream" : "btn-light")} data-vol-btn={where} onClick={() => g.onVolToggle(where)} title="Звук (клавиша M)"
+          style={{ flexDirection: compact ? "row" : "column", gap: compact ? "6px" : "3px",
+            padding: compact ? "0 12px" : "5px 8px", height: compact ? "34px" : "auto", borderRadius: compact ? "11px" : "12px" }}>
           <SpeakerIcon state={g.volIcon} />
           <div style={{ font: "800 8px/1 Onest", color: "#6b675c", letterSpacing: ".08em" }}>ЗВУК</div>
         </div>
@@ -67,10 +63,8 @@ export default function VolumeControl({ g, where, align = 'right', compact = fal
           <div data-vol-panel={where} style={{ ...panel, [align]: "0" }}>
             <Row label="Музыка" value={g.volMusic} onChange={g.onVolMusic} dim={g.volMuted} />
             <Row label="Звуки" value={g.volSfx} onChange={g.onVolSfx} dim={g.volMuted} />
-            <div className="hover-5" data-vol-mute="1" onClick={g.onMute}
-              style={{ height: "30px", borderRadius: "9px", display: "flex", alignItems: "center", justifyContent: "center", gap: "6px",
-                font: "800 9.6px/1 Onest", cursor: "pointer", border: "2px solid " + (g.volMuted ? "#3f9b5c" : "#e4dfd0"),
-                background: g.volMuted ? "#3f9b5c" : "#fff", color: g.volMuted ? "#fff" : "#4c4a41" }}>
+            <div className={"btn btn-sm " + (g.volMuted ? "btn-green" : "btn-light")} data-vol-mute="1" onClick={g.onMute}
+              style={{ height: "32px", borderRadius: "10px", font: "800 9.6px/1 Onest" }}>
               {show(g.volMuted ? 'ВКЛЮЧИТЬ ЗВУК' : 'ВЫКЛЮЧИТЬ ВСЁ')}
             </div>
             <div style={{ font: "600 8px/1 Onest", color: "#a8a294", textAlign: "center" }}>Клавиша M — быстро выключить</div>

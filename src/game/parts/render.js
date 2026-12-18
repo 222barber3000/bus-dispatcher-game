@@ -193,9 +193,7 @@ export default {
           stateColor: n === g.level ? '#f2c14e' : open ? '#69c47f' : '#5f7367',
           border: n === g.level ? '#f2c14e' : open ? '#33453a' : '#26332a',
           btnLabel: hasMap ? 'ЗАПУСТИТЬ' : 'НЕТ КАРТЫ',
-          btnBg: hasMap ? '#f2c14e' : '#26332a',
-          btnFg: hasMap ? '#22190a' : '#5f7367',
-          cursor: hasMap ? 'pointer' : 'default',
+          btnKind: hasMap ? 'yellow' : 'dark-off',
           onStart: hasMap ? () => { this.setUnlocked(Math.max(g.unlocked || 1, n)); this.startLevel(n); } : () => {} };
       }),
       adminShow: this.devMode(),

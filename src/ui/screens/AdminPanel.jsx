@@ -9,7 +9,7 @@ export default function AdminPanel({ g }) {
         <>
           <div style={{ position: "absolute", inset: "0", zIndex: "13", background: "#12140f", padding: "20px 24px", boxSizing: "border-box", display: "flex", flexDirection: "column", gap: "12px" }}>
             <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-              <div className="hover-7" onClick={g?.onCloseAdmin} style={{ width: "30px", height: "30px", borderRadius: "9px", background: "#26332a", display: "flex", alignItems: "center", justifyContent: "center", font: "800 12px/1 Onest", color: "#cfd8cf", cursor: "pointer" }}>
+              <div className="btn btn-dark btn-sm" onClick={g?.onCloseAdmin} style={{ width: "30px", height: "30px", borderRadius: "9px", font: "800 12px/1 Onest" }}>
                 ‹
               </div>
               <div style={{ display: "flex", flexDirection: "column", gap: "3px" }}>
@@ -21,10 +21,10 @@ export default function AdminPanel({ g }) {
                 </div>
               </div>
               <div style={{ flex: "1" }}></div>
-              <div className="hover-8" onClick={g?.onUnlockAll} style={{ height: "30px", padding: "0 13px", borderRadius: "9px", background: "#3f9b5c", display: "flex", alignItems: "center", font: "800 8.8px/1 Onest", color: "#0e1a12", cursor: "pointer" }}>
+              <div className="btn btn-green btn-sm" onClick={g?.onUnlockAll} style={{ height: "30px", padding: "0 13px", borderRadius: "9px", font: "800 8.8px/1 Onest", "--ink": "#0e1a12" }}>
                 ОТКРЫТЬ ВСЕ
               </div>
-              <div className="hover-7" onClick={g?.onLockAll} style={{ height: "30px", padding: "0 13px", borderRadius: "9px", background: "#26332a", display: "flex", alignItems: "center", font: "800 8.8px/1 Onest", color: "#cfd8cf", cursor: "pointer" }}>
+              <div className="btn btn-dark btn-sm" onClick={g?.onLockAll} style={{ height: "30px", padding: "0 13px", borderRadius: "9px", font: "800 8.8px/1 Onest" }}>
                 СБРОСИТЬ ДО 1
               </div>
             </div>
@@ -46,7 +46,7 @@ export default function AdminPanel({ g }) {
                     <div style={{ font: "600 7.2px/1 ui-monospace,Menlo,monospace", color: "#5f7367" }}>
                       {show(lv?.rules)}
                     </div>
-                    <div onClick={lv?.onStart} style={{ height: "24px", borderRadius: "7px", background: lv?.btnBg, display: "flex", alignItems: "center", justifyContent: "center", font: "800 7.6px/1 Onest", color: lv?.btnFg, cursor: lv?.cursor }}>
+                    <div className={"btn btn-sm btn-" + lv?.btnKind} onClick={lv?.onStart} style={{ "--d": "2px", height: "24px", borderRadius: "7px", font: "800 7.6px/1 Onest" }}>
                       {show(lv?.btnLabel)}
                     </div>
                   </div>

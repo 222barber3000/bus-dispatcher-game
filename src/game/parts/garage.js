@@ -76,8 +76,7 @@ export default {
         const owned = gar.paints.includes(p.id), active = gar.paint === p.id, afford = coins >= p.price;
         return { name: p.name, img: 'art/bus-td.png', filter: p.filter, overlay: p.overlay || 'none',
           btnLabel: active ? 'ВЫБРАНА' : owned ? 'ВЫБРАТЬ' : p.price + ' 🪙',
-          btnBg: active ? '#3f9b5c' : owned ? '#fff' : afford ? '#f2c14e' : '#e9e5da',
-          btnFg: active ? '#fff' : owned ? '#4c4a41' : afford ? '#22190a' : '#a8a294',
+          btnKind: active ? 'green' : owned ? 'light' : afford ? 'yellow' : 'off',
           border: active ? '#3f9b5c' : '#e4dfd0',
           onPick: owned ? () => this.pickPaint(p.id) : () => this.buyPaint(p.id) };
       }),
@@ -86,8 +85,7 @@ export default {
         return { name: m.name, about: m.about, seats: (base + m.seats) + ' мест', speed: 'скорость ' + pct(m.speed),
           lenW: Math.round(54 * m.len) + 'px', img: 'art/bus-td.png',
           btnLabel: active ? 'ВЫБРАН' : owned ? 'ВЫБРАТЬ' : m.price + ' 🪙',
-          btnBg: active ? '#3f9b5c' : owned ? '#fff' : afford ? '#f2c14e' : '#e9e5da',
-          btnFg: active ? '#fff' : owned ? '#4c4a41' : afford ? '#22190a' : '#a8a294',
+          btnKind: active ? 'green' : owned ? 'light' : afford ? 'yellow' : 'off',
           border: active ? '#3f9b5c' : '#e4dfd0',
           onPick: owned ? () => this.pickModel(m.id) : () => this.buyModel(m.id) };
       }),
@@ -96,8 +94,7 @@ export default {
         return { name: u.name, about: u.about,
           levelLabel: 'уровень ' + lvl + ' из ' + u.prices.length,
           btnLabel: max ? 'КУПЛЕНО' : price + ' 🪙',
-          btnBg: max ? '#3f9b5c' : afford ? '#f2c14e' : '#e9e5da',
-          btnFg: max ? '#fff' : afford ? '#22190a' : '#a8a294',
+          btnKind: max ? 'green' : afford ? 'yellow' : 'off',
           onBuy: max ? () => {} : () => this.buyUpgrade(u.id) };
       }),
     };

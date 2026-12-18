@@ -3,14 +3,14 @@ import { Fragment } from 'react';
 import { show, each } from '../helpers.js';
 
 const card = { background: "#fff", border: "2px solid #e4dfd0", borderRadius: "14px", padding: "10px 12px", boxSizing: "border-box", display: "flex", flexDirection: "column", gap: "6px" };
-const btn = { height: "28px", borderRadius: "9px", display: "flex", alignItems: "center", justifyContent: "center", font: "800 10px/1 Onest", cursor: "pointer", border: "2px solid #e4dfd0" };
+const btn = { height: "30px", borderRadius: "10px", font: "800 10px/1 Onest" };
 
 export default function Garage({ g }) {
   if (!g?.garageOpen) return null;
   return (
     <div data-garage="1" style={{ position: "absolute", inset: "0", zIndex: "12", background: "#f7f3e8", padding: "18px 24px", boxSizing: "border-box", display: "flex", flexDirection: "column", gap: "10px" }}>
       <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-        <div className="hover-5" onClick={g?.onCloseGarage} style={{ width: "32px", height: "32px", borderRadius: "10px", background: "#fff", border: "2px solid #e4dfd0", display: "flex", alignItems: "center", justifyContent: "center", font: "800 13px/1 Onest", color: "#4c4a41", cursor: "pointer" }}>
+        <div className="btn btn-light btn-sm" onClick={g?.onCloseGarage} style={{ width: "34px", height: "34px", borderRadius: "11px", font: "800 13px/1 Onest" }}>
           ‹
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: "3px" }}>
@@ -24,7 +24,7 @@ export default function Garage({ g }) {
       </div>
       <div style={{ display: "flex", gap: "8px" }}>
         {each(g?.garageTabs).map((t, i) => (
-          <div key={i} className="hover-5" data-garage-tab={i} onClick={t.onPick} style={{ ...btn, padding: "0 16px", background: t.on ? "#1b241d" : "#fff", color: t.on ? "#fff" : "#4c4a41", borderColor: t.on ? "#1b241d" : "#e4dfd0" }}>{show(t.name)}</div>
+          <div key={i} className={"btn btn-sm " + (t.on ? "btn-ink" : "btn-light")} data-garage-tab={i} onClick={t.onPick} style={{ ...btn, padding: "0 16px" }}>{show(t.name)}</div>
         ))}
       </div>
       {g?.garageTab === 'models' ? (
@@ -38,7 +38,7 @@ export default function Garage({ g }) {
               </div>
               <div style={{ font: "700 10px/1 Onest", color: "#4c4a41" }}>{show(m.seats)} · {show(m.speed)}</div>
               <div style={{ font: "600 9px/1.35 Onest", color: "#8b8677", minHeight: "36px" }}>{show(m.about)}</div>
-              <div className="hover-5" data-garage-model={i} onClick={m.onPick} style={{ ...btn, background: m.btnBg, color: m.btnFg }}>{show(m.btnLabel)}</div>
+              <div className={"btn btn-sm btn-" + m.btnKind} data-garage-model={i} onClick={m.onPick} style={btn}>{show(m.btnLabel)}</div>
             </div>
           </Fragment>
         ))}
@@ -54,7 +54,7 @@ export default function Garage({ g }) {
                 <div style={{ font: "600 9px/1.35 Onest", color: "#8b8677" }}>{show(u.about)}</div>
                 <div style={{ font: "700 9px/1 Onest", color: "#4c4a41" }}>{show(u.levelLabel)}</div>
               </div>
-              <div className="hover-5" data-garage-upgrade={i} onClick={u.onBuy} style={{ ...btn, width: "92px", background: u.btnBg, color: u.btnFg }}>{show(u.btnLabel)}</div>
+              <div className={"btn btn-sm btn-" + u.btnKind} data-garage-upgrade={i} onClick={u.onBuy} style={{ ...btn, width: "92px" }}>{show(u.btnLabel)}</div>
             </div>
           </Fragment>
         ))}
@@ -71,7 +71,7 @@ export default function Garage({ g }) {
                   {p.overlay !== 'none' ? <div style={{ position: "absolute", inset: "0", background: p.overlay, WebkitMaskImage: `url(${p.img})`, maskImage: `url(${p.img})`, WebkitMaskSize: "100% 100%", maskSize: "100% 100%" }}></div> : null}
                 </div>
                 <div style={{ font: "800 11px/1 Unbounded", color: "#1b241d" }}>{show(p.name)}</div>
-                <div className="hover-5" data-garage-paint={i} onClick={p.onPick} style={{ ...btn, alignSelf: "stretch", background: p.btnBg, color: p.btnFg }}>{show(p.btnLabel)}</div>
+                <div className={"btn btn-sm btn-" + p.btnKind} data-garage-paint={i} onClick={p.onPick} style={{ ...btn, alignSelf: "stretch" }}>{show(p.btnLabel)}</div>
               </div>
             ))}
           </div>

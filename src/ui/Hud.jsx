@@ -60,7 +60,7 @@ export default function Hud({ g }) {
       </div>
       <div style={{ position: "absolute", right: "14px", top: "10px", zIndex: "8", display: "flex", alignItems: "center", gap: "8px" }}>
         <VolumeControl g={g} where="hud" />
-        <div className="hover-2" onClick={g?.onMenu} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "3px", padding: "6px 9px", borderRadius: "12px", background: "rgba(255,255,255,.96)", boxShadow: "0 4px 10px rgba(20,30,20,.18)", cursor: "pointer" }}>
+        <div className="btn btn-light btn-sm" onClick={g?.onMenu} style={{ flexDirection: "column", gap: "3px", padding: "5px 8px", borderRadius: "12px" }}>
           <div style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
             <div style={{ width: "14px", height: "2px", borderRadius: "1px", background: "#1b241d" }}></div>
             <div style={{ width: "14px", height: "2px", borderRadius: "1px", background: "#1b241d" }}></div>
@@ -70,7 +70,7 @@ export default function Hud({ g }) {
             УРОВНИ
           </div>
         </div>
-        <div className="hover-2" onClick={g?.onExit} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "3px", padding: "6px 9px", borderRadius: "12px", background: "rgba(255,255,255,.96)", boxShadow: "0 4px 10px rgba(20,30,20,.18)", cursor: "pointer" }}>
+        <div className="btn btn-light btn-sm" onClick={g?.onExit} style={{ flexDirection: "column", gap: "3px", padding: "5px 8px", borderRadius: "12px" }}>
           <div style={{ width: "14px", height: "12px", borderRadius: "2px 2px 0 0", border: "2px solid #1b241d", borderBottom: "none", position: "relative" }}>
             <div style={{ position: "absolute", left: "3px", bottom: "-1px", width: "6px", height: "5px", background: "#1b241d" }}></div>
           </div>

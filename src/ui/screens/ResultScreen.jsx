@@ -49,10 +49,10 @@ export default function ResultScreen({ g }) {
                 </>
               ) : null}
               <div style={{ marginTop: "6px", display: "flex", alignItems: "center", gap: "10px" }}>
-                <div onClick={g?.onReset} style={{ padding: "13px 28px", borderRadius: "14px", background: "#e8a33d", boxShadow: "0 5px 0 #c07f24", font: "800 12px/1 Unbounded", color: "#22190a", cursor: "pointer" }}>
+                <div className="btn btn-primary" onClick={g?.onReset} style={{ "--d": "5px", padding: "13px 28px", borderRadius: "14px", font: "800 12px/1 Unbounded" }}>
                   {show(g?.overBtn)}
                 </div>
-                <div className="hover-5" onClick={g?.onExit} style={{ padding: "13px 18px", borderRadius: "14px", background: "#fff", border: "2px solid #e4dfd0", font: "800 9.6px/1 Onest", color: "#4c4a41", cursor: "pointer" }}>
+                <div className="btn btn-light" onClick={g?.onExit} style={{ padding: "13px 18px", borderRadius: "14px", font: "800 9.6px/1 Onest" }}>
                   В МЕНЮ
                 </div>
               </div>

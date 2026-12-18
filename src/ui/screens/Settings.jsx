@@ -10,7 +10,7 @@ export default function Settings({ g }) {
         <>
           <div style={{ position: "absolute", inset: "0", zIndex: "12", background: "#f7f3e8", padding: "20px 26px 16px", boxSizing: "border-box", display: "flex", flexDirection: "column", gap: "12px" }}>
             <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-              <div className="hover-5" onClick={g?.onCloseSettings} style={{ width: "32px", height: "32px", borderRadius: "10px", background: "#fff", border: "2px solid #e4dfd0", display: "flex", alignItems: "center", justifyContent: "center", font: "800 13px/1 Onest", color: "#4c4a41", cursor: "pointer" }}>
+              <div className="btn btn-light btn-sm" onClick={g?.onCloseSettings} style={{ width: "34px", height: "34px", borderRadius: "11px", font: "800 13px/1 Onest" }}>
                 ‹
               </div>
               <div style={{ display: "flex", flexDirection: "column", gap: "3px" }}>
@@ -23,7 +23,7 @@ export default function Settings({ g }) {
               </div>
               <div style={{ flex: "1" }}></div>
               <VolumeControl g={g} where="settings" compact />
-              <div className="hover-5" onClick={g?.onExit} style={{ height: "32px", padding: "0 14px", borderRadius: "10px", background: "#fff", border: "2px solid #e4dfd0", display: "flex", alignItems: "center", gap: "6px", font: "800 9.6px/1 Onest", color: "#4c4a41", cursor: "pointer" }}>
+              <div className="btn btn-light btn-sm" onClick={g?.onExit} style={{ height: "34px", padding: "0 14px", borderRadius: "11px", font: "800 9.6px/1 Onest" }}>
                 ⌂ ГЛАВНОЕ МЕНЮ
               </div>
             </div>
