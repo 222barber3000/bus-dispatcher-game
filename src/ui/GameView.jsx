@@ -9,6 +9,7 @@ import Tutorial from './scene/Tutorial.jsx';
 import GoButton from './scene/GoButton.jsx';
 import Traffic from './scene/Traffic.jsx';
 import Buses from './scene/Buses.jsx';
+import Bonus from './scene/Bonus.jsx';
 import Hud from './Hud.jsx';
 import TitleScreen from './screens/TitleScreen.jsx';
 import AdminPanel from './screens/AdminPanel.jsx';
@@ -32,6 +33,7 @@ export default function GameView({ g }) {
                 <Tutorial g={g} />
                 <GoButton g={g} />
                 <Traffic g={g} />
+                <Bonus g={g} />
                 <Buses g={g} />
                 <Hud g={g} />
                 <TitleScreen g={g} />

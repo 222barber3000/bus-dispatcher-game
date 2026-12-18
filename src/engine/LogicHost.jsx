@@ -9,6 +9,8 @@ export default class LogicHost extends Component {
     const { logic: L, view, ...rest } = props;
     this.logic = new L(rest);
     this.logic.__host = this;
+    // в режиме разработки игру можно потрогать из консоли браузера: window.__game
+    if (import.meta.env && import.meta.env.DEV && typeof window !== 'undefined') window.__game = this.logic;
     this.state = { v: 0, err: null };
   }
 
