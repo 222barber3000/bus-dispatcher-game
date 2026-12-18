@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Звуки игры — прослушивание</title>
+<style>
+  body { font: 15px/1.4 system-ui, sans-serif; background: #f7f3e8; color: #1b241d; margin: 0; padding: 24px 32px; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  p.lead { color: #6b675c; margin: 0 0 18px; }
+  table { border-collapse: collapse; width: 100%; max-width: 1100px; }
+  td { padding: 6px 8px; border-bottom: 1px solid #e4dfd0; vertical-align: middle; }
+  td.name { width: 230px; font-weight: 600; }
+  td.key { width: 110px; color: #8b8677; font: 12px ui-monospace, monospace; }
+  input.p { width: 100%; font: 12px ui-monospace, monospace; padding: 5px 6px; border: 1px solid #d9d5c8; border-radius: 6px; box-sizing: border-box; }
+  button { font: 600 13px system-ui; padding: 6px 12px; border-radius: 8px; border: 0; cursor: pointer; }
+  button.play { background: #e8a33d; color: #22190a; }
+  button.copy { background: #fff; border: 1px solid #d9d5c8; }
+  .vol { display: flex; gap: 18px; margin: 0 0 16px; }
+  .vol label { display: flex; align-items: center; gap: 6px; }
+  #note { color: #3f9b5c; height: 20px; }
+</style>
+</head>
+<body>
+<h1>Звуки игры</h1>
+<p class="lead">Нажмите «▶», чтобы послушать. Параметры можно менять прямо в поле и слушать снова. Удачный вариант — «Скопировать» и прислать или вставить в <code>src/audio/sfx.js</code>.</p>
+<div class="vol">
+  <label>Эффекты <input id="vsfx" type="range" min="0" max="1" step="0.05" value="0.9"></label>
+  <button class="play" id="random">🎲 Случайная монета</button>
+</div>
+<div id="note"></div>
+<table id="list"></table>
+<script type="module">
+  import { SFX } from '/src/audio/sfx.js';
+  import { play, setVolumes, unlock } from '/src/audio/sound.js';
+  const list = document.getElementById('list'), note = document.getElementById('note');
+  const parse = s => s.split(',').map(x => x.trim() === '' ? undefined : +x);
+  for (const [key, s] of Object.entries(SFX)) {
+    const tr = document.createElement('tr');
+    const name = document.createElement('td'); name.className = 'name'; name.textContent = s.name;
+    const k = document.createElement('td'); k.className = 'key'; k.textContent = key;
+    const pt = document.createElement('td'); const inp = document.createElement('input'); inp.className = 'p'; inp.value = s.params.join(', '); pt.appendChild(inp);
+    const b = document.createElement('td'); b.style.whiteSpace = 'nowrap';
+    const bp = document.createElement('button'); bp.className = 'play'; bp.textContent = '▶';
+    bp.addEventListener('click', () => { unlock(); setTimeout(() => play(null, parse(inp.value)), 30); });
+    const bc = document.createElement('button'); bc.className = 'copy'; bc.textContent = 'Скопировать';
+    bc.addEventListener('click', async () => { const t = key + ': [' + inp.value + ']'; try { await navigator.clipboard.writeText(t); note.textContent = 'Скопировано: ' + t; } catch (e) { note.textContent = t; } });
+    b.append(bp, ' ', bc);
+    tr.append(name, k, pt, b); list.appendChild(tr);
+  }
+  document.getElementById('vsfx').addEventListener('input', e => setVolumes({ sfx: +e.target.value }));
+  document.getElementById('random').addEventListener('click', () => {
+    unlock();
+    const f = Math.round(1200 + Math.random() * 1200), j = Math.round(f / (2 + Math.random() * 2));
+    const p = [1, 0, f, 0, +(0.03 + Math.random() * 0.04).toFixed(3), +(0.18 + Math.random() * 0.2).toFixed(2), 1, 1.8, 0, 0, j, 0.05];
+    note.textContent = 'Случайная монета: [' + p.join(', ') + ']';
+    setTimeout(() => play(null, p), 30);
+  });
+</script>
+</body>
+</html>
