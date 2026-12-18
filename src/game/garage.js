@@ -7,7 +7,7 @@
 // Картинки моделей (кроме «Городского») — из Gemini по образцу hero-bus.png, фон вырезан.
 export const MODELS = [
   { id: 'van', name: 'Шаттл', seats: -4, speed: 1.35, len: 0.7, board: 1, price: 300, isNew: true,
-    side: 'art/garage/van.webp', sideW: 0.78,
+    side: 'art/garage/van.webp', sideW: 0.75,
     about: '4 места, самый быстрый и короткий: проскакивает перекрёсток первым.' },
   { id: 'mini', name: 'Мини', seats: -2, speed: 1.2, len: 0.85, board: 1, price: 500,
     side: 'art/garage/mini.webp', sideW: 0.9,
