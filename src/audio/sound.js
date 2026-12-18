@@ -6,6 +6,7 @@
 // и «будится» по первому клику (unlock вызывается сам).
 import { ZZFX } from './zzfx.js';
 import { SFX, JINGLES } from './sfx.js';
+import { createMusic } from './music.js';
 
 // громкость музыки по месту, где игрок (ТЗ, раздел «Фоновая музыка»)
 export const MUSIC_LEVEL = { menu: 0.7, level: 0.22, result: 0.12 };
@@ -43,6 +44,7 @@ function applyVolumes(fade = FADE) {
 export function unlock() {
   const c = ensure();
   if (c && c.state === 'suspended') c.resume();
+  if (c && musicWanted) startGenMusic();
 }
 if (typeof window !== 'undefined') {
   const once = () => { unlock(); window.removeEventListener('pointerdown', once); window.removeEventListener('keydown', once); };
@@ -96,6 +98,20 @@ export async function playMusic(url) {
   src.connect(bus.music);
   src.start();
   musicSrc = src;
+}
+
+// музыка, собранная кодом (music.js). Браузер даёт играть звук только после первого клика,
+// поэтому до него музыка лишь «заказана» и включится в unlock().
+let gen = null, musicWanted = false;
+export function setMusicOn(on) {
+  musicWanted = !!on;
+  if (!on) { if (gen) gen.stop(); return; }
+  const c = ensure();
+  if (c && c.state === 'running') startGenMusic();
+}
+function startGenMusic() {
+  if (!gen) gen = createMusic(ctx, bus.music);
+  gen.start();
 }
 
 // где сейчас игрок: 'menu' (меню, гараж), 'level' (идёт уровень), 'result' (экран итога)

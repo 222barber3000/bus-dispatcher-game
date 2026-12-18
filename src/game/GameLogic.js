@@ -58,6 +58,7 @@ export default class GameLogic extends Logic {
     { key: 'bigFont', name: 'Крупный интерфейс', hint: 'увеличить панель задачи и время' },
     { key: 'busShadow', name: 'Тень автобуса', hint: 'мягкая тень под кузовом' },
     { key: 'sound', name: 'Звук', hint: 'звуки посадки, монет, стрелок и аварий' },
+    { key: 'music', name: 'Музыка', hint: 'фоновая мелодия: в меню громче, в игре тише' },
     { key: 'colorMarks', name: 'Значки цветов', hint: 'фигура на пассажирах и автобусах — для дальтоников' }
   ];
   opts = this.loadOpts();

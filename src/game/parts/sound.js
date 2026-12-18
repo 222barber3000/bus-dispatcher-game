@@ -1,7 +1,7 @@
 // Звуки в игре: после каждого обновления сравниваем состояние с прошлым
 // и проигрываем подходящий звук. Сами звуки описаны в src/audio/sfx.js.
 // Методы подключаются к GameLogic (см. GameLogic.js), внутри них this — это игра.
-import { play, playJingle, setVolumes, setMusicPlace } from '../../audio/sound.js';
+import { play, playJingle, setVolumes, setMusicPlace, setMusicOn } from '../../audio/sound.js';
 import { BOARD_STEPS } from '../../audio/sfx.js';
 
 // гудки машин в пробке (см. JINGLES в sfx.js)
@@ -11,6 +11,8 @@ export default {
   soundTick(g) {
     const muted = !this.opts.sound;
     if (this._sndMuted !== muted) { this._sndMuted = muted; setVolumes({ muted }); }
+    const music = !!this.opts.music && !muted;
+    if (this._sndMusic !== music) { this._sndMusic = music; setMusicOn(music); }
     const place = g.status !== 'play' ? 'result' : (g.titleOpen || g.menuOpen || g.settingsOpen || g.adminOpen || g.garageOpen) ? 'menu' : 'level';
     if (place !== this._sndPlace) { this._sndPlace = place; setMusicPlace(place); }
 

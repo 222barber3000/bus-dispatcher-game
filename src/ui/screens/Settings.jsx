@@ -7,7 +7,7 @@ export default function Settings({ g }) {
     <>
       {g?.settingsOpen ? (
         <>
-          <div style={{ position: "absolute", inset: "0", zIndex: "12", background: "#f7f3e8", padding: "22px 26px", boxSizing: "border-box", display: "flex", flexDirection: "column", gap: "14px" }}>
+          <div style={{ position: "absolute", inset: "0", zIndex: "12", background: "#f7f3e8", padding: "20px 26px 16px", boxSizing: "border-box", display: "flex", flexDirection: "column", gap: "12px" }}>
             <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
               <div className="hover-5" onClick={g?.onCloseSettings} style={{ width: "32px", height: "32px", borderRadius: "10px", background: "#fff", border: "2px solid #e4dfd0", display: "flex", alignItems: "center", justifyContent: "center", font: "800 13px/1 Onest", color: "#4c4a41", cursor: "pointer" }}>
                 ‹
@@ -25,10 +25,10 @@ export default function Settings({ g }) {
                 ⌂ ГЛАВНОЕ МЕНЮ
               </div>
             </div>
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px 22px" }}>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "8px 22px" }}>
               {each(g?.optionList).map((o, i12) => (
                 <Fragment key={i12}>
-                  <div className="hover-9" onClick={o?.onToggle} style={{ display: "flex", alignItems: "center", gap: "12px", background: "#fff", border: "2px solid #e4dfd0", borderRadius: "14px", padding: "11px 13px", cursor: "pointer" }}>
+                  <div className="hover-9" onClick={o?.onToggle} style={{ display: "flex", alignItems: "center", gap: "12px", background: "#fff", border: "2px solid #e4dfd0", borderRadius: "14px", padding: "8px 13px", cursor: "pointer" }}>
                     <div style={{ flex: "1", display: "flex", flexDirection: "column", gap: "2px" }}>
                       <div style={{ font: "800 11.2px/1 Onest", color: "#1b241d" }}>
                         {show(o?.name)}
