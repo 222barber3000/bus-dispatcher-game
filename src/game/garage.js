@@ -22,6 +22,23 @@ export const DOORS_STEP = 0.15;
 export const MOTOR_BOOST = 0.1;
 export const BASE_LEN = 34;
 
-export const DEFAULT_GARAGE = { owned: ['city'], model: 'city', doors: 0, motor: 0 };
+// Покраска: внешний вид автобуса на уровнях без цветового правила (где цвет автобуса ничего не значит).
+// filter — CSS-фильтр картинки автобуса, overlay — рисунок поверх кузова (по форме автобуса).
+// Рисунок кладётся на крышу между задним и лобовым стеклом (BODY), стёкла и колёса не закрывает.
+const BODY = ' 16% 0/66% 100% no-repeat';
+export const PAINTS = [
+  { id: 'std', name: 'Заводская', price: 0, filter: 'none', overlay: null },
+  { id: 'stripes', name: 'Полосы', price: 200, filter: 'none',
+    overlay: 'linear-gradient(to bottom,transparent 32%,rgba(214,52,44,.92) 32% 44%,rgba(255,255,255,.92) 44% 56%,rgba(214,52,44,.92) 56% 68%,transparent 68%)' + BODY },
+  { id: 'retro', name: 'Ретро', price: 300, filter: 'hue-rotate(130deg) saturate(.45) brightness(.92)',
+    overlay: 'linear-gradient(to bottom,transparent 26%,rgba(246,236,206,.95) 26% 74%,transparent 74%)' + BODY },
+  { id: 'night', name: 'Ночной', price: 400, filter: 'hue-rotate(195deg) saturate(1.5) brightness(.6)',
+    overlay: 'linear-gradient(to bottom,transparent 46%,rgba(120,230,255,.95) 46% 54%,transparent 54%)' + BODY },
+  { id: 'party', name: 'Праздничный', price: 600, filter: 'hue-rotate(-42deg) saturate(1.35)',
+    overlay: 'repeating-linear-gradient(90deg,#ffe86e 0 9%,#6ee1ff 9% 18%,#ff8fd0 18% 27%,#9dff7a 27% 36%) 16% 50%/66% 30% no-repeat' },
+];
+export function paintOf(id) { return PAINTS.find(p => p.id === id) || PAINTS[0]; }
+
+export const DEFAULT_GARAGE = { owned: ['city'], model: 'city', doors: 0, motor: 0, paints: ['std'], paint: 'std' };
 
 export function modelOf(id) { return MODELS.find(m => m.id === id) || MODELS[0]; }
