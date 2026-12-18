@@ -37,9 +37,11 @@ export default function TitleScreen({ g }) {
                     НАСТРОЙКИ
                   </div>
                 </div>
-                <div className="hover-6" onClick={g?.onAdmin} style={{ alignSelf: "flex-start", marginTop: "2px", padding: "4px 8px", borderRadius: "7px", background: "rgba(27,36,29,.06)", font: "800 7.2px/1 Onest", color: "#a8a294", letterSpacing: ".14em", cursor: "pointer" }}>
-                  ADMIN
-                </div>
+                {g?.adminShow ? (
+                  <div className="hover-6" onClick={g?.onAdmin} style={{ alignSelf: "flex-start", marginTop: "2px", padding: "4px 8px", borderRadius: "7px", background: "rgba(27,36,29,.06)", font: "800 7.2px/1 Onest", color: "#a8a294", letterSpacing: ".14em", cursor: "pointer" }}>
+                    ADMIN
+                  </div>
+                ) : null}
               </div>
             </div>
             <div style={{ width: "422px", position: "relative", overflow: "hidden" }}>

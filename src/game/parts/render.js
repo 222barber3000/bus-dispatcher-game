@@ -3,7 +3,7 @@
 
 export default {
   renderVals() {
-    if (!this.spawner) this.spawner = setInterval(() => { this.spawnTick(); this.trafficTick(); }, 100);
+    if (!this.spawner) this.spawner = setInterval(() => { this.spawnTick(); this.trafficTick(); this.bonusTick(); }, 100);
     const g = this.state.g, goal = this.goal;
     const playing = g.status === 'play' && !g.menuOpen && !g.titleOpen && !g.settingsOpen && !g.adminOpen;
     this.trackPlay(playing);
@@ -104,6 +104,7 @@ export default {
         ? (g.newRecord ? 'Новый рекорд! ' : '') + 'Лучший результат: ' + tripsTxtOf(bestNow.trips) + ', осталось ' + fmtTime(bestNow.timeLeft)
         : '',
       exitBtns,
+      ...this.bonusVals(g, playing),
       ...this.volumeVals(g),
       ...(() => { const j = g.status === 'play' ? this.jamWarn() : null; return { jamShow: !!j, jamX: j ? Math.round(j[0]) : -99, jamY: j ? Math.round(j[1]) : -99 }; })(),
       // стрелка «вверх» и «ВПЕРЁД» на выезде сверху краснеют, пока поворот грозит аварией
@@ -197,6 +198,7 @@ export default {
           cursor: hasMap ? 'pointer' : 'default',
           onStart: hasMap ? () => { this.setUnlocked(Math.max(g.unlocked || 1, n)); this.startLevel(n); } : () => {} };
       }),
+      adminShow: this.devMode(),
       onAdmin: () => this.openAdmin(),
       onCloseAdmin: () => this.closeAdmin(),
       onUnlockAll: () => this.setUnlocked(10),
