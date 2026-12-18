@@ -7,7 +7,7 @@
 // «Гармошка» собрана из hero-bus.png (tools/make-long-bus.py), «Шаттл» нарисован по деталям hero-bus (tools/shuttle-source.svg); «Мини» и «Двухэтажный» пока эскизы (public/art/garage/*.svg).
 export const MODELS = [
   { id: 'van', name: 'Шаттл', seats: -4, speed: 1.35, len: 0.7, board: 1, price: 300, isNew: true,
-    side: 'art/garage/van.webp', sideW: 0.73,
+    side: 'art/garage/van.webp', sideW: 0.78,
     about: '4 места, самый быстрый и короткий: проскакивает перекрёсток первым.' },
   { id: 'mini', name: 'Мини', seats: -2, speed: 1.2, len: 0.85, board: 1, price: 500,
     side: 'art/garage/mini.svg', sideW: 0.85,
