@@ -24,7 +24,7 @@ export default {
   tutorial2(g, off) {
     if (g.status !== 'play' || g.menuOpen || g.titleOpen || g.settingsOpen || g.adminOpen) return off;
     const T = (step, text, danger, ring) => ({ tutShow: true, tutRing: !!ring, tutStep: step, tutText: text, tutBadge: danger ? '#e8524a' : '#f2c14e' });
-    if (g.moving && g.hold && g.hold.at) return T('🚶', 'На переходе пешеходы — автобус их пропускает.');
+    if (g.moving && g.hold && g.hold.at) return T('walk', 'На переходе пешеходы — автобус их пропускает.');
     if (g.bus.no > 2 || !g.waiting) return off;
     const dz = this.dangers(g);
     if (g.bus.node === 'j1') return dz.up
@@ -51,7 +51,7 @@ export default {
     const T = (step, text, danger) => ({ tutShow: true, tutRing: false, tutStep: step, tutText: text, tutBadge: danger ? '#e8524a' : '#f2c14e' });
     const key = g.waiting && g.bus.node === 'j1' ? 'colors' : null;
     if (this._tipActive && this._tipActive !== key) { this.markTip(this._tipActive); this._tipActive = null; }
-    if (key && !this.tipSeen(key)) { this._tipActive = key; return T('🎨', 'В автобус садятся только пассажиры его цвета. Цвет следующего автобуса — вверху слева. За каждого пассажира — монеты!'); }
+    if (key && !this.tipSeen(key)) { this._tipActive = key; return T('paint', 'В автобус садятся только пассажиры его цвета. Цвет следующего автобуса — вверху слева. За каждого пассажира — монеты!'); }
     return off;
   },
   // третий уровень: каждая новая ситуация объясняется один раз, при первой встрече

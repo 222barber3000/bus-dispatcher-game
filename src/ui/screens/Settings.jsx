@@ -1,5 +1,6 @@
 // Настройки игры.
 import { Fragment } from 'react';
+import { BackIcon, HomeIcon } from '../icons.jsx';
 import { show, each } from '../helpers.js';
 import VolumeControl from '../VolumeControl.jsx';
 import FullscreenButton from '../stage/FullscreenButton.jsx';
@@ -11,8 +12,8 @@ export default function Settings({ g }) {
         <>
           <div style={{ position: "absolute", inset: "0", zIndex: "12", background: "#f7f3e8", padding: "20px 26px 16px", boxSizing: "border-box", display: "flex", flexDirection: "column", gap: "12px" }}>
             <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-              <div className="btn btn-light btn-sm" onClick={g?.onCloseSettings} style={{ width: "34px", height: "34px", borderRadius: "11px", font: "800 13px/1 Onest" }}>
-                ‹
+              <div className="btn btn-light btn-sm" onClick={g?.onCloseSettings} style={{ width: "34px", height: "34px", borderRadius: "11px", font: "800 13px/1 Onest" }} aria-label="Назад">
+                <BackIcon size={16} />
               </div>
               <div style={{ display: "flex", flexDirection: "column", gap: "3px" }}>
                 <div style={{ font: "800 20px/1 Unbounded", color: "#1b241d" }}>
@@ -26,7 +27,8 @@ export default function Settings({ g }) {
               <FullscreenButton compact />
               <VolumeControl g={g} where="settings" compact />
               <div className="btn btn-light btn-sm" onClick={g?.onExit} style={{ height: "34px", padding: "0 14px", borderRadius: "11px", font: "800 9.6px/1 Onest" }}>
-                ⌂ ГЛАВНОЕ МЕНЮ
+                <HomeIcon size={16} />
+                ГЛАВНОЕ МЕНЮ
               </div>
             </div>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "8px 22px" }}>

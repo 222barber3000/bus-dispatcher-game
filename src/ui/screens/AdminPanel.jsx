@@ -1,5 +1,6 @@
 // Панель разработчика: открыть или закрыть уровни.
 import { Fragment } from 'react';
+import { BackIcon } from '../icons.jsx';
 import { show, str, each } from '../helpers.js';
 
 export default function AdminPanel({ g }) {
@@ -9,8 +10,8 @@ export default function AdminPanel({ g }) {
         <>
           <div style={{ position: "absolute", inset: "0", zIndex: "13", background: "#12140f", padding: "20px 24px", boxSizing: "border-box", display: "flex", flexDirection: "column", gap: "12px" }}>
             <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-              <div className="btn btn-dark btn-sm" onClick={g?.onCloseAdmin} style={{ width: "30px", height: "30px", borderRadius: "9px", font: "800 12px/1 Onest" }}>
-                ‹
+              <div className="btn btn-dark btn-sm" onClick={g?.onCloseAdmin} style={{ width: "30px", height: "30px", borderRadius: "9px", font: "800 12px/1 Onest" }} aria-label="Назад">
+                <BackIcon size={15} />
               </div>
               <div style={{ display: "flex", flexDirection: "column", gap: "3px" }}>
                 <div style={{ font: "800 17px/1 Unbounded", color: "#f7f3e8" }}>
