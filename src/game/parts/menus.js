@@ -2,7 +2,17 @@
 // Методы подключаются к GameLogic (см. GameLogic.js), внутри них this — это игра.
 
 export default {
+  // панель разработчика видна только при разработке (npm run dev) или по адресу с ?admin
+  devMode() {
+    if (this._dev == null) {
+      let q = false;
+      try { q = typeof location !== 'undefined' && new URLSearchParams(location.search).has('admin'); } catch (e) {}
+      this._dev = !!(import.meta.env && import.meta.env.DEV) || q;
+    }
+    return this._dev;
+  },
   openAdmin() {
+    if (!this.devMode()) return;
     clearInterval(this.clock);
     clearTimeout(this.timer); this.timer = null;
     this.setState(s => ({ g: Object.assign({}, s.g, { adminOpen: true, titleOpen: false, menuOpen: false, settingsOpen: false, fromTitleA: !!s.g.titleOpen }) }));
