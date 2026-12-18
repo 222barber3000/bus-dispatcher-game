@@ -16,6 +16,7 @@ let ctx = null, master = null;
 const bus = {};
 const buffers = new Map();
 const settings = { music: 0.8, sfx: 0.9, city: 0.6, muted: false };
+const SFX_GAIN = 0.45;   // общий запас: ползунок «Звуки» на 100% = 45% от исходной громкости эффектов
 let musicSrc = null, musicUrl = null, musicPlace = 'menu';
 
 function ensure() {
@@ -27,6 +28,9 @@ function ensure() {
   master = ctx.createGain();
   master.connect(ctx.destination);
   for (const k of ['music', 'sfx', 'city']) { bus[k] = ctx.createGain(); bus[k].connect(master); }
+  // эффекты 8-бит резкие: срезаем верха и держим их тише музыки
+  const soft = ctx.createBiquadFilter(); soft.type = 'lowpass'; soft.frequency.value = 3500; soft.Q.value = 0.5;
+  bus.sfx.disconnect(); bus.sfx.connect(soft); soft.connect(master);
   applyVolumes(0);
   return ctx;
 }
@@ -37,7 +41,7 @@ function applyVolumes(fade = FADE) {
   const set = (g, v) => { g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(v, t + fade); };
   set(master, settings.muted ? 0 : 1);
   set(bus.music, settings.music * (MUSIC_LEVEL[musicPlace] ?? 0.5));
-  set(bus.sfx, settings.sfx);
+  set(bus.sfx, settings.sfx * SFX_GAIN);
   set(bus.city, settings.city);
 }
 

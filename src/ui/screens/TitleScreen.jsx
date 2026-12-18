@@ -1,5 +1,6 @@
 // Заставка с автобусом и кнопками «Играть», «Гараж», «Настройки».
 import { show } from '../helpers.js';
+import VolumeControl from '../VolumeControl.jsx';
 import HeroBus from './HeroBus.jsx';
 
 export default function TitleScreen({ g }) {
@@ -8,6 +9,9 @@ export default function TitleScreen({ g }) {
       {g?.titleOpen ? (
         <>
           <div style={{ position: "absolute", inset: "0", zIndex: "10", background: "#f7f3e8", display: "flex" }}>
+            <div style={{ position: "absolute", right: "436px", top: "14px", zIndex: "11" }}>
+              <VolumeControl g={g} where="title" />
+            </div>
             <div style={{ flex: "1", padding: "26px 28px", display: "flex", flexDirection: "column", justifyContent: "center", gap: "14px" }}>
               <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
                 <div style={{ width: "9px", height: "9px", borderRadius: "50%", background: "#e8a33d" }}></div>

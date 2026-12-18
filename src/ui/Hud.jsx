@@ -1,4 +1,5 @@
 // Панель сверху: цель, время, монеты, кнопки «Уровни» и «Меню».
+import VolumeControl from './VolumeControl.jsx';
 import { show, str } from './helpers.js';
 
 export default function Hud({ g }) {
@@ -58,6 +59,7 @@ export default function Hud({ g }) {
         ) : null}
       </div>
       <div style={{ position: "absolute", right: "14px", top: "10px", zIndex: "8", display: "flex", alignItems: "center", gap: "8px" }}>
+        <VolumeControl g={g} where="hud" />
         <div className="hover-2" onClick={g?.onMenu} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "3px", padding: "6px 9px", borderRadius: "12px", background: "rgba(255,255,255,.96)", boxShadow: "0 4px 10px rgba(20,30,20,.18)", cursor: "pointer" }}>
           <div style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
             <div style={{ width: "14px", height: "2px", borderRadius: "1px", background: "#1b241d" }}></div>
