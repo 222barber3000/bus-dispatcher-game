@@ -1,7 +1,8 @@
 // Звуки в игре: после каждого обновления сравниваем состояние с прошлым
 // и проигрываем подходящий звук. Сами звуки описаны в src/audio/sfx.js.
 // Методы подключаются к GameLogic (см. GameLogic.js), внутри них this — это игра.
-import { play, playJingle, setVolumes, setMusicPlace, setMusicOn } from '../../audio/sound.js';
+import { play, playJingle, setVolumes, setMusicPlace, setMusic } from '../../audio/sound.js';
+import { MUSIC_PLAN, levelTrack } from '../../audio/music.js';
 import { BOARD_STEPS } from '../../audio/sfx.js';
 
 // гудки машин в пробке (см. JINGLES в sfx.js)
@@ -11,8 +12,12 @@ export default {
   soundTick(g) {
     const muted = !this.opts.sound;
     if (this._sndMuted !== muted) { this._sndMuted = muted; setVolumes({ muted }); }
-    const music = !!this.opts.music && !muted, style = this.opts.chipMusic ? 'chip' : 'soft';
-    if (this._sndMusic !== music + style) { this._sndMusic = music + style; setMusicOn(music, style); }
+    // свой трек у заставки, у меню (уровни, настройки, гараж) и у групп уровней (см. MUSIC_PLAN в music.js)
+    const music = !!this.opts.music && !muted;
+    const track = !this.opts.chipMusic ? 'soft'
+      : g.garageOpen || g.menuOpen || g.settingsOpen || g.adminOpen ? MUSIC_PLAN.menu
+      : g.titleOpen ? MUSIC_PLAN.title : levelTrack(g.level);
+    if (this._sndMusic !== music + track) { this._sndMusic = music + track; setMusic(music, track); }
     const place = g.status !== 'play' ? 'result' : (g.titleOpen || g.menuOpen || g.settingsOpen || g.adminOpen || g.garageOpen) ? 'menu' : 'level';
     if (place !== this._sndPlace) { this._sndPlace = place; setMusicPlace(place); }
 
