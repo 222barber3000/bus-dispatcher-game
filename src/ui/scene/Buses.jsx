@@ -9,8 +9,11 @@ export default function Buses({ g }) {
         <Fragment key={i8}>
           <div data-bus="1" style={{ position: "absolute", left: "0", top: "0", width: "0", height: "0", offsetPath: `path('${str(b?.path)}')`, offsetRotate: "auto", offsetDistance: b?.dist }}>
             <div style={{ position: "absolute", left: "-15px", top: "-7px", width: "30px", height: "14px", background: "rgba(30,45,25,.28)", borderRadius: "7px", filter: "blur(3px)", opacity: b?.shadowOp }}></div>
-            <img src={b?.img} data-bus-img="1" style={{ position: "absolute", left: b?.busL ?? "-22px", top: "-8px", width: b?.busW ?? "34px", height: "16.6px", transform: `rotate(${str(b?.tdRot)})` }} />
-            <img src={b?.imgOpen} style={{ position: "absolute", left: b?.busL ?? "-22px", top: "-8px", width: b?.busW ?? "34px", height: "17.6px", opacity: b?.doorOpen, transition: "opacity .2s ease", transform: `rotate(${str(b?.tdRot)})` }} />
+            <img src={b?.img} data-bus-img="1" style={{ position: "absolute", left: b?.busL ?? "-22px", top: "-8px", width: b?.busW ?? "34px", height: "16.6px", filter: b?.paintFilter, transform: `rotate(${str(b?.tdRot)})` }} />
+            {b?.paintOverlay ? (
+              <div data-bus-paint="1" style={{ position: "absolute", left: b?.busL ?? "-22px", top: "-8px", width: b?.busW ?? "34px", height: "16.6px", background: b.paintOverlay, WebkitMaskImage: `url(${b.img})`, maskImage: `url(${b.img})`, WebkitMaskSize: "100% 100%", maskSize: "100% 100%", transform: `rotate(${str(b?.tdRot)})`, pointerEvents: "none" }}></div>
+            ) : null}
+            <img src={b?.imgOpen} style={{ position: "absolute", left: b?.busL ?? "-22px", top: "-8px", width: b?.busW ?? "34px", height: "17.6px", opacity: b?.doorOpen, filter: b?.paintFilter, transition: "opacity .2s ease", transform: `rotate(${str(b?.tdRot)})` }} />
           </div>
           <div data-bus="1" style={{ position: "absolute", left: "0", top: "0", width: "0", height: "0", offsetPath: `path('${str(b?.path)}')`, offsetRotate: "0deg", offsetDistance: b?.dist }}>
             <div style={{ position: "absolute", left: "-21px", top: "-34px", width: "42px", height: "16px", opacity: b?.gaugeOp, transition: "opacity .2s", display: "flex", alignItems: "center", justifyContent: "center", gap: "3px", background: "#1b241d", borderRadius: "8px", boxShadow: "0 2px 4px rgba(0,0,0,.35)" }}>

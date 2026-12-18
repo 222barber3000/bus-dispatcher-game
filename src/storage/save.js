@@ -48,12 +48,17 @@ export function markTipSeen(k) {
   write(KEYS.tips, JSON.stringify(o));
 }
 
-// Гараж: купленные модели, выбранная модель и уровни улучшений.
+// Гараж: купленные модели и раскраски, выбранные модель и раскраска, уровни улучшений.
 export function loadGarage(defaults) {
   const saved = readJSON(KEYS.garage, {});
   const out = { ...defaults, owned: [...defaults.owned] };
   if (Array.isArray(saved.owned)) out.owned = [...new Set([...defaults.owned, ...saved.owned.filter(x => typeof x === 'string')])];
   if (typeof saved.model === 'string' && out.owned.includes(saved.model)) out.model = saved.model;
+  if (defaults.paints) {
+    out.paints = [...defaults.paints];
+    if (Array.isArray(saved.paints)) out.paints = [...new Set([...defaults.paints, ...saved.paints.filter(x => typeof x === 'string')])];
+    if (typeof saved.paint === 'string' && out.paints.includes(saved.paint)) out.paint = saved.paint;
+  }
   for (const k of Object.keys(defaults)) if (typeof defaults[k] === 'number' && Number.isFinite(saved[k])) out[k] = Math.max(0, Math.floor(saved[k]));
   return out;
 }

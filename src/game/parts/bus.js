@@ -323,7 +323,7 @@ export default {
     const tdRot = (!g.moving && b.node === 'j1') ? Math.round(-localTan) + 'deg' : '0deg';
     const below = dir === 'down' && (b.node === 'b' || b.node === 'j1' || b.node === 'j2');
     const back = this.backAt(b.node, dir);
-    return { path: this.pathStr(dir), dist: this.visDist(g).toFixed(1) + 'px', rot: rot, img: this.busImg(this.busColor), ...(() => { const w = this.busLen(); return { busW: w + 'px', busL: (12 - w) + 'px' }; })(), imgOpen: this.busImg(this.busColor, true),
+    return { path: this.pathStr(dir), dist: this.visDist(g).toFixed(1) + 'px', rot: rot, img: this.busImg(this.busColor), ...(() => { const w = this.busLen(), pt = this.paintNow(); return { busW: w + 'px', busL: (12 - w) + 'px', paintFilter: pt.filter, paintOverlay: pt.overlay }; })(), imgOpen: this.busImg(this.busColor, true),
       rollName: mv && !useIso ? 'busroll' : 'none', bobName: mv ? 'busbob' : 'none',
       op1: useIso ? 0 : (mv ? 0 : 1), op2: 0, op3: 0, op4: 0,
       isoOp: useIso ? 1 : 0, spriteRot: spriteRot, tdRot: tdRot,
