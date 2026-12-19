@@ -2,22 +2,21 @@
 // и проигрываем подходящий звук. Сами звуки описаны в src/audio/sfx.js.
 // Методы подключаются к GameLogic (см. GameLogic.js), внутри них this — это игра.
 import { play, playJingle, setMusicPlace, setMusic } from '../../audio/sound.js';
-import { MUSIC_PLAN, levelTrack } from '../../audio/music.js';
+import { MUSIC_PLAN } from '../../audio/music.js';
+import { worldOf, worldTrack } from '../worlds.js';
 import { BOARD_STEPS } from '../../audio/sfx.js';
 
-// гудки машин в пробке (см. JINGLES в sfx.js)
-const HORNS = ['hornCar', 'hornBeep', 'hornTruck', 'hornAngry'];
 
 export default {
   soundTick(g) {
     const a = this.audio(), muted = a.muted;
-    // свой трек у заставки, у меню (уровни, настройки, гараж) и у групп уровней (см. MUSIC_PLAN в music.js)
+    // свой трек у заставки, у меню (уровни, настройки, гараж) и у уровней; у каждого мира свои (см. worlds.js)
     const music = a.music > 0 && !muted;
     const track = !this.opts.chipMusic ? 'soft'
-      : g.garageOpen || g.menuOpen || g.settingsOpen || g.adminOpen ? MUSIC_PLAN.menu
-      : g.titleOpen ? MUSIC_PLAN.title : levelTrack(g.level);
+      : g.garageOpen || g.menuOpen || g.settingsOpen || g.adminOpen || g.worldOpen ? worldOf(g.level).music.menu
+      : g.titleOpen ? MUSIC_PLAN.title : worldTrack(g.level);
     if (this._sndMusic !== music + track) { this._sndMusic = music + track; setMusic(music, track); }
-    const place = g.status !== 'play' ? 'result' : (g.titleOpen || g.menuOpen || g.settingsOpen || g.adminOpen || g.garageOpen) ? 'menu' : 'level';
+    const place = g.status !== 'play' ? 'result' : (g.titleOpen || g.menuOpen || g.settingsOpen || g.adminOpen || g.garageOpen || g.worldOpen) ? 'menu' : 'level';
     if (place !== this._sndPlace) { this._sndPlace = place; setMusicPlace(place); }
 
     const p = this._snd, sig = this._nearSig || '';
@@ -44,9 +43,10 @@ export default {
     if (danger(sig) && danger(sig) !== danger(p.sig) && g.waiting) play('danger');
     if (sig.includes('J') && !p.sig.includes('J')) this.honk();
   },
-  // в пробке гудят разные машины: случайный гудок, немного выше или ниже,
+  // в пробке гудят разные машины (свой набор гудков у каждого мира): случайный гудок, немного выше или ниже,
   // иногда сзади отвечает вторая машина
   honk() {
+    const HORNS = worldOf(this.state.g && this.state.g.level).horns;
     const pick = () => HORNS[Math.floor(Math.random() * HORNS.length)];
     const shift = () => Math.round(Math.random() * 4 - 2);
     const first = pick();

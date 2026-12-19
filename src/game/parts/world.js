@@ -1,19 +1,16 @@
 // Карта мира и дорога между мирами (мини-режим «объезд», правила — в src/game/drive.js).
-// Карта мира пока заготовка: город (уровни 1–4), пунктирная дорога и следующий мир «скоро».
+// Миры и дороги описаны в src/game/worlds.js. Дорога в следующий мир открывается, когда пройден
+// последний (10-й) уровень мира. До этого по ней можно прокатиться «тест-драйвом»: без монет и рекорда.
 // Методы подключаются к GameLogic (см. GameLogic.js), внутри них this — это игра.
 import * as save from '../../storage/save.js';
 import { DRIVE, driveStars } from '../drive.js';
+import { WORLDS, ROADS, levelsOf, worldDone, worldIndexOf } from '../worlds.js';
 import { play } from '../../audio/sound.js';
-
-// Миры по порядку. Дорога ведёт из мира в следующий. Уровни 5–10 пока не построены.
-export const WORLDS = [
-  { id: 'city', name: 'Город', levels: [1, 2, 3, 4], at: [190, 236], color: '#3f9b5c' },
-  { id: 'port', name: 'Новый мир', levels: [5, 6, 7, 8, 9, 10], at: [660, 160], color: '#3d8fe0', soon: true },
-];
-export const ROADS = [{ id: 'city-port', from: 'city', to: 'port', meters: DRIVE.meters }];
 
 export default {
   roads() { if (this._roads == null) this._roads = save.loadRoads(); return this._roads; },
+  // дорога открыта: мир, откуда она ведёт, пройден
+  roadOpen(r) { return worldDone(r.from, this.bestAll()); },
   openWorld() {
     play('click');
     this.setState(s => ({ g: Object.assign({}, s.g, { worldOpen: true }) }));
@@ -25,14 +22,16 @@ export default {
   // новая попытка — новый seed, чтобы трасса каждый раз была другой
   startDrive(id) {
     play('click');
-    this.setState(s => ({ g: Object.assign({}, s.g, { driveOpen: true, driveRoad: id, driveSeed: Math.floor(Math.random() * 1e9) + 1 }) }));
+    const r = ROADS.find(x => x.id === id) || ROADS[0];
+    this.setState(s => ({ g: Object.assign({}, s.g, { driveOpen: true, driveRoad: r.id, driveTest: !this.roadOpen(r), driveSeed: Math.floor(Math.random() * 1e9) + 1 }) }));
   },
   exitDrive() {
     this.setState(s => ({ g: Object.assign({}, s.g, { driveOpen: false }) }));
   },
-  // доехал: монеты за монетки и за доезд, лучший результат сохраняем
+  // доехал: монеты за монетки и за доезд, лучший результат сохраняем (в тест-драйве — ничего)
   driveDone(res) {
     const g = this.state.g, id = g.driveRoad || ROADS[0].id, stars = driveStars(res.hits);
+    if (g.driveTest) return { stars, coins: 0, test: true };
     this.addCoins(res.coins + DRIVE.finishCoins, 'drive:' + g.driveSeed);
     const all = Object.assign({}, this.roads()), prev = all[id];
     if (!prev || stars > prev.stars || stars === prev.stars && res.hits < prev.hits) all[id] = { stars, hits: res.hits };
@@ -41,21 +40,36 @@ export default {
     return { stars, coins: res.coins + DRIVE.finishCoins };
   },
   worldVals() {
-    const g = this.state.g, roads = this.roads(), won = Math.max(g.unlocked || 1, g.level);
+    const g = this.state.g, roads = this.roads(), best = this.bestAll();
+    const here = worldIndexOf(g.level);
+    // дорога, по которой ехать сейчас: первая, куда ещё не доехали или где мир впереди ещё не готов
+    const nextRoad = ROADS.find(r => !roads[r.id] || WORLDS[r.to].soon) || ROADS[ROADS.length - 1];
     return {
       worldOpen: !!g.worldOpen,
+      menuTitle: WORLDS[here].menuTitle,
       driveOpen: !!g.driveOpen,
       driveSeed: g.driveSeed || 1,
-      worlds: WORLDS.map(w => ({ name: w.name, x: w.at[0], y: w.at[1], color: w.color, soon: !!w.soon,
-        sub: w.soon ? 'уровни ' + w.levels[0] + '–' + w.levels[w.levels.length - 1] + ' · скоро'
-          : Math.min(won, w.levels.length) + ' из ' + w.levels.length + ' маршрутов' })),
-      worldRoads: ROADS.map(r => {
-        const a = WORLDS.find(w => w.id === r.from).at, b = WORLDS.find(w => w.id === r.to).at, best = roads[r.id];
-        return { id: r.id, from: a, to: b, meters: r.meters, stars: best ? best.stars : 0, done: !!best,
-          label: best ? 'Дорога пройдена' : 'Дорога · ' + r.meters + ' м',
-          btn: best ? 'ЕЩЁ РАЗ' : 'В ДОРОГУ',
-          onGo: () => this.startDrive(r.id) };
+      driveTest: !!g.driveTest,
+      ...(() => { const r = ROADS.find(x => x.id === g.driveRoad) || ROADS[0]; return { driveFrom: WORLDS[r.from].name, driveTo: WORLDS[r.to].name }; })(),
+      worlds: WORLDS.map((w, i) => {
+        const [a, b] = levelsOf(i), done = Object.keys(best).filter(n => +n >= a && +n <= b).length;
+        return { name: w.name, about: w.about, x: w.at[0], y: w.at[1], color: w.theme.accent, icon: w.theme.icon, filter: w.theme.filter || 'none',
+          soon: !!w.soon, here: i === here,
+          sub: w.soon ? 'уровни ' + a + '–' + b + ' · скоро' : done + ' из ' + (b - a + 1) + ' маршрутов' };
       }),
+      worldRoads: ROADS.map(r => {
+        const best1 = roads[r.id];
+        return { id: r.id, from: WORLDS[r.from].at, to: WORLDS[r.to].at, done: !!best1, stars: best1 ? best1.stars : 0, next: r === nextRoad };
+      }),
+      worldNext: (() => {
+        const r = nextRoad, open = this.roadOpen(r), best1 = roads[r.id];
+        return { id: r.id, title: WORLDS[r.from].name + ' → ' + WORLDS[r.to].name, meters: DRIVE.meters,
+          stars: best1 ? best1.stars : 0,
+          note: open ? (best1 ? 'Дорога пройдена' : 'Мир пройден, дорога открыта!')
+            : 'Откроется после ' + (levelsOf(r.from)[1] - levelsOf(r.from)[0] + 1) + '-го уровня мира «' + WORLDS[r.from].name + '». Пока — тест-драйв без монет',
+          btn: open ? (best1 ? 'ЕЩЁ РАЗ' : 'В ДОРОГУ') : 'ТЕСТ-ДРАЙВ', open,
+          onGo: () => this.startDrive(r.id) };
+      })(),
       onWorld: () => this.openWorld(),
       onCloseWorld: () => this.closeWorld(),
       onDriveExit: () => this.exitDrive(),

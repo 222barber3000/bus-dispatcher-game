@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import { DRIVE, newDrive, steer, stepDrive, busLaneF, itemX, laneY, metersOf, driveStars } from '../../game/drive.js';
 import { play } from '../../audio/sound.js';
 import { BackIcon, CoinIcon, Stars, UpIcon, DownIcon, CrashIcon } from '../icons.jsx';
+import { show } from '../helpers.js';
 
 const W = 844, H = 390, READY_MS = 1100;
 const CAR_TINT = ['none', 'hue-rotate(200deg) saturate(1.2)', 'hue-rotate(95deg) saturate(.9)', 'grayscale(1) brightness(1.55)'];
@@ -108,7 +109,7 @@ function Drive({ seed, g }) {
       {finishX < W + 60 ? (
         <div style={{ position: "absolute", left: finishX + "px", top: cfg.roadTop - 30 + "px", height: roadH + 60 + "px", width: "18px", pointerEvents: "none" }}>
           <div style={{ position: "absolute", left: "0", top: "30px", width: "18px", height: roadH + "px", background: "repeating-conic-gradient(#1b241d 0 25%,#fff 0 50%) 0 0/12px 12px" }}></div>
-          <div style={{ position: "absolute", left: "-46px", top: "0", width: "110px", padding: "5px 0", borderRadius: "9px", background: "#3d8fe0", color: "#fff", font: "800 10px/1 Unbounded", textAlign: "center" }}>НОВЫЙ МИР</div>
+          <div style={{ position: "absolute", left: "-66px", top: "0", width: "150px", padding: "5px 0", textTransform: "uppercase", borderRadius: "9px", background: "#3d8fe0", color: "#fff", font: "800 10px/1 Unbounded", textAlign: "center" }}>{show(g.driveTo)}</div>
         </div>
       ) : null}
       {/* ямы, машины, монетки */}
@@ -139,12 +140,12 @@ function Drive({ seed, g }) {
         onPointerDown={e => e.stopPropagation()} onPointerUp={e => e.stopPropagation()}>
         <div className="btn btn-light btn-sm" onClick={g.onDriveExit} aria-label="Назад" style={{ width: "34px", height: "34px", borderRadius: "11px" }}><BackIcon size={16} /></div>
         <div data-drive-progress="1" style={{ flex: "1", height: "34px", background: "#fff", borderRadius: "12px", boxShadow: "0 2px 0 rgba(0,0,0,.08)", display: "flex", alignItems: "center", gap: "18px", padding: "0 12px" }}>
-          <div style={{ font: "800 8px/1 Onest", color: "#8b8677", letterSpacing: ".12em" }}>ГОРОД</div>
+          <div style={{ font: "800 8px/1 Onest", color: "#8b8677", letterSpacing: ".12em", textTransform: "uppercase" }}>{show(g.driveFrom)}</div>
           <div style={{ position: "relative", flex: "1", height: "8px", borderRadius: "4px", background: "repeating-linear-gradient(90deg,#e4dfd0 0 8px,transparent 8px 13px)" }}>
             <div style={{ position: "absolute", left: "0", top: "0", bottom: "0", width: pct * 100 + "%", borderRadius: "4px", background: "#e8a33d" }}></div>
             <img src="art/bus-td.png" alt="" style={{ position: "absolute", left: `calc(${pct * 100}% - 13px)`, top: "-5px", width: "26px", height: "13px" }} />
           </div>
-          <div style={{ font: "800 8px/1 Onest", color: "#3d8fe0", letterSpacing: ".12em" }}>НОВЫЙ МИР</div>
+          <div style={{ font: "800 8px/1 Onest", color: "#3d8fe0", letterSpacing: ".12em", textTransform: "uppercase" }}>{show(g.driveTo)}</div>
           <div data-drive-meters="1" style={{ font: "800 12px/1 Unbounded", color: "#1b241d", minWidth: "74px", textAlign: "right" }}>{meters} / {cfg.meters} м</div>
         </div>
         <div style={{ height: "34px", padding: "0 11px", background: "#fff", borderRadius: "12px", display: "flex", alignItems: "center", gap: "5px", font: "800 12px/1 Unbounded", color: d.hits ? "#c0392b" : "#1b241d" }}>
@@ -184,10 +185,11 @@ function Finish({ d, res, g }) {
         <div style={{ font: "600 11px/1.4 Onest", color: "#6b675c", textAlign: "center" }}>
           {d.hits === 0 ? 'Ни одной ямы и ни одной машины. Чисто!' : 'Ударов: ' + d.hits + '. Без ударов будет три звезды.'}
         </div>
-        <div style={{ display: "flex", alignItems: "center", gap: "6px", font: "800 13px/1 Unbounded", color: "#22190a" }}><CoinIcon size={17} /> +{res.coins}</div>
+        {res.test ? <div style={{ font: "700 10px/1.4 Onest", color: "#8b8677", textAlign: "center" }}>Это тест-драйв: монеты и рекорд — когда дорога откроется.</div>
+          : <div style={{ display: "flex", alignItems: "center", gap: "6px", font: "800 13px/1 Unbounded", color: "#22190a" }}><CoinIcon size={17} /> +{res.coins}</div>}
         <div style={{ display: "flex", gap: "9px", alignSelf: "stretch" }}>
           <div className="btn btn-light" onClick={g.onDriveExit} style={{ flex: "1", height: "40px", borderRadius: "13px", font: "800 10.4px/1 Onest" }}>НА КАРТУ</div>
-          <div className="btn btn-primary" data-drive-again="1" onClick={() => g.worldRoads?.[0]?.onGo()} style={{ flex: "1", height: "40px", borderRadius: "13px", font: "800 10.4px/1 Onest" }}>ЕЩЁ РАЗ</div>
+          <div className="btn btn-primary" data-drive-again="1" onClick={() => g.worldNext?.onGo()} style={{ flex: "1", height: "40px", borderRadius: "13px", font: "800 10.4px/1 Onest" }}>ЕЩЁ РАЗ</div>
         </div>
       </div>
     </div>

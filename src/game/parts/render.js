@@ -8,14 +8,14 @@ export default {
     if (!terminalsOf(this.curMap).length) return { dot: null };
     const t = terminalsOf(this.curMap).find(x => x.id === terminalOfRoute(this.curMap, route));
     if (!t) return { dot: null };
-    return { dot: hexOf(t.colors[0]), dotOn: t.colors.some(c => this.canTake(c)) };
+    return { dot: hexOf(t.colors[0]), dotOn: t.colors.some(c => this.busCols.includes(c)) };
   },
   // таблички цветных конечных
   terminalVals(g) {
     return terminalsOf(this.curMap).map(t => {
       const c = t.colors[0];
       return { id: t.id, x: t.sign[0], y: t.sign[1], arrow: t.arrow, hex: hexOf(c), ink: (PALETTE[c] || {}).ink || '#fff',
-        img: this.paxImg(c), on: g.status === 'play' && t.colors.some(x => this.canTake(x)) };
+        img: this.paxImg(c), on: g.status === 'play' && t.colors.some(x => this.busCols.includes(x)) };
     });
   },
   // счётчики цветов на табличке остановки: [{ img, hex, n, on }], пусто на одноцветных уровнях

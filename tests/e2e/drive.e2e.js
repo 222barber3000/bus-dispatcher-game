@@ -10,7 +10,7 @@ test('карта мира → дорога: метры растут, автоб�
   const errors = await openGame(page);
   await page.getByText('ИГРАТЬ', { exact: true }).click();
   await page.locator('[data-world-open]').click();
-  await expect(page.locator('[data-world-node]')).toHaveCount(2);
+  await expect(page.locator('[data-world-node]')).toHaveCount(4);
   await page.locator('[data-world-go]').click();
   await expect(page.locator('[data-drive-bus]')).toBeVisible();
   await expect.poll(() => meters(page), { timeout: 8000 }).toBeGreaterThan(3);
