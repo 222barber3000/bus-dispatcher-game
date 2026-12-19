@@ -56,7 +56,7 @@ export default class GameLogic extends Logic {
     { key: 'stopLines', name: 'Метки стоп-линий', hint: 'подсвечивать разметку на перекрёстках' },
     { key: 'stopNames', name: 'Названия остановок', hint: 'таблички «СЕВЕРНАЯ · N» на карте' },
     { key: 'loadBadge', name: 'Счётчик мест', hint: 'табличка наполняемости у автобуса' },
-    { key: 'autopause', name: 'Автопауза', hint: 'останавливать время в меню' },
+    { key: 'autopause', name: 'Автопауза', hint: 'пауза, если свернуть вкладку или приложение' },
     { key: 'bigFont', name: 'Крупный интерфейс', hint: 'увеличить панель задачи и время' },
     { key: 'busShadow', name: 'Тень автобуса', hint: 'мягкая тень под кузовом' },
     { key: 'chipMusic', name: 'Музыка 8-бит', hint: 'как на приставках 90-х; выключено — мягкая мелодия' },
@@ -92,7 +92,7 @@ export default class GameLogic extends Logic {
     this.clock = setInterval(() => {
       this.setState(s => {
         const g = s.g;
-        if (g.status !== 'play' || g.menuOpen || g.titleOpen || g.settingsOpen || g.adminOpen) return null;
+        if (g.status !== 'play' || this.paused(g)) return null;
         const left = g.timeLeft - 1;
         if (left > 0) return { g: Object.assign({}, g, { timeLeft: left }) };
         this.stopT('moveTimer'); this.stopT('boardTimer'); clearTimeout(this.timer);
@@ -127,13 +127,16 @@ export default class GameLogic extends Logic {
     this.startClock();
     this._onKey = e => this.volumeKey(e);
     if (typeof window !== 'undefined') window.addEventListener('keydown', this._onKey);
+    this._onVis = () => this.awayChange(document.hidden);
+    if (typeof document !== 'undefined') document.addEventListener('visibilitychange', this._onVis);
   }
   componentWillUnmount() {
-    if (typeof window !== 'undefined' && this._onKey) window.removeEventListener('keydown', this._onKey); cancelAnimationFrame(this.raf); clearInterval(this.spawner); this.spawner = null; clearTimeout(this.timer); this.stopT('moveTimer'); this.stopT('boardTimer'); clearTimeout(this.arriveTimer); this.stopT('crashTimer'); clearInterval(this.watchdog); clearInterval(this.clock); }
+    if (typeof window !== 'undefined' && this._onKey) window.removeEventListener('keydown', this._onKey);
+    if (typeof document !== 'undefined' && this._onVis) document.removeEventListener('visibilitychange', this._onVis); cancelAnimationFrame(this.raf); clearInterval(this.spawner); this.spawner = null; clearTimeout(this.timer); this.stopT('moveTimer'); this.stopT('boardTimer'); clearTimeout(this.arriveTimer); this.stopT('crashTimer'); clearInterval(this.watchdog); clearInterval(this.clock); }
   // watchdog: never let the level sit with no control and no pending timer
   tick() {
     const g = this.state.g;
-    if (!g || g.status !== 'play' || g.titleOpen || g.menuOpen || g.settingsOpen || g.adminOpen) return;
+    if (!g || g.status !== 'play' || this.paused(g)) return;
     if (!this.clock) this.startClock();
     if (g.moving && !this.moveTimer) { this.arrive(); return; }
     if (g.boarding && !this.boardTimer) { this.board(); return; }

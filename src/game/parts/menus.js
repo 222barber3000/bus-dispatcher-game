@@ -2,6 +2,30 @@
 // Методы подключаются к GameLogic (см. GameLogic.js), внутри них this — это игра.
 
 export default {
+  // игра стоит на паузе: открыто меню или экран поверх уровня, либо игрок ушёл с вкладки (см. awayChange)
+  paused(g) {
+    g = g || this.state.g;
+    return !!(g.menuOpen || g.titleOpen || g.settingsOpen || g.adminOpen || g.away);
+  },
+  // автопауза: свернул вкладку или приложение — время, автобус и машины стоят; вернулся — игра идёт дальше
+  awayChange(hidden) {
+    const g = this.state.g;
+    if (!g) return;
+    if (hidden) {
+      if (!this.opts.autopause || g.away) return;
+      clearInterval(this.clock); clearTimeout(this.timer); this.timer = null;
+      this.setState(s => ({ g: Object.assign({}, s.g, { away: true }) }));
+      return;
+    }
+    if (!g.away) return;
+    this.setState(s => ({ g: Object.assign({}, s.g, { away: false }) }), () => this.resume());
+  },
+  // продолжить уровень после паузы
+  resume() {
+    const g = this.state.g;
+    this.startClock();
+    if (!g.moving && !g.waiting && !g.boarding) this.schedule(250);
+  },
   // панель разработчика видна только при разработке (npm run dev) или по адресу с ?admin
   devMode() {
     if (this._dev == null) {
@@ -21,19 +45,17 @@ export default {
     const back = !!this.state.g.fromTitleA;
     this.setState(s => ({ g: Object.assign({}, s.g, { adminOpen: false, titleOpen: back, fromTitleA: false }) }));
     if (back) return;
-    this.startClock();
-    if (!this.state.g.moving && !this.state.g.waiting && !this.state.g.boarding) this.schedule(250);
+    this.resume();
   },
   openSettings() {
-    if (this.opts.autopause) { clearInterval(this.clock); clearTimeout(this.timer); this.timer = null; }
+    clearInterval(this.clock); clearTimeout(this.timer); this.timer = null;
     this.setState(s => ({ g: Object.assign({}, s.g, { settingsOpen: true, fromTitleS: !!s.g.titleOpen, titleOpen: false, menuOpen: false }) }));
   },
   closeSettings() {
     const back = !!this.state.g.fromTitleS;
     this.setState(s => ({ g: Object.assign({}, s.g, { settingsOpen: false, titleOpen: back, fromTitleS: false }) }));
     if (back) return;
-    this.startClock();
-    if (!this.state.g.moving && !this.state.g.waiting && !this.state.g.boarding) this.schedule(250);
+    this.resume();
   },
   resetProgress() {
     clearInterval(this.clock);
@@ -46,7 +68,7 @@ export default {
     this.setState({ g });
   },
   openMenu() {
-    if (this.opts.autopause) { clearInterval(this.clock); clearTimeout(this.timer); this.timer = null; }
+    clearInterval(this.clock); clearTimeout(this.timer); this.timer = null;
     // remember whether we came from the title screen so ✕ returns there
     this.setState(s => ({ g: Object.assign({}, s.g, { menuOpen: true, fromTitle: !!s.g.titleOpen, titleOpen: false }) }));
   },
@@ -54,8 +76,7 @@ export default {
     const back = !!this.state.g.fromTitle;
     this.setState(s => ({ g: Object.assign({}, s.g, { menuOpen: false, titleOpen: back, fromTitle: false }) }));
     if (back) return;
-    this.startClock();
-    if (!this.state.g.moving && !this.state.g.waiting && !this.state.g.boarding) this.schedule(250);
+    this.resume();
   },
   startLevel(n) {
     this.stopT('boardTimer'); this.boardTimer = null;

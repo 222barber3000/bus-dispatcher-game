@@ -9,7 +9,7 @@ export default {
     if ((g.level || 1) === 2 && this.curMap.cars) return this.tutorial2(g, off);
     if ((g.level || 1) === 3) return this.tutorial3(g, off);
     if ((g.level || 1) === 4) return this.tutorial4(g, off);
-    if ((g.level || 1) !== 1 || g.status !== 'play' || g.menuOpen || g.titleOpen || g.settingsOpen || g.adminOpen) return off;
+    if ((g.level || 1) !== 1 || g.status !== 'play' || this.paused(g)) return off;
     if (g.bus.no > 2 || (g.bus.no === 2 && g.bus.node !== 'IN' && !(g.bus.node === 'j1' && g.moving))) return off;
     const atStop = g.bus.node === 'a';
     if (g.bus.no === 2) return { tutShow: true, tutRing: false, tutStep: '✓', tutText: 'Отлично! Едет следующий автобус — забери остальных.' };
@@ -22,7 +22,7 @@ export default {
   },
   // подсказки второго уровня: первые два автобуса учат поворотам через встречку
   tutorial2(g, off) {
-    if (g.status !== 'play' || g.menuOpen || g.titleOpen || g.settingsOpen || g.adminOpen) return off;
+    if (g.status !== 'play' || this.paused(g)) return off;
     const T = (step, text, danger, ring) => ({ tutShow: true, tutRing: !!ring, tutStep: step, tutText: text, tutBadge: danger ? '#e8524a' : '#f2c14e' });
     if (g.moving && g.hold && g.hold.at) return T('walk', 'На переходе пешеходы — автобус их пропускает.');
     if (g.bus.no > 2 || !g.waiting) return off;
@@ -47,7 +47,7 @@ export default {
   },
   // четвёртый уровень: один раз объясняем цвета
   tutorial4(g, off) {
-    if (g.status !== 'play' || g.menuOpen || g.titleOpen || g.settingsOpen || g.adminOpen) return off;
+    if (g.status !== 'play' || this.paused(g)) return off;
     const T = (step, text, danger) => ({ tutShow: true, tutRing: false, tutStep: step, tutText: text, tutBadge: danger ? '#e8524a' : '#f2c14e' });
     const key = g.waiting && g.bus.node === 'j1' ? 'colors' : null;
     if (this._tipActive && this._tipActive !== key) { this.markTip(this._tipActive); this._tipActive = null; }
@@ -56,7 +56,7 @@ export default {
   },
   // третий уровень: каждая новая ситуация объясняется один раз, при первой встрече
   tutorial3(g, off) {
-    if (g.status !== 'play' || g.menuOpen || g.titleOpen || g.settingsOpen || g.adminOpen) return off;
+    if (g.status !== 'play' || this.paused(g)) return off;
     const T = (step, text, danger) => ({ tutShow: true, tutRing: false, tutStep: step, tutText: text, tutBadge: danger ? '#e8524a' : '#f2c14e' });
     const TIPS = {
       jam: ['!', 'За автобусом пробка! Если очередь дойдёт до перекрёстка — машины столкнутся. Поезжай!', true],

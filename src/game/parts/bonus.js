@@ -72,7 +72,7 @@ export default {
   },
   bonusTick() {
     const g = this.state.g;
-    if (!g || g.status !== 'play' || g.menuOpen || g.titleOpen || g.settingsOpen || g.adminOpen) return;
+    if (!g || g.status !== 'play' || this.paused(g)) return;
     if ((g.level || 1) < BONUS.fromLevel) return;
     if (this._bRun !== g.runId) { this._bRun = g.runId; this._bT = 0; this._bNext = BONUS.firstAfter; this._bPrev = null; }
     this._bT += 100;
@@ -90,7 +90,7 @@ export default {
   // игрок нажал на монету: забрать, если игра идёт (в меню и на паузе нажатие не считается)
   bonusTap() {
     const g = this.state.g;
-    if (!g || g.status !== 'play' || g.menuOpen || g.titleOpen || g.settingsOpen || g.adminOpen || !g.bonus) return;
+    if (!g || g.status !== 'play' || this.paused(g) || !g.bonus) return;
     this.bonusCollect(g, g.bonus);
   },
   bonusNextGap() { const [a, b] = BONUS.gap; this._bNext = this._bT + a + Math.random() * (b - a); },
