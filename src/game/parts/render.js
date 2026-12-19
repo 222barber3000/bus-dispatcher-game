@@ -5,7 +5,7 @@ export default {
   renderVals() {
     if (!this.spawner) this.spawner = setInterval(() => { this.spawnTick(); this.trafficTick(); this.bonusTick(); }, 100);
     const g = this.state.g, goal = this.goal;
-    const playing = g.status === 'play' && !g.menuOpen && !g.titleOpen && !g.settingsOpen && !g.adminOpen;
+    const playing = g.status === 'play' && !this.paused(g);
     this.trackPlay(playing);
     if (playing) this.thawBus(); else if (g.status === 'play') this.freezeBus();
     const CAR_FILTER = { red: 'none', blue: 'hue-rotate(205deg) saturate(1.1)', green: 'hue-rotate(110deg) saturate(.9)', yellow: 'hue-rotate(45deg) brightness(1.15)' };
@@ -20,25 +20,6 @@ export default {
     const XIMG = { S: ['art/btn-down.png', '90deg'], E: ['art/btn-down.png', '90deg'], U: ['art/btn-down.png', '0deg'], D: ['art/btn-up.png', '0deg'] };
     const exitBtns = xf ? Object.keys(xf.opts).map(k => ({ x: xf.btn[k][0], y: xf.btn[k][1], img: XIMG[k][0], rot: XIMG[k][1],
       dangerOp: xd[k] ? 1 : 0, tint: xd[k] ? 'hue-rotate(-58deg) saturate(3.2) brightness(.9)' : '', pick: () => this.go('x' + k) })) : [];
-    const names = ['Спальный район','Заводская окраина','Старый центр','Мост через реку','Рынок','Промзона','Университет','Кольцо','Аэропорт','Ночная смена'];
-    const levels = names.map((name, i) => {
-      const n = i + 1, locked = n > 2, done = n === 1, k = 4 + n * 2;
-      return { n, name, goalLabel: (goal + (n - 1) * 10) + ' пас.',
-        mapUp: 'M0 44 L' + (30 + n) + ' 44 L' + k * 8 + ' 14 L110 14 L150 44',
-        mapDown: 'M' + (30 + n) + ' 44 L' + k * 7 + ' 62 L108 62 L150 44',
-        veil: locked ? 'rgba(27,36,29,.42)' : 'transparent',
-        lockIcon: locked ? '🔒' : '',
-        starLabel: done ? '★★☆' : locked ? '' : 'НОВЫЙ',
-        starColor: done ? '#e8a33d' : '#3f9b5c' };
-    });
-    const settings = [
-      { name:'Звук', hint:'двигатели, двери', on:true },
-      { name:'Музыка', hint:'фон смены', on:true },
-      { name:'Вибрация', hint:'на смене маршрута', on:false },
-      { name:'Подсказки', hint:'стрелки на стоп-линии', on:true },
-      { name:'Автопауза', hint:'при выходе из игры', on:true },
-      { name:'Крупный шрифт', hint:'для мелких экранов', on:false }
-    ].map(s => ({ name: s.name, hint: s.hint, trackBg: s.on ? '#3f9b5c' : '#d9d5c8', knobLeft: s.on ? '23px' : '3px' }));
     const sr = this.starsOf(g), minTrips = sr.minTrips, trips = sr.trips;
     const fmtTime = t => Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0');
     const bestNow = this.best(g.level || 1);
@@ -47,7 +28,7 @@ export default {
     const tripsTxt = tripsTxtOf(trips);
     const nextCfg = this.level(g.level + 1);
     const nextTxt = nextCfg ? this.goalOf(g.level + 1) + ' пас. за ' + Math.round(nextCfg.seconds / 60) + ' мин.' : '';
-    return { levels, settings, g: {
+    return { g: {
       delivered: g.delivered, goal, waitA: g.waitA, waitB: g.waitB,
       pct: Math.min(100, Math.round(g.delivered / goal * 100)) + '%',
       queueA: this.queue('a', g.waitA, g.boarding === 'a' ? g.boardN : 0, g.arriving && g.arriving.stop === 'a' ? g.arriving : null, g.takenA),
@@ -58,7 +39,7 @@ export default {
       hasUp: !this.curMap.noUp,
       trafficOn: !!this.curMap.traffic,
       carY: this.curMap.traffic ? this.curMap.traffic.y : 0,
-      carPlay: (g.status !== 'play' || g.menuOpen || g.titleOpen || g.settingsOpen || g.adminOpen) ? 'paused' : 'running',
+      carPlay: (g.status !== 'play' || this.paused(g)) ? 'paused' : 'running',
       spawnOn: !!this.curMap.spawn,
       // значки над домами убраны
       houseBadges: false ? ['a', 'b', 'c'].filter(k => this.curMap.spawn[k]).flatMap(k => (this.curMap.spawn[k].houses || [this.curMap.spawn[k]]).filter(h => h.badge).map(h => [k, h])).map(([k, h]) => ({
@@ -160,7 +141,7 @@ export default {
         : 'Отвезено ' + g.delivered + ' из ' + goal + '. Не задерживай автобус на стоп-линиях — выбирай остановку заранее.',
       menuOpen: !!g.menuOpen,
       titleOpen: !!g.titleOpen,
-      progressLabel: Math.max(g.unlocked || 1, g.level) + ' / ' + this.ALL_NAMES.length + ' маршрутов',
+      progressLabel: Math.min(Math.max(g.unlocked || 1, g.level), this.LEVELS.length) + ' / ' + this.ALL_NAMES.length + ' маршрутов',
       onPlay: () => this.play(),
       onMenu: () => this.openMenu(),
       onCloseMenu: () => this.closeMenu(),
@@ -207,8 +188,8 @@ export default {
       onCloseSettings: () => this.closeSettings(),
       onResetProgress: () => this.resetProgress(),
       levelPicker: this.ALL_NAMES.map((name, i) => {
-        const n = i + 1, unlocked = n <= Math.max(g.unlocked || 1, g.level);
-        const cfg = n <= this.LEVELS.length ? this.level(n) : null;
+        const n = i + 1, cfg = n <= this.LEVELS.length ? this.level(n) : null;
+        const unlocked = !!cfg && n <= Math.max(g.unlocked || 1, g.level);
         const bst = cfg ? this.best(n) : null;
         return { n, name,
           starsN: bst ? bst.stars : 0,
