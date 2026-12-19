@@ -66,6 +66,8 @@ export default {
     // цвета пассажиров по остановкам (см. src/game/colors.js): у каждой остановки два цвета из трёх,
     // пассажиры выходят из домов по очереди: первый дом — первый цвет, второй дом — второй
     colors: { a: ['red', 'yellow'], b: ['yellow', 'blue'], c: ['blue', 'red'] },
+    // характеры пассажиров (см. src/game/traits.js): пожилые и впервые — торопыги, ждут 30 секунд
+    traits: { old: 0.12, hurry: 0.25, patience: 30 },
     busColors: ['red', 'yellow', 'blue'],
     dStop: 'c', smartDanger: true,
     cars: [

@@ -94,7 +94,7 @@ export default {
         const sk = this.stopOf(to), U = sk.toUpperCase();
         // разноцветные пассажиры: остановка «пустая», если нет никого цвета этого автобуса (ни в очереди, ни на подходе)
         const empty = ['a', 'b', 'c', 'd'].includes(to) && !!this.curMap.spawn && (this.mixed
-          ? !(g['q' + U] || []).some(p => this.canTake(p.c)) && !g.walkers.some(w => w.active && w.stop === sk && this.canTake(w.c))
+          ? !(g['q' + U] || []).some(p => this.canTake(p.c)) && !g.walkers.some(w => w.active && !w.home && w.stop === sk && this.canTake(w.c))
           : !(g['wait' + U] || 0) && !(g['fly' + U] || 0) && !(g['pend' + U] || 0));
         this.noBay = g.bus.load >= this.cap || empty;
       }
@@ -210,11 +210,11 @@ export default {
         const free = cap - load, n = mine ? (this.noBay ? 0 : Math.min(free, mine.length)) : match && !this.noBay ? Math.min(free, sk === 'a' ? waitA : sk === 'c' ? (g.waitC || 0) : waitB) : 0;
         if (n > 0) {
           this.stopT('boardTimer');
-          this.boardTimer = this.after('boardTimer', () => { this.boardTimer = null; this.board(); }, this.DOOR_MS + this.STEP_MS);
+          this.boardTimer = this.after('boardTimer', () => { this.boardTimer = null; this.board(); }, this.DOOR_MS + (mine ? this.stepFor(mine[0]) : this.STEP_MS));
           return { g: Object.assign({}, g, { moving: false, hold: null, fresh: false, waiting: false, boarding: sk, boardN: 1, boardDelay: this.DOOR_MS / 1000, boardId: mine ? mine[0].id : null }) };
         }
         // пустая остановка (никого нет и никто не идёт) или полный автобус — проезжаем мимо
-        const U = sk.toUpperCase(), coming = mine ? g.walkers.filter(w => w.active && w.stop === sk && this.canTake(w.c)).length : (g['fly' + U] || 0);
+        const U = sk.toUpperCase(), coming = mine ? g.walkers.filter(w => w.active && !w.home && w.stop === sk && this.canTake(w.c)).length : (g['fly' + U] || 0);
         if (free <= 0 || this.noBay || (this.curMap.spawn && coming === 0)) skip = true;
       }
       // passengers count as delivered only once the bus is inside the tunnel
@@ -226,7 +226,7 @@ export default {
         // высадка: пока все едут в тоннель (задел для цветных конечных точек — см. colors.js)
         const un = unloadAt(this.curMap, 'OUT', g.cargo);
         extra.cargo = un.stay;
-        if (this.mixed) {
+        if (this.colorful) {
           // если людей обещанного цвета уже не осталось — не присылаем бесполезный автобус
           const lc = g.leftCol || {}, cols = busColorsOf(this.curMap), alive = c => (lc[c] || 0) > 0;
           const bc = alive(g.nextCol) || !cols.some(alive) ? g.nextCol : this.pickColor(lc, cols);
@@ -341,7 +341,7 @@ export default {
       gaugeTop: (this.curMap.chipBelow && (b.node === 'a' || b.node === 'b' || b.node === 'c') ? 25 : (20 + chipDelta[1] - 9)) + 'px',
       tagTop: below ? '-44px' : '64px',
       blocks: blocks,
-      gaugeFill: this.mixed ? hexOf(this.busColor) : b.load >= cap ? '#e8a33d' : '#69c47f',
+      gaugeFill: this.colorful ? hexOf(this.busColor) : b.load >= cap ? '#e8a33d' : '#69c47f',
       trans: g.fresh ? 'none' : 'offset-distance ' + (g.moveDur || 0.9).toFixed(2) + 's linear',
       seats, load: b.load + '/' + cap };
   },

@@ -56,7 +56,7 @@ export default {
     this.setGarage(Object.assign({}, gar, { paint: id }));
   },
   // раскраска на карте: только на уровнях без цветового правила (там цвет автобуса что-то значит)
-  paintNow() { return this.mixed ? paintOf('std') : paintOf(this.garage().paint); },
+  paintNow() { return this.colorful ? paintOf('std') : paintOf(this.garage().paint); },
   setGarageTab(tab) { play('click'); this.setState(s => ({ g: Object.assign({}, s.g, { garageTab: tab }) })); },
   // витрина открывается на выбранной модели
   openGarage() {
