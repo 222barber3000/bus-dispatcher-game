@@ -1,15 +1,21 @@
 // Сравнение скриншотов с эталонами: экраны меню и карта каждого уровня.
 // Эталоны лежат в tests/e2e/screenshots/. Если вид изменился нарочно (новая картинка, кнопка),
-// обновите эталоны: npm run e2e:update — и проверьте новые картинки глазами перед коммитом.
+// обновите эталоны: npm run e2e:docker (в том же Docker-образе, что и проверка на GitHub)
+// — и проверьте новые картинки глазами перед коммитом.
 // При расхождении Playwright кладёт в test-results/ три картинки: эталон, сейчас и разницу.
 import { test, expect } from '@playwright/test';
-import { LEVELS, openGame, startLevel } from './helpers.js';
+import { LEVELS, openGame, startLevel, mapLoaded } from './helpers.js';
 
-async function ready(page) {
-  await page.evaluate(() => document.fonts.ready);
-  // картинки на экране догрузились
-  await page.waitForFunction(() => [...document.images].every(i => i.complete));
-}
+// шрифты и все картинки (и фоновые) догрузились
+const ready = page => mapLoaded(page);
+
+// случайности игры (цвет следующего автобуса, пассажиры, машины) на снимках всегда одни и те же
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    let x = 12345;
+    Math.random = () => { x = (x * 1103515245 + 12345) % 2147483648; return x / 2147483648; };
+  });
+});
 
 test('заставка', async ({ page }) => {
   await openGame(page);
@@ -59,6 +65,12 @@ for (const L of LEVELS) {
   test(`панель уровня ${L.n}`, async ({ page }) => {
     await openGame(page);
     await startLevel(page, L.n);
+    // под панелью только карта: машины, пассажиры и автобус скрыты
+    await page.evaluate(() => {
+      const sc = document.querySelector('.stage-scene'), keep = 4 + (window.__game.curMap.tiles || []).length;
+      const kids = [...sc.children], hud = kids.findIndex(c => c.textContent.includes('УРОВЕНЬ'));
+      kids.forEach((c, i) => { if (i >= keep && i < hud) c.style.visibility = 'hidden'; });
+    });
     await ready(page);
     await expect(page).toHaveScreenshot(`панель-${L.n}.png`, {
       clip: { x: 0, y: 0, width: 844, height: 64 },

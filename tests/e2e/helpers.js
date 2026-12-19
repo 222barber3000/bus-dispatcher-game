@@ -2,6 +2,9 @@
 // Игра в режиме разработки (npm run dev) отдаёт себя в window.__game — через неё тесты
 // читают состояние (где автобус, идёт ли время), а нажимают на кнопки как игрок: пальцем по экрану.
 import { expect } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+
+const FONTS = new URL('./fonts/', import.meta.url);
 
 export const LEVELS = [
   { n: 1, name: 'Спальный район', goal: '0 / 16 пас.' },
@@ -27,6 +30,12 @@ export async function openGame(page, { unlocked = 4, opts } = {}) {
   page.on('pageerror', e => errors.push('JS: ' + e.message));
   page.on('console', m => { if (m.type() === 'error' && !m.text().startsWith('Failed to load resource')) errors.push('console: ' + m.text()); });
   page.on('response', r => { if (r.status() >= 400 && !/fonts\.(googleapis|gstatic)/.test(r.url())) errors.push('HTTP ' + r.status() + ' ' + decodeURI(r.url())); });
+  // шрифты Google отдаём из tests/e2e/fonts: без сети и всегда одни и те же
+  await page.route(/fonts\.googleapis\.com/, r => r.fulfill({ contentType: 'text/css', body: readFileSync(new URL('fonts.css', FONTS)) }));
+  await page.route(/fonts\.gstatic\.com/, r => {
+    const name = new URL(r.request().url()).pathname.replace(/^\/s\//, '').replaceAll('/', '_');
+    try { return r.fulfill({ contentType: 'font/woff2', body: readFileSync(new URL(name, FONTS)) }); } catch (e) { return r.abort(); }
+  });
   await page.addInitScript(([u, o]) => {
     localStorage.setItem('busdisp.unlocked', String(u));
     if (o) localStorage.setItem('busdisp.opts', JSON.stringify(o));
@@ -65,12 +74,31 @@ export async function tap(page, locator) {
 }
 
 /**
+ * Дождаться, пока картинки карты (фон, плитки дороги, дома) загрузятся и будут нарисованы:
+ * под нагрузкой часть плиток появляется не сразу, и на снимке на их месте была бы трава.
+ */
+export async function mapLoaded(page) {
+  await page.evaluate(async () => {
+    const urls = new Set();
+    for (const el of document.querySelectorAll('.stage-scene *')) {
+      const bg = getComputedStyle(el).backgroundImage;
+      for (const m of bg.matchAll(/url\("?([^")]+)"?\)/g)) if (!m[1].startsWith('data:')) urls.add(m[1]);
+    }
+    await Promise.all([...urls].map(u => { const i = new Image(); i.src = u; return i.decode().catch(() => {}); }));
+    await Promise.all([...document.images].map(i => i.decode().catch(() => {})));
+    await document.fonts.ready;
+    await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+  });
+}
+
+/**
  * Снять «чистую» карту текущего уровня: только фон, дорога и декор, без автобуса, машин,
  * пассажиров и кнопок. По ней в браузере строится маска асфальта (window.__road).
  * Асфальт и разметка на всех картах серые (каналы цвета почти равны), трава, тротуар
  * и плитка — цветные; по этому признаку и отличаем дорогу.
  */
 export async function captureRoadMask(page) {
+  await mapLoaded(page);
   await page.evaluate(() => {
     const sc = document.querySelector('.stage-scene');
     // первые слои сцены — MapLayer: два фона, плитки карты и две стоп-линии (см. src/ui/scene/MapLayer.jsx)

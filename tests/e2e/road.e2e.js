@@ -54,7 +54,7 @@ for (const L of LEVELS) {
           // где автобус на самом деле нарисован: точка элемента автобуса на экране
           const el = document.querySelector('[data-bus]'), sr = scene.getBoundingClientRect(), k = sr.width / 844;
           if (el) {
-            const r = el.getBoundingClientRect(), x = (r.left - sr.left) / k, y = (r.top - sr.top) / k;
+            const r = el.getBoundingClientRect(), x = (r.left - sr.left) / k, y = (r.top - sr.top) / k; window.__dom = [Math.round(x), Math.round(y), el.style.offsetDistance];
             // вдоль пути картинка может отставать на кадр, а вбок от линии маршрута — нет
             const side = Math.abs(-dir[1] * (x - p[0]) + dir[0] * (y - p[1])), along = Math.abs(dir[0] * (x - p[0]) + dir[1] * (y - p[1]));
             if (x > 5 && x < 839 && y > 5 && y < 385 && (side > 3 || along > 25)) log.drift.push({ x: Math.round(x), y: Math.round(y), want: p.map(Math.round) });
@@ -62,7 +62,7 @@ for (const L of LEVELS) {
           const r = window.__road.offRoad(p, dir, body);
           if (r.n < 20) return;
           log.poses++;
-          if (r.frac > body.max) log.off.push({ route: spot.route, node: g.bus.node, x: Math.round(p[0]), y: Math.round(p[1]), off: Math.round(r.frac * 100) + '%' });
+          if (r.frac > body.max) log.off.push({ route: spot.route, node: g.bus.node, x: Math.round(p[0]), y: Math.round(p[1]), off: Math.round(r.frac * 100) + '%', dbg: { d: Math.round(spot.d), moving: g.moving, waiting: g.waiting, boarding: g.boarding, noBay: G.noBay, dom: window.__dom, t: Date.now() % 100000 } });
           // посадка: автобус стоит у остановки — справа по ходу (сторона дверей) сразу за корпусом
           // должен быть бордюр или платформа, а не асфальт соседней полосы
           if (g.boarding && !g.moving) {

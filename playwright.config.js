@@ -1,6 +1,6 @@
 // Автотесты в браузере (Playwright): механика уровней, нажатия и сравнение скриншотов с эталонами.
 // Запуск: npm run e2e   (один раз перед этим: npx playwright install chromium)
-// Обновить эталоны скриншотов после задуманного изменения вида: npm run e2e:update
+// Обновить эталоны скриншотов после задуманного изменения вида: npm run e2e:docker
 import { defineConfig, devices } from '@playwright/test';
 
 const PORT = 5199;
