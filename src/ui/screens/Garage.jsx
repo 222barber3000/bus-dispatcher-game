@@ -46,7 +46,7 @@ export default function Garage({ g }) {
       ) : null}
       {g?.garageTab === 'paints' ? (
         <>
-          <div style={{ font: "600 9.6px/1.3 Onest", color: "#8b8677" }}>Раскраска видна на уровнях, где цвет автобуса ничего не значит. На цветных уровнях автобус в цвете своих пассажиров.</div>
+          <div style={{ font: "600 9.6px/1.3 Onest", color: "#8b8677" }}>Раскраска видна на уровнях, где цвет автобуса ничего не значит. На цветных уровнях автобус в цвете своих пассажиров, а «Цветной кузов» добавляет ему цвета.</div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(5,1fr)", gap: "10px" }}>
             {each(g?.garagePaints).map((p, i) => (
               <div key={i} style={{ ...card, borderColor: p.border, alignItems: "center" }}>
@@ -59,8 +59,27 @@ export default function Garage({ g }) {
               </div>
             ))}
           </div>
+          {g?.garageMulti ? <MultiCard m={g.garageMulti} /> : null}
         </>
       ) : null}
+    </div>
+  );
+}
+
+// «Цветной кузов»: перекраска в несколько цветов, на цветных уровнях автобус берёт пассажиров каждого.
+function MultiCard({ m }) {
+  return (
+    <div data-garage-multi="1" style={{ ...card, flexDirection: "row", alignItems: "center", gap: "14px", padding: "8px 12px" }}>
+      <div style={{ position: "relative", width: "88px", height: "43px", flex: "none" }}>
+        <img src={m.img} style={{ position: "absolute", inset: "0", width: "100%", height: "100%" }} />
+        {m.overlay ? <div style={{ position: "absolute", inset: "0", background: m.overlay, WebkitMaskImage: `url(${m.img})`, maskImage: `url(${m.img})`, WebkitMaskSize: "100% 100%", maskSize: "100% 100%" }}></div> : null}
+      </div>
+      <div style={{ flex: "1", display: "flex", flexDirection: "column", gap: "4px" }}>
+        <div style={{ font: "800 12px/1 Unbounded", color: "#1b241d" }}>{show(m.name)}</div>
+        <div style={{ font: "600 9px/1.35 Onest", color: "#8b8677" }}>{show(m.about)}</div>
+        <div style={{ font: "700 9px/1 Onest", color: "#4c4a41" }}>{show(m.levelLabel)}{m.nextLabel ? ' · ' + m.nextLabel : ''}</div>
+      </div>
+      <div className={"btn btn-sm btn-" + m.btnKind} data-garage-multi-buy="1" onClick={m.onBuy} style={{ ...btn, width: "92px" }}>{show(m.btnLabel)}{m.btnCoin ? <CoinIcon size={13} /> : null}</div>
     </div>
   );
 }

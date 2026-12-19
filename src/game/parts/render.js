@@ -1,6 +1,6 @@
 // Подготовка значений для экрана (GameView): всё, что нужно нарисовать в текущий момент.
 // Методы подключаются к GameLogic (см. GameLogic.js), внутри них this — это игра.
-import { stopPlan, hexOf, terminalsOf, terminalOfRoute, PALETTE } from '../colors.js';
+import { stopPlan, hexOf, terminalsOf, terminalOfRoute, PALETTE, stripesOf, busColorsOf } from '../colors.js';
 
 export default {
   // цветная точка на кнопке выезда: на какую конечную он ведёт (только на картах с цветными конечными)
@@ -100,6 +100,7 @@ export default {
       cars: carList,
       coins: this.coinsTotal(), coinPopN: g.coinPop ? g.coinPop.n : 0, coinAnim: g.coinPop ? 'coinpop' + (g.coinPop.k % 2) : 'none',
       nextShow: this.colorful, nextImg: this.busImg(g.nextCol),
+      nextOverlay: this.colorful && this.multiN() > 1 ? stripesOf(this.tripCols(g.nextCol, g.leftCol, busColorsOf(this.curMap))) : null,
       coinsLine: g.coinsRun ? '+' + g.coinsRun + ' монет за уровень' + (g.starBonus ? ' (из них ' + g.starBonus + ' за новые звёзды)' : '') : '',
       // цели звёзд на экране победы
       starGoals: g.status === 'win' ? [
