@@ -2,6 +2,30 @@
 import { Fragment } from 'react';
 import { show, str, each } from '../helpers.js';
 
+// число ждущих на табличке; на цветных уровнях — по цветам, цвет текущего автобуса выделен
+function StopCount({ chips, n }) {
+  if (!chips || !chips.length) return (
+    <div style={{ display: "flex", alignItems: "center", gap: "3px" }}>
+      <div style={{ width: "5px", height: "8px", borderRadius: "2px", background: "#e8a33d" }}></div>
+      <div style={{ font: "800 8px/1 Unbounded", color: "#1b241d" }}>
+        {show(n)}
+      </div>
+    </div>
+  );
+  return (
+    <div style={{ display: "flex", alignItems: "center", gap: "3px" }}>
+      {chips.map((c, i) => (
+        <div key={i} data-chip={c.on ? 'on' : 'off'} style={{ display: "flex", alignItems: "center", gap: "2px", height: "12px", padding: "0 4px 0 2px", borderRadius: "6px", background: c.on ? c.hex : "#eef0ea", boxShadow: c.on ? "0 0 0 1.5px #1b241d" : "none", opacity: c.dim, transition: "opacity .25s, background .25s" }}>
+          <div style={{ width: "8px", height: "8px", backgroundImage: c.img, backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "center", filter: c.on ? "drop-shadow(0 0 1px #fff)" : "none" }}></div>
+          <div style={{ font: "800 8px/1 Unbounded", color: c.on && c.hex !== "#f2c14e" ? "#fff" : "#1b241d" }}>
+            {show(c.n)}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export default function Stops({ g }) {
   return (
     <>
@@ -37,12 +61,7 @@ export default function Stops({ g }) {
         <div style={{ font: "800 7.2px/1 Onest", color: "#1b241d", letterSpacing: ".04em" }}>
           {show(g?.nameALabel)}
         </div>
-        <div style={{ display: "flex", alignItems: "center", gap: "3px" }}>
-          <div style={{ width: "5px", height: "8px", borderRadius: "2px", background: "#e8a33d" }}></div>
-          <div style={{ font: "800 8px/1 Unbounded", color: "#1b241d" }}>
-            {show(g?.waitA)}
-          </div>
-        </div>
+        <StopCount chips={g?.chipsA} n={g?.waitA} />
       </div>
       {each(g?.queueA?.list).map((p, i8) => (
         <Fragment key={i8}>
@@ -64,12 +83,7 @@ export default function Stops({ g }) {
         <div style={{ font: "800 7.2px/1 Onest", color: "#1b241d", letterSpacing: ".04em" }}>
           {show(g?.nameBLabel)}
         </div>
-        <div style={{ display: "flex", alignItems: "center", gap: "3px" }}>
-          <div style={{ width: "5px", height: "8px", borderRadius: "2px", background: "#e8a33d" }}></div>
-          <div style={{ font: "800 8px/1 Unbounded", color: "#1b241d" }}>
-            {show(g?.waitB)}
-          </div>
-        </div>
+        <StopCount chips={g?.chipsB} n={g?.waitB} />
       </div>
       {each(g?.queueB?.list).map((p, i8) => (
         <Fragment key={i8}>
@@ -91,12 +105,7 @@ export default function Stops({ g }) {
         <div style={{ font: "800 7.2px/1 Onest", color: "#1b241d", letterSpacing: ".04em" }}>
           {show(g?.nameCLabel)}
         </div>
-        <div style={{ display: "flex", alignItems: "center", gap: "3px" }}>
-          <div style={{ width: "5px", height: "8px", borderRadius: "2px", background: "#e8a33d" }}></div>
-          <div style={{ font: "800 8px/1 Unbounded", color: "#1b241d" }}>
-            {show(g?.waitC)}
-          </div>
-        </div>
+        <StopCount chips={g?.chipsC} n={g?.waitC} />
       </div>
       {each(g?.queueC?.list).map((p, i8) => (
         <Fragment key={i8}>

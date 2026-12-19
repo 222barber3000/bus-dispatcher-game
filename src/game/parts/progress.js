@@ -1,6 +1,7 @@
 // Прогресс игрока: открытые уровни, рекорды, звёзды, монеты и настройки.
 // Методы подключаются к GameLogic (см. GameLogic.js), внутри них this — это игра.
 import * as save from '../../storage/save.js';
+import { minTripsOf, STOP_KEYS } from '../colors.js';
 
 export default {
   // настройки и открытые уровни хранятся в этом браузере, как монеты и подсказки
@@ -46,7 +47,8 @@ export default {
   // 3) ни одного поворота на красную стрелку и осталось не меньше 20% времени
   starsOf(g) {
     const crowd = this.props.stopCrowd ?? this.level(g.level).crowd;
-    const minTrips = Math.ceil(crowd / this.cap) * (this.level(g.level).stops || 2);
+    // минимум рейсов: каждый рейс — одна остановка и один цвет (на одноцветных уровнях — как раньше)
+    const minTrips = minTripsOf(this.map(g.level), STOP_KEYS.slice(0, this.level(g.level).stops || 2), crowd, this.cap);
     // bus.no is bumped when a bus enters the tunnel, so finished trips = no - 1
     const trips = Math.max(1, g.bus.no - 1);
     const won = g.status === 'win';

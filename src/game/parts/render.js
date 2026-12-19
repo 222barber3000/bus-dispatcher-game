@@ -1,7 +1,17 @@
 // Подготовка значений для экрана (GameView): всё, что нужно нарисовать в текущий момент.
 // Методы подключаются к GameLogic (см. GameLogic.js), внутри них this — это игра.
+import { stopPlan, hexOf } from '../colors.js';
 
 export default {
+  // счётчики цветов на табличке остановки: [{ img, hex, n, on }], пусто на одноцветных уровнях
+  stopChips(g, stop) {
+    if (!this.mixed || !this.curMap.spawn || !this.curMap.spawn[stop]) return [];
+    const q = g['q' + stop.toUpperCase()] || [];
+    return stopPlan(this.curMap, stop).map(c => {
+      const n = q.filter(p => p.c === c).length, on = this.canTake(c);
+      return { img: this.paxImg(c), hex: hexOf(c), n, on, dim: on ? 1 : 0.5 };
+    });
+  },
   renderVals() {
     if (!this.spawner) this.spawner = setInterval(() => { this.spawnTick(); this.trafficTick(); this.bonusTick(); }, 100);
     const g = this.state.g, goal = this.goal;
@@ -35,6 +45,8 @@ export default {
       queueB: this.queue('b', g.waitB, g.boarding === 'b' ? g.boardN : 0, g.arriving && g.arriving.stop === 'b' ? g.arriving : null, g.takenB),
       queueC: this.curMap.qc ? this.queue('c', g.waitC || 0, g.boarding === 'c' ? g.boardN : 0, null, g.takenC || 0) : { list: [], extra: '' },
       waitC: g.waitC || 0,
+      // табличка остановки на цветных уровнях: сколько ждёт каждого цвета; цвет текущего автобуса выделен
+      chipsA: this.stopChips(g, 'a'), chipsB: this.stopChips(g, 'b'), chipsC: this.stopChips(g, 'c'),
       hasMid: !!this.curMap.mid,
       hasUp: !this.curMap.noUp,
       trafficOn: !!this.curMap.traffic,
@@ -71,7 +83,7 @@ export default {
       mapTiles: this.curMap.tiles || [],
       cars: carList,
       coins: this.coinsTotal(), coinPopN: g.coinPop ? g.coinPop.n : 0, coinAnim: g.coinPop ? 'coinpop' + (g.coinPop.k % 2) : 'none',
-      nextShow: !!this.curMap.busColors, nextImg: this.busImg(g.nextCol),
+      nextShow: this.mixed, nextImg: this.busImg(g.nextCol),
       coinsLine: g.coinsRun ? '+' + g.coinsRun + ' монет за уровень' + (g.starBonus ? ' (из них ' + g.starBonus + ' за новые звёзды)' : '') : '',
       // цели звёзд на экране победы
       starGoals: g.status === 'win' ? [

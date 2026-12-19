@@ -1,18 +1,25 @@
 // Пассажиры: цвета, появление у домов, путь к остановке, очереди и посадка.
 // Методы подключаются к GameLogic (см. GameLogic.js), внутри них this — это игра.
+// Правила цвета (кто в какой автобус садится, сколько каких пассажиров) — в ../colors.js.
 import { spanIn } from '../geometry.js';
+import { paxColorAt, stopPlan, isColorLevel, busColorsOf, countByColor, canBoard, busSuffixOf, addCargo, STOP_KEYS } from '../colors.js';
 
 export default {
-  // future: per-stop colours in the map config (stopColors: { a: 'red', ... }); default all yellow
   paxSprite(stop) { return this.paxImg(this.paxColor(stop)); },
   // картинки пассажира и автобуса; в режиме «Значки цветов» — копии с фигурой (tools/make-color-marks.py)
   paxImg(c) { return 'url(art/' + (this.opts.colorMarks ? 'mark/' : '') + 'pax-td-' + c + '.png)'; },
   busImg(c, open) { return 'art/' + (this.opts.colorMarks ? 'mark/' : '') + 'bus-td' + (open ? '-open' : '') + this.busSuffix(c) + '.png'; },
-  paxColor(stop) { const m = this.curMap; return (m.stopColors && m.stopColors[stop]) || 'yellow'; },
-  get busColor() { return this.curMap.busColors ? ((this.state.g && this.state.g.busCol) || this.curMap.busColors[0]) : (this.curMap.busColor || 'yellow'); },
-  get mixed() { return !!this.curMap.mixed; },
-  // перекрашенные картинки автобуса: жёлтый — исходный
-  busSuffix(c) { return c === 'red' ? '-red' : c === 'blue' ? '-blue' : ''; },
+  // одноцветная остановка: цвет её пассажиров (для уровней без смешанных очередей)
+  paxColor(stop) { return stopPlan(this.curMap, stop)[0]; },
+  // на уровне пассажиры нескольких цветов: у каждого свой цвет, очереди смешанные
+  get mixed() { return isColorLevel(this.curMap); },
+  // основной цвет автобуса (по нему выбирается картинка)
+  get busColor() { return this.mixed ? ((this.state.g && this.state.g.busCol) || busColorsOf(this.curMap)[0]) : (this.curMap.busColor || 'yellow'); },
+  // все цвета, которых берёт автобус. Сейчас один; задел для перекраски в гараже в несколько цветов
+  get busCols() { return [this.busColor]; },
+  // этот пассажир сядет в текущий автобус
+  canTake(c) { return canBoard(this.busCols, c); },
+  busSuffix(c) { return busSuffixOf(c); },
   // остановка, к которой относится узел маршрута ('d' — остановка после слияния дорог)
   stopOf(node) { return node === 'd' ? (this.curMap.dStop || 'a') : node; },
   // цвет автобуса: случайный, чаще тот, кого ещё больше ждёт
@@ -23,15 +30,13 @@ export default {
     for (const c of pool) { r -= Math.max(1, left[c] || 0); if (r <= 0) return c; }
     return pool[pool.length - 1];
   },
+  // остановки уровня, на которых появляются пассажиры
+  spawnStops(m) { return STOP_KEYS.filter(st => m.spawn && m.spawn[st]); },
   initColors(level, crowd) {
     const m = this.map(level);
-    if (!m.busColors) return { leftCol: {}, busCol: null, nextCol: null };
-    const left = {};
-    for (const st of ['a', 'b', 'c']) {
-      const h = m.spawn && m.spawn[st] && m.spawn[st].houses; if (!h) continue;
-      for (let k = 0; k < crowd; k++) { const c = h[k % h.length].c; left[c] = (left[c] || 0) + 1; }
-    }
-    return { leftCol: left, busCol: this.pickColor(left, m.busColors), nextCol: this.pickColor(left, m.busColors) };
+    if (!isColorLevel(m)) return { leftCol: {}, busCol: null, nextCol: null, cargo: {} };
+    const left = countByColor(m, this.spawnStops(m), crowd), cols = busColorsOf(m);
+    return { leftCol: left, busCol: this.pickColor(left, cols), nextCol: this.pickColor(left, cols), cargo: {} };
   },
   // people leave their house one by one and walk the footpath to the platform
   spawnTick() {
@@ -59,7 +64,7 @@ export default {
       const rects = this.zebraRects();
       if (rects.some(r => { const z = spanIn(pts, r); return z && this.carOnZebra(r, now + z[0] / len * dur, now + z[1] / len * dur); })) continue;
       this.zWin = (this.zWin || []).concat(wins);
-      const hs = cfg.houses, col = hs && hs[k % hs.length].c;
+      const col = paxColorAt(this.curMap, stop, k);
       const w = { active: true, gen: g.walkers[wi].gen + 1, stop, path, dur, c: col };
       const walkers = g.walkers.slice(); walkers[wi] = w;
       const runId = g.runId, gen = w.gen;
@@ -84,9 +89,10 @@ export default {
         return { g: Object.assign({}, g, upd) };
       }
       // bus already parked here with free seats: step straight in
-      const atStop = g.waiting && g.bus.node === stop && !g.boarding && g.bus.load < this.cap && g['wait' + U] === 0 && this.paxColor(stop) === this.busColor;
+      const atStop = g.waiting && g.bus.node === stop && !g.boarding && g.bus.load < this.cap && g['wait' + U] === 0 && this.canTake(this.paxColor(stop));
       if (atStop) {
         upd.bus = Object.assign({}, g.bus, { load: g.bus.load + 1 });
+        upd.cargo = addCargo(g.cargo, this.paxColor(stop));
         upd['taken' + U] = g['taken' + U] + 1;
       } else upd['wait' + U] = g['wait' + U] + 1;
       return { g: Object.assign({}, g, upd) };
@@ -108,12 +114,13 @@ export default {
         if (who) lc[who.c] = Math.max(0, (lc[who.c] || 0) - 1);
         return { g: Object.assign({}, g, { boarding: null, boardN: 0, boardId: null, waiting: true, lastStop: { stop, n: 1 },
           bus: { node: g.bus.node, load: g.bus.load + (who ? 1 : 0), no: g.bus.no },
-          ['q' + U]: q, ['wait' + U]: q.length, ['taken' + U]: (g['taken' + U] || 0) + 1, leftCol: lc }) };
+          ['q' + U]: q, ['wait' + U]: q.length, ['taken' + U]: (g['taken' + U] || 0) + 1, leftCol: lc,
+          cargo: who ? addCargo(g.cargo, who.c) : g.cargo }) };
       }
       const n = g.boardN, stop = g.boarding;
       return { g: Object.assign({}, g, {
         boarding: null, boardN: 0, waiting: true, lastStop: { stop, n },
-        bus: { node: g.bus.node, load: g.bus.load + n, no: g.bus.no },
+        bus: { node: g.bus.node, load: g.bus.load + n, no: g.bus.no }, cargo: addCargo(g.cargo, this.paxColor(stop), n),
         waitA: stop === 'a' ? g.waitA - n : g.waitA,
         waitB: stop === 'b' ? g.waitB - n : g.waitB,
         takenA: stop === 'a' ? g.takenA + n : g.takenA,
@@ -130,14 +137,14 @@ export default {
     const stop = this.stopOf(g.bus.node);
     if (!['a', 'b', 'c'].includes(stop) || (this.curMap.passNodes || []).includes(g.bus.node)) return;
     if (this.mixed) {
-      const mine = (g['q' + stop.toUpperCase()] || []).filter(p => p.c === this.busColor);
+      const mine = (g['q' + stop.toUpperCase()] || []).filter(p => this.canTake(p.c));
       if (!mine.length || g.bus.load >= this.cap) return;
       this.stopT('boardTimer');
       this.boardTimer = this.after('boardTimer', () => { this.boardTimer = null; this.board(); }, this.STEP_MS);
       this.setState({ g: Object.assign({}, g, { waiting: false, boarding: stop, boardN: 1, boardDelay: 0, boardId: mine[0].id }) });
       return;
     }
-    if (this.paxColor(stop) !== this.busColor) return;
+    if (!this.canTake(this.paxColor(stop))) return;
     const left = stop === 'a' ? g.waitA : stop === 'b' ? g.waitB : (g.waitC || 0);
     const n = Math.min(this.cap - g.bus.load, left);
     if (n <= 0) return;
