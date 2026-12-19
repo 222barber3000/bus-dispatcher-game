@@ -6,8 +6,8 @@
 //     Нет плана — все пассажиры жёлтые, как на первых уровнях.
 //   • Автобусы бывают тех цветов, что есть у пассажиров уровня (busColorsOf).
 //   • Автобус везёт пассажира, если цвет пассажира есть среди цветов автобуса (canBoard).
-//     Сейчас у автобуса один цвет. Задел: перекраска в гараже в несколько цветов —
-//     достаточно вернуть из GameLogic.busCols несколько цветов, правило посадки уже готово.
+//     Обычно у автобуса один цвет. В гараже можно купить «Цветной кузов» (garage.js, MULTI):
+//     тогда на рейс автобус получает ещё цвета (tripColors) и рисует их полосами по крыше (stripesOf).
 //   • Каждый пассажир едет в свою конечную точку (destOf). Сейчас все — в тоннель 'OUT'.
 //     Задел: цветные конечные точки на карте — map.dests = { red: 'R', ... };
 //     автобус высадит в узле только тех, чья это конечная (unloadAt).
@@ -107,4 +107,21 @@ export function minTripsOf(map, stops, crowd, cap) {
     for (const n of Object.values(by)) trips += Math.ceil(n / cap);
   }
   return trips;
+}
+
+// цвета автобуса в несколько цветов (гараж, «Цветной кузов»): основной цвет рейса и ещё n−1,
+// сначала те, кого ещё больше ждёт (уже отвезённые цвета — в конце)
+export function tripColors(main, left, cols, n) {
+  const lf = left || {}, rest = (cols || []).filter(c => c !== main);
+  rest.sort((x, y) => (lf[y] || 0) - (lf[x] || 0));
+  return [main, ...rest].slice(0, Math.max(1, n || 1));
+}
+// рисунок поверх кузова: полосы дополнительных цветов вдоль крыши
+export function stripesOf(cols) {
+  const extra = (cols || []).slice(1);
+  if (!extra.length) return null;
+  const top = 30, h = 40 / extra.length, parts = ['transparent ' + top + '%'];
+  extra.forEach((c, i) => parts.push(hexOf(c) + ' ' + (top + i * h) + '% ' + (top + (i + 1) * h) + '%'));
+  parts.push('transparent ' + (top + 40) + '%');
+  return 'linear-gradient(to bottom,' + parts.join(',') + ') 16% 0/66% 100% no-repeat';
 }

@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   PALETTE, paxColorAt, levelColorsOf, isColorLevel, busColorsOf, countByColor,
-  canBoard, destOf, addCargo, unloadAt, minTripsOf, hasBusArt,
+  canBoard, destOf, addCargo, unloadAt, minTripsOf, hasBusArt, tripColors, stripesOf, hexOf,
 } from '../../src/game/colors.js';
 import GameLogic from '../../src/game/GameLogic.js';
 import { DEFAULT_PROPS } from '../../src/game/constants.js';
@@ -78,5 +78,13 @@ describe('цвета: уровни', () => {
     expect(trips(2)).toBe(4);
     expect(trips(3)).toBe(10);
     expect(trips(4)).toBe(6);
+  });
+
+  it('цвета рейса: основной первым, дальше — кого больше ждёт', () => {
+    expect(tripColors('red', { red: 3, yellow: 1, blue: 5 }, ['red', 'yellow', 'blue'], 2)).toEqual(['red', 'blue']);
+    expect(tripColors('red', { red: 3, yellow: 1, blue: 5 }, ['red', 'yellow', 'blue'], 3)).toEqual(['red', 'blue', 'yellow']);
+    expect(tripColors('red', {}, ['red', 'yellow'], 1)).toEqual(['red']);
+    expect(stripesOf(['red'])).toBeNull();
+    expect(stripesOf(['red', 'blue'])).toContain(hexOf('blue'));
   });
 });

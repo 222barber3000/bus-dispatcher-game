@@ -230,7 +230,7 @@ export default {
           // если людей обещанного цвета уже не осталось — не присылаем бесполезный автобус
           const lc = g.leftCol || {}, cols = busColorsOf(this.curMap), alive = c => (lc[c] || 0) > 0;
           const bc = alive(g.nextCol) || !cols.some(alive) ? g.nextCol : this.pickColor(lc, cols);
-          Object.assign(extra, { busCol: bc, nextCol: this.pickColor(lc, cols) });
+          Object.assign(extra, { busCol: bc, busCols: this.tripCols(bc, lc, cols), nextCol: this.pickColor(lc, cols) });
         }
         delivered += load; node = 'IN'; no += 1; load = 0; fresh = true;
       }

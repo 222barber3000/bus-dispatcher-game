@@ -67,7 +67,7 @@ describe('гараж', () => {
 
   it('испорченное сохранение не ломает гараж', () => {
     localStorage.setItem('busdisp.garage', JSON.stringify({ owned: ['mini', 5], model: 'long', doors: -3, motor: 'x', paints: ['night', null], paint: 'party' }));
-    expect(save.loadGarage(DEFAULT_GARAGE)).toEqual({ owned: ['city', 'mini'], model: 'city', doors: 0, motor: 0, paints: ['std', 'night'], paint: 'std' });
+    expect(save.loadGarage(DEFAULT_GARAGE)).toEqual({ owned: ['city', 'mini'], model: 'city', doors: 0, motor: 0, duo: 0, paints: ['std', 'night'], paint: 'std' });
   });
 
   it('покраска: покупка, выбор и только на уровнях без цветового правила', () => {
@@ -80,5 +80,29 @@ describe('гараж', () => {
     g.state = { g: g.newGame(4) };
     expect(g.paintNow().id).toBe('std');            // уровень 4: цвет автобуса значимый
     g.pickPaint('std'); expect(g.garage().paint).toBe('std');
+  });
+
+  it('цветной кузов: автобус в нескольких цветах берёт пассажиров каждого', () => {
+    save.saveCoins(5000);
+    const g = game();
+    g.state = { g: g.newGame(4) };
+    expect(g.busCols).toHaveLength(1);
+    expect(g.paintNow().overlay).toBeNull();
+    g.buyUpgrade('duo');
+    expect(g.coinsTotal()).toBe(5000 - 900);
+    g.state = { g: g.newGame(4) };
+    const cols = g.busCols;
+    expect(cols).toHaveLength(2);
+    expect(cols[0]).toBe(g.busColor);
+    expect(cols[1]).not.toBe(cols[0]);
+    expect(g.canTake(cols[1])).toBe(true);
+    expect(g.paintNow().overlay).toContain('linear-gradient');
+    g.buyUpgrade('duo');
+    g.state = { g: g.newGame(4) };
+    expect(new Set(g.busCols).size).toBe(3);
+    g.buyUpgrade('duo');                              // больше трёх не бывает
+    expect(g.coinsTotal()).toBe(5000 - 900 - 2400);
+    g.state = { g: g.newGame(1) };
+    expect(g.busCols).toEqual(['yellow']);           // без цветового правила кузов не действует
   });
 });

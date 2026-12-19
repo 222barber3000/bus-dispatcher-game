@@ -2,7 +2,8 @@
 // Методы подключаются к GameLogic (см. GameLogic.js), внутри них this — это игра.
 // Правила цвета (кто в какой автобус садится, сколько каких пассажиров) — в ../colors.js.
 import { spanIn } from '../geometry.js';
-import { paxColorAt, stopPlan, isColorLevel, busColorsOf, countByColor, canBoard, busSuffixOf, addCargo, STOP_KEYS } from '../colors.js';
+import { paxColorAt, stopPlan, isColorLevel, busColorsOf, countByColor, canBoard, busSuffixOf, addCargo, tripColors, STOP_KEYS } from '../colors.js';
+import { multiCount } from '../garage.js';
 
 export default {
   paxSprite(stop) { return this.paxImg(this.paxColor(stop)); },
@@ -15,8 +16,15 @@ export default {
   get mixed() { return isColorLevel(this.curMap); },
   // основной цвет автобуса (по нему выбирается картинка)
   get busColor() { return this.mixed ? ((this.state.g && this.state.g.busCol) || busColorsOf(this.curMap)[0]) : (this.curMap.busColor || 'yellow'); },
-  // все цвета, которых берёт автобус. Сейчас один; задел для перекраски в гараже в несколько цветов
-  get busCols() { return [this.busColor]; },
+  // все цвета, которых берёт автобус: основной и дополнительные («Цветной кузов» из гаража)
+  get busCols() {
+    const g = this.state.g, c = this.busColor;
+    return this.mixed && g && Array.isArray(g.busCols) && g.busCols[0] === c ? g.busCols : [c];
+  },
+  // сколько цветов у автобуса на цветных уровнях (купленный «Цветной кузов»)
+  multiN() { return multiCount(this.garage().duo); },
+  // цвета рейса: основной + дополнительные, кого больше ждёт
+  tripCols(main, left, cols) { return tripColors(main, left, cols, this.multiN()); },
   // этот пассажир сядет в текущий автобус
   canTake(c) { return canBoard(this.busCols, c); },
   busSuffix(c) { return busSuffixOf(c); },
@@ -34,9 +42,10 @@ export default {
   spawnStops(m) { return STOP_KEYS.filter(st => m.spawn && m.spawn[st]); },
   initColors(level, crowd) {
     const m = this.map(level);
-    if (!isColorLevel(m)) return { leftCol: {}, busCol: null, nextCol: null, cargo: {} };
+    if (!isColorLevel(m)) return { leftCol: {}, busCol: null, busCols: null, nextCol: null, cargo: {} };
     const left = countByColor(m, this.spawnStops(m), crowd), cols = busColorsOf(m);
-    return { leftCol: left, busCol: this.pickColor(left, cols), nextCol: this.pickColor(left, cols), cargo: {} };
+    const bc = this.pickColor(left, cols);
+    return { leftCol: left, busCol: bc, busCols: this.tripCols(bc, left, cols), nextCol: this.pickColor(left, cols), cargo: {} };
   },
   // people leave their house one by one and walk the footpath to the platform
   spawnTick() {

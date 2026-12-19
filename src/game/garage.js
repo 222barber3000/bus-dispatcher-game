@@ -32,6 +32,13 @@ export const UPGRADES = [
     about: 'Автобус едет на 10% быстрее (любая модель).' },
 ];
 
+// Цветной кузов: перекраска в несколько цветов. Работает только на цветных уровнях:
+// автобус в N цветах берёт пассажиров каждого из них. prices — цена каждого следующего цвета.
+export const MULTI = { id: 'duo', name: 'Цветной кузов', prices: [900, 2400],
+  about: 'На цветных уровнях кузов получает ещё цвет полосой по крыше, и автобус берёт пассажиров всех своих цветов.' };
+// сколько цветов у автобуса при уровне улучшения lvl
+export function multiCount(lvl) { return 1 + Math.max(0, Math.min(MULTI.prices.length, lvl || 0)); }
+
 export const DOORS_STEP = 0.15;
 export const MOTOR_BOOST = 0.1;
 export const BASE_LEN = 34;
@@ -53,6 +60,6 @@ export const PAINTS = [
 ];
 export function paintOf(id) { return PAINTS.find(p => p.id === id) || PAINTS[0]; }
 
-export const DEFAULT_GARAGE = { owned: ['city'], model: 'city', doors: 0, motor: 0, paints: ['std'], paint: 'std' };
+export const DEFAULT_GARAGE = { owned: ['city'], model: 'city', doors: 0, motor: 0, duo: 0, paints: ['std'], paint: 'std' };
 
 export function modelOf(id) { return MODELS.find(m => m.id === id) || MODELS.find(m => m.id === 'city'); }
