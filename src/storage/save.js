@@ -8,6 +8,7 @@ const KEYS = {
   tips: 'busdisp.tips',
   garage: 'busdisp.garage',
   audio: 'busdisp.audio',
+  roads: 'busdisp.roads',
 };
 
 function read(key) {
@@ -81,3 +82,11 @@ export function loadAudio(defaults) {
   return out;
 }
 export function saveAudio(a) { write(KEYS.audio, JSON.stringify({ music: a.music, sfx: a.sfx, muted: a.muted })); }
+
+// Дороги между мирами: лучший результат { stars, hits } по id дороги.
+export function loadRoads() {
+  const saved = readJSON(KEYS.roads, {}), out = {};
+  for (const [k, v] of Object.entries(saved || {})) if (v && Number.isFinite(v.stars)) out[k] = { stars: Math.max(1, Math.min(3, v.stars)), hits: Math.max(0, +v.hits || 0) };
+  return out;
+}
+export function saveRoads(all) { write(KEYS.roads, JSON.stringify(all)); }

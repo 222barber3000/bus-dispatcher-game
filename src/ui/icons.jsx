@@ -27,6 +27,17 @@ export const HomeIcon = p => (
   </Svg>
 );
 
+// сложенная карта с пунктирной дорогой — «карта мира»
+export const MapIcon = p => (
+  <Svg {...p}>
+    <path d="M3.5 6.5 9 4.5l6 2 5.5-2v13l-5.5 2-6-2-5.5 2z" {...line} />
+    <path d="M6.5 15.5c2-3 4-1 5.5-4s3.5-2.5 5-4" {...thin} strokeDasharray="1.6 2.2" stroke={AMBER} />
+  </Svg>
+);
+// стрелки перестроения: вверх и вниз
+export const UpIcon = p => (<Svg {...p}><path d="M5.5 14.5 12 8l6.5 6.5" {...line} strokeWidth={3.2} /></Svg>);
+export const DownIcon = p => (<Svg {...p}><path d="M5.5 9.5 12 16l6.5-6.5" {...line} strokeWidth={3.2} /></Svg>);
+
 // уголок «назад» и «вперёд»
 export const BackIcon = p => (<Svg {...p}><path d="M14.5 5.5 8 12l6.5 6.5" {...line} strokeWidth={2.8} /></Svg>);
 export const NextIcon = p => (<Svg {...p}><path d="M9.5 5.5 16 12l-6.5 6.5" {...line} strokeWidth={2.8} /></Svg>);

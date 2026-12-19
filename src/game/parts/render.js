@@ -217,6 +217,7 @@ export default {
       onGarage: () => this.openGarage(),
       onCloseGarage: () => this.closeGarage(),
       ...(g.garageOpen ? this.garageVals() : {}),
+      ...this.worldVals(),
       onCloseSettings: () => this.closeSettings(),
       onResetProgress: () => this.resetProgress(),
       levelPicker: this.ALL_NAMES.map((name, i) => {
