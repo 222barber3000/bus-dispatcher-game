@@ -43,7 +43,7 @@ for (const L of LEVELS) {
     // Настоящая поездка: игрок нажимает стрелки и «вперёд», автобус едет; каждые 40 мс
     // проверяем, где автобус нарисован на экране, и что на остановке он стоит в кармане.
     test('во время поездки автобус на дороге и встаёт в карман', async ({ page }) => {
-      test.setTimeout(80_000);
+      test.setTimeout(120_000);
       await page.evaluate(({ body, poseSrc }) => {
         const G = window.__game, pose = eval(poseSrc), log = window.__ride = { poses: 0, off: [], drift: [], stops: [] };
         const scene = document.querySelector('.stage-scene');
@@ -85,12 +85,15 @@ for (const L of LEVELS) {
 
       // ездим 30 секунд, по очереди выбирая разные стрелки, чтобы проехать разные ветки
       await drive(page, 30_000);
+      // на цветных уровнях автобус берёт только своих и пропускает чужие остановки, а пассажиры
+      // выходят из домов не сразу: если за 30 секунд посадки не было, ездим ещё до 30 секунд, пока она не случится
+      for (let i = 0; i < 6 && !(await page.evaluate(() => window.__ride.stops.length)); i++) await drive(page, 5_000);
       const ride = await page.evaluate(() => { clearInterval(window.__rideTimer); return window.__ride; });
       console.log(`уровень ${L.n}: проверено положений автобуса ${ride.poses}, посадок ${new Set(ride.stops.map(s => s.stop + s.x)).size}, до бордюра ${Math.max(...ride.stops.map(s => s.gap))} px, статус ${(await gameState(page)).status}`);
       expect(ride.poses, 'автобус должен был поездить').toBeGreaterThan(100);
       expect(ride.off.slice(0, 5), 'автобус съехал с дороги').toEqual([]);
       expect(ride.drift.slice(0, 5), 'автобус нарисован не там, где он по игре').toEqual([]);
-      expect(ride.stops.length, 'за 30 секунд автобус должен был хоть раз сажать пассажиров').toBeGreaterThan(0);
+      expect(ride.stops.length, 'за минуту автобус должен был хоть раз сажать пассажиров').toBeGreaterThan(0);
       const notInBay = ride.stops.filter(s => s.gap > MAX_CURB_GAP);
       expect(notInBay.slice(0, 3), 'на посадке автобус стоит не в кармане у платформы (gap — px от середины автобуса до бордюра)').toEqual([]);
       expect(errors, 'ошибки на странице').toEqual([]);
