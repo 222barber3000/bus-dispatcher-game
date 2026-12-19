@@ -49,7 +49,8 @@ for (const L of LEVELS) {
         }
         // где автобус: когда он стоит у остановки, люди заходят с платформы в двери через асфальт кармана — это можно
         const spot = G.busSpot(g), bus = spot && spot.p;
-        for (const el of sc.querySelectorAll('[style*="pax-td"]')) {
+        // значки пассажиров на табличках (data-icon) — не люди
+        for (const el of sc.querySelectorAll('[style*="pax-td"]:not([data-icon])')) {
           if (!shown(el)) continue;
           const c = center(el);
           if (c.w < 2 || c.x < 3 || c.x > 841 || c.y < 3 || c.y > 387) continue;
