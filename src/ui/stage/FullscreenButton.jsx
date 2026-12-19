@@ -1,23 +1,11 @@
 // Кнопка «На весь экран». Прячется там, где браузер так не умеет (например, Safari на iPhone).
-// На телефоне вместе с полным экраном просим держать горизонтальное положение.
+// Сам полный экран и его включение при первом касании — в fullscreen.js.
 import { useEffect, useState } from 'react';
 
-const doc = typeof document !== 'undefined' ? document : null;
-const canFull = () => !!doc && !!(doc.fullscreenEnabled || doc.webkitFullscreenEnabled);
-const isFull = () => !!doc && !!(doc.fullscreenElement || doc.webkitFullscreenElement);
+import { canFull, isFull, toggleFullscreen } from './fullscreen.js';
 
-export function toggleFullscreen() {
-  if (!doc) return;
-  const el = doc.documentElement;
-  if (isFull()) {
-    (doc.exitFullscreen || doc.webkitExitFullscreen)?.call(doc);
-    return;
-  }
-  const req = el.requestFullscreen || el.webkitRequestFullscreen;
-  const p = req?.call(el, { navigationUI: 'hide' });
-  // поворот закрепляется только в полноэкранном режиме и не везде; ошибки не важны
-  Promise.resolve(p).then(() => screen.orientation?.lock?.('landscape')).catch(() => {});
-}
+const doc = typeof document !== 'undefined' ? document : null;
+export { toggleFullscreen };
 
 function Icon({ on, size = 22, color = '#4c4a41' }) {
   // четыре уголка: наружу — «развернуть», внутрь — «свернуть»
@@ -47,7 +35,7 @@ export default function FullscreenButton({ compact = false }) {
   const label = on ? 'Свернуть' : 'На весь экран';
   if (compact) {
     return (
-      <div className="btn btn-light btn-sm" onClick={toggleFullscreen} title={label} aria-label={label}
+      <div className="btn btn-light btn-sm" data-fullscreen-button onClick={toggleFullscreen} title={label} aria-label={label}
         style={{ height: "34px", padding: "0 12px", borderRadius: "11px", font: "800 9.6px/1 Onest" }}>
         <Icon on={on} size={16} />
         {on ? 'СВЕРНУТЬ' : 'ВЕСЬ ЭКРАН'}
@@ -55,7 +43,7 @@ export default function FullscreenButton({ compact = false }) {
     );
   }
   return (
-    <div className="btn btn-light" onClick={toggleFullscreen} title={label} aria-label={label}
+    <div className="btn btn-light" data-fullscreen-button onClick={toggleFullscreen} title={label} aria-label={label}
       style={{ width: "46px", height: "46px", borderRadius: "15px" }}>
       <Icon on={on} />
     </div>
