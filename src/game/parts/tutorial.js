@@ -51,11 +51,16 @@ export default {
     const T = (step, text, danger) => ({ tutShow: true, tutRing: false, tutStep: step, tutText: text, tutBadge: danger ? '#e8524a' : '#f2c14e' });
     // кто не видел подсказку о цветах на 3-м уровне — увидит её здесь; остальным — про новый, синий цвет
     const atFork = g.waiting && g.bus.node === 'j1';
-    const key = !atFork ? null : !this.tipSeen('colors') || this._tipActive === 'colors' ? 'colors' : 'colors3';
+    // первая развилка на выезде: про цветные конечные
+    const atExit = g.waiting && !!this.exitFork(g.bus.node, g.route) && this.curMap.terminals;
+    const key = atExit ? 'dests' : !atFork ? null : !this.tipSeen('colors') || this._tipActive === 'colors' ? 'colors' : 'colors3';
     // общую подсказку уже показали на этом уровне — про синий отдельно не рассказываем
     if (this._tipActive === 'colors' && key !== 'colors') this.markTip('colors3');
     if (this._tipActive && this._tipActive !== key) { this.markTip(this._tipActive); this._tipActive = null; }
+    if (key === 'dests' && !this.tipSeen(key)) { this._tipActive = key; return T('paint', 'Новое: цветные конечные справа! Пассажиры выходят только на конечной своего цвета. Цветная точка на стрелке показывает, куда ведёт выезд.'); }
     if (key && !this.tipSeen(key)) { this._tipActive = key; return T('paint', key === 'colors' ? this.COLOR_TIP : 'Новый цвет — синий! Теперь автобусы трёх цветов: смотри на табличках, где ждут пассажиры цвета автобуса.'); }
+    // автобус вернулся с пассажирами: они не доехали до своей конечной
+    if (g.again && g.bus.load > 0 && (g.bus.node === 'IN' || g.bus.node === 'j1')) return T('!', 'Пассажиры не доехали до своей конечной — автобус идёт на второй круг. Вези их к конечной их цвета.', true);
     return off;
   },
   // подсказка о цветах: показывается один раз, на первом уровне с цветными пассажирами

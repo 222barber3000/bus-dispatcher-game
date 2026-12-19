@@ -8,9 +8,10 @@
 //   • Автобус везёт пассажира, если цвет пассажира есть среди цветов автобуса (canBoard).
 //     Сейчас у автобуса один цвет. Задел: перекраска в гараже в несколько цветов —
 //     достаточно вернуть из GameLogic.busCols несколько цветов, правило посадки уже готово.
-//   • Каждый пассажир едет в свою конечную точку (destOf). Сейчас все — в тоннель 'OUT'.
-//     Задел: цветные конечные точки на карте — map.dests = { red: 'R', ... };
-//     автобус высадит в узле только тех, чья это конечная (unloadAt).
+//   • Каждый пассажир едет в свою конечную (destOf). Без конечных на карте — все в тоннель 'OUT'.
+//     Цветные конечные — map.terminals: [{ id: 'top', colors: ['red'], routes: ['up', ...], sign: [x, y] }].
+//     Выезд с карты по маршруту из routes приводит на эту конечную; там выходят только
+//     пассажиры её цветов (unloadAt), остальные остаются в автобусе и едут на второй круг.
 
 // Палитра: подпись, цвет на экране, фигура для режима «Значки цветов», суффикс картинки автобуса.
 // Картинки автобусов есть для жёлтого, красного и синего (public/art/bus-td*.png).
@@ -74,9 +75,21 @@ export function canBoard(busCols, paxColor) {
   return Array.isArray(busCols) ? busCols.includes(paxColor) : busCols === paxColor;
 }
 
-// конечная точка пассажира: свой цветной пункт, если он есть на карте, иначе тоннель
+// цветные конечные на карте (пусто — все едут в тоннель)
+export const terminalsOf = map => (map && map.terminals) || [];
+
+// конечная пассажира: цветная, если на карте есть конечная его цвета, иначе тоннель
 export function destOf(map, paxColor) {
-  return (map && map.dests && map.dests[paxColor]) || 'OUT';
+  const t = terminalsOf(map).find(x => x.colors.includes(paxColor));
+  return t ? t.id : 'OUT';
+}
+
+// на какую конечную приводит выезд по маршруту: id конечной, 'OUT' (карта без конечных) или null (тупик без конечной)
+export function terminalOfRoute(map, route) {
+  const ts = terminalsOf(map);
+  if (!ts.length) return 'OUT';
+  const t = ts.find(x => x.routes.includes(route));
+  return t ? t.id : null;
 }
 
 // груз автобуса: { red: 3, yellow: 1 }. Добавить посаженных.
