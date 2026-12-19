@@ -45,20 +45,27 @@ export default {
     this._tipsMem = Object.assign({}, this._tipsMem, { [k]: 1 });
     save.markTipSeen(k);
   },
-  // четвёртый уровень: один раз объясняем цвета
+  // четвёртый уровень: третий цвет
   tutorial4(g, off) {
     if (g.status !== 'play' || g.menuOpen || g.titleOpen || g.settingsOpen || g.adminOpen) return off;
     const T = (step, text, danger) => ({ tutShow: true, tutRing: false, tutStep: step, tutText: text, tutBadge: danger ? '#e8524a' : '#f2c14e' });
-    const key = g.waiting && g.bus.node === 'j1' ? 'colors' : null;
+    // кто не видел подсказку о цветах на 3-м уровне — увидит её здесь; остальным — про новый, синий цвет
+    const atFork = g.waiting && g.bus.node === 'j1';
+    const key = !atFork ? null : !this.tipSeen('colors') || this._tipActive === 'colors' ? 'colors' : 'colors3';
+    // общую подсказку уже показали на этом уровне — про синий отдельно не рассказываем
+    if (this._tipActive === 'colors' && key !== 'colors') this.markTip('colors3');
     if (this._tipActive && this._tipActive !== key) { this.markTip(this._tipActive); this._tipActive = null; }
-    if (key && !this.tipSeen(key)) { this._tipActive = key; return T('paint', 'В автобус садятся только пассажиры его цвета. Цвет следующего автобуса — вверху слева. За каждого пассажира — монеты!'); }
+    if (key && !this.tipSeen(key)) { this._tipActive = key; return T('paint', key === 'colors' ? this.COLOR_TIP : 'Новый цвет — синий! Теперь автобусы трёх цветов: смотри на табличках, где ждут пассажиры цвета автобуса.'); }
     return off;
   },
+  // подсказка о цветах: показывается один раз, на первом уровне с цветными пассажирами
+  COLOR_TIP: 'Новое: пассажиры разных цветов! Автобус берёт только пассажиров своего цвета — сколько их ждёт, видно на табличке остановки. Следующий автобус — вверху слева.',
   // третий уровень: каждая новая ситуация объясняется один раз, при первой встрече
   tutorial3(g, off) {
     if (g.status !== 'play' || g.menuOpen || g.titleOpen || g.settingsOpen || g.adminOpen) return off;
     const T = (step, text, danger) => ({ tutShow: true, tutRing: false, tutStep: step, tutText: text, tutBadge: danger ? '#e8524a' : '#f2c14e' });
     const TIPS = {
+      colors: ['paint', this.COLOR_TIP],
       jam: ['!', 'За автобусом пробка! Если очередь дойдёт до перекрёстка — машины столкнутся. Поезжай!', true],
       fork1: ['1', 'Прямо — к Центральной остановке, вниз — к Западной.'],
       fork2: ['2', 'Налево — к Южной, прямо — выезд. Оба пути через встречку: красная стрелка — опасно.'],
@@ -68,6 +75,7 @@ export default {
     const fk = this.curMap.forkJ2;
     const key = this.jamWarn() ? 'jam'
       : !g.waiting ? null
+      : g.bus.node === 'j1' && this.mixed && !this.tipSeen('colors') ? 'colors'
       : g.bus.node === 'j1' ? 'fork1'
       : g.bus.node === 'j2' && fk && g.route === fk.route ? 'fork2'
       : this.exitFork(g.bus.node, g.route) ? (g.bus.node === 'G' ? 'exit2' : 'exit') : null;
