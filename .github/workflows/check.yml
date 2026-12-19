@@ -10,7 +10,11 @@ on:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
+    # готовый образ Playwright: тот же браузер и те же шрифты, что при съёмке эталонов скриншотов
+    # (npm run e2e:docker). Версия образа должна совпадать с версией @playwright/test в package.json.
+    container:
+      image: mcr.microsoft.com/playwright:v1.63.0-noble
     steps:
       - uses: actions/checkout@v4
 
@@ -28,16 +32,18 @@ jobs:
       - name: Сборка (npm run build)
         run: npm run build
 
-      - name: Браузер для автопроверки
-        run: npx playwright install --with-deps chromium
-
       - name: Запуск всех уровней (npm run smoke)
         run: npm run smoke
 
-      - name: Скриншоты автопроверки
+      # автобус на дороге и в кармане, нажатия (пауза, монета, стрелки), скриншоты против эталонов
+      - name: Браузерные автотесты (npm run e2e)
+        run: npm run e2e
+
+      # отчёт: test-results/e2e-report/index.html; при расхождении скриншотов там эталон, сейчас и разница
+      - name: Скриншоты и отчёт автотестов
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: smoke-screenshots
+          name: test-results
           path: test-results/
           if-no-files-found: ignore
