@@ -54,7 +54,7 @@ export default {
     if (dir === 'up' && this.curMap.noUp) return;
     const g = this.state.g;
     if (g.status !== 'play' || g.moving || g.boarding) return;
-    if (g.titleOpen || g.menuOpen || g.settingsOpen || g.adminOpen) return;
+    if (this.paused(g)) return;
     const risk = this.riskyMove(g, dir) ? 1 : 0;
     this.setState(
       s => {
@@ -79,7 +79,7 @@ export default {
   },
   advance() {
     const g0 = this.state.g;
-    if (g0.status !== 'play' || g0.moving || g0.waiting || g0.boarding || g0.menuOpen || g0.titleOpen || g0.settingsOpen || g0.adminOpen) return;
+    if (g0.status !== 'play' || g0.moving || g0.waiting || g0.boarding || this.paused(g0)) return;
     this.setState(s => {
       const g = s.g;
       if (g.status !== 'play' || g.moving || g.waiting) return null;

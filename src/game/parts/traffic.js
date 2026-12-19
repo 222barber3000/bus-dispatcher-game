@@ -16,7 +16,7 @@ export default {
   // машины появляются справа через случайные промежутки и едут по встречной полосе
   trafficTick() {
     const g = this.state.g, cfg = this.curMap.cars;
-    if (!g || !cfg || g.status !== 'play' || g.menuOpen || g.titleOpen || g.settingsOpen || g.adminOpen) return;
+    if (!g || !cfg || g.status !== 'play' || this.paused(g)) return;
     const lanes = [].concat(cfg), t = this.actNow();
     let changed = false;
     if (this._carRun !== g.runId || !this.cars) {
