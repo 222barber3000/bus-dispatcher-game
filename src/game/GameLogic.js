@@ -17,6 +17,7 @@ import garage from './parts/garage.js';
 import sound from './parts/sound.js';
 import bonus from './parts/bonus.js';
 import volume from './parts/volume.js';
+import world from './parts/world.js';
 import { DOORS_STEP, MOTOR_BOOST } from './garage.js';
 
 export default class GameLogic extends Logic {
@@ -177,7 +178,7 @@ export default class GameLogic extends Logic {
 
 // Подключаем методы из тематических файлов к классу игры.
 // Если два файла объявят метод с одним именем, сразу будет ошибка.
-const PARTS = { bus, traffic, zebra, passengers, tutorial, progress, menus, render, garage, sound, bonus, volume };
+const PARTS = { bus, traffic, zebra, passengers, tutorial, progress, menus, render, garage, sound, bonus, volume, world };
 for (const [part, methods] of Object.entries(PARTS)) {
   for (const [name, desc] of Object.entries(Object.getOwnPropertyDescriptors(methods))) {
     if (Object.prototype.hasOwnProperty.call(GameLogic.prototype, name)) {

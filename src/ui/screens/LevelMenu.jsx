@@ -1,6 +1,6 @@
 // Выбор маршрута (уровня).
 import { Fragment } from 'react';
-import { BackIcon, HomeIcon, LockIcon, Stars } from '../icons.jsx';
+import { BackIcon, HomeIcon, LockIcon, Stars, MapIcon } from '../icons.jsx';
 import { show, str, each } from '../helpers.js';
 
 export default function LevelMenu({ g }) {
@@ -24,6 +24,10 @@ export default function LevelMenu({ g }) {
               <div style={{ flex: "1" }}></div>
               <div style={{ display: "flex", alignItems: "center", gap: "6px", background: "#fff", border: "2px solid #e4dfd0", borderRadius: "999px", padding: "6px 12px", font: "800 9.6px/1 Onest", color: "#8b8677" }}>
                 {show(g?.progressLabel)}
+              </div>
+              <div className="btn btn-cream btn-sm" data-world-open="1" onClick={g?.onWorld} style={{ height: "34px", padding: "0 14px", borderRadius: "11px", font: "800 9.6px/1 Onest" }}>
+                <MapIcon size={16} />
+                КАРТА МИРА
               </div>
               <div className="btn btn-light btn-sm" onClick={g?.onExit} style={{ height: "34px", padding: "0 14px", borderRadius: "11px", font: "800 9.6px/1 Onest" }}>
                 <HomeIcon size={16} />

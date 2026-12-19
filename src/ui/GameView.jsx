@@ -19,6 +19,8 @@ import Settings from './screens/Settings.jsx';
 import Garage from './screens/Garage.jsx';
 import LevelMenu from './screens/LevelMenu.jsx';
 import ResultScreen from './screens/ResultScreen.jsx';
+import WorldMap from './screens/WorldMap.jsx';
+import DriveMode from './screens/DriveMode.jsx';
 
 export default function GameView({ g }) {
   return (
@@ -41,6 +43,8 @@ export default function GameView({ g }) {
         <Garage g={g} />
         <LevelMenu g={g} />
         <ResultScreen g={g} />
+        <WorldMap g={g} />
+        <DriveMode g={g} />
       </Stage>
       <RotateHint />
     </>
