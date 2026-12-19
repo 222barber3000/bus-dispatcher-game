@@ -3,6 +3,8 @@ import { createRoot } from 'react-dom/client';
 import Preloader from './loading/Preloader.jsx';
 import { DEFAULT_PROPS } from './game/constants.js';
 import './styles/global.css';
+// полный экран при первом касании, ещё на прелоадере
+import './ui/stage/fullscreen.js';
 
 // Код игры скачивается отдельным файлом, пока на экране уже едет автобус прелоадера:
 // так прелоадер появляется сразу, а загрузка кода тоже видна на полосе.
