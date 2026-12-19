@@ -2,7 +2,7 @@
 // Ловит ошибки вроде той, что была на 1-м уровне: линия маршрута сдвинулась от дороги на картинке,
 // и автобус ехал по тротуару.
 import { test, expect } from '@playwright/test';
-import { LEVELS, BODY, MAX_OFF_ROAD, MAX_CURB_GAP, POSE_FN, openGame, startLevel, captureRoadMask, gameState, tap } from './helpers.js';
+import { LEVELS, BODY, MAX_OFF_ROAD, MAX_CURB_GAP, POSE_FN, openGame, startLevel, captureRoadMask, gameState, drive } from './helpers.js';
 
 for (const L of LEVELS) {
   test.describe(`уровень ${L.n}: ${L.name}`, () => {
@@ -84,19 +84,7 @@ for (const L of LEVELS) {
       }, { body: { ...BODY, max: MAX_OFF_ROAD }, poseSrc: POSE_FN });
 
       // ездим 30 секунд, по очереди выбирая разные стрелки, чтобы проехать разные ветки
-      let turn = 0;
-      const end = Date.now() + 30_000;
-      while (Date.now() < end) {
-        const s = await gameState(page);
-        if (s.status !== 'play') break;
-        if (s.waiting) {
-          // кнопки на карте: стрелки, «вперёд», развилки; красные (там сейчас едет машина) не нажимаем
-          const safe = await page.evaluate(() => [...document.querySelectorAll('.stage-scene .press-1')]
-            .map((el, i) => ({ i, el })).filter(({ el }) => el.offsetParent && getComputedStyle(el.firstElementChild).opacity !== '1').map(c => c.i));
-          if (safe.length) await tap(page, page.locator('.stage-scene .press-1').nth(safe[turn++ % safe.length])).catch(() => {});
-        }
-        await page.waitForTimeout(150);
-      }
+      await drive(page, 30_000);
       const ride = await page.evaluate(() => { clearInterval(window.__rideTimer); return window.__ride; });
       console.log(`уровень ${L.n}: проверено положений автобуса ${ride.poses}, посадок ${new Set(ride.stops.map(s => s.stop + s.x)).size}, до бордюра ${Math.max(...ride.stops.map(s => s.gap))} px, статус ${(await gameState(page)).status}`);
       expect(ride.poses, 'автобус должен был поездить').toBeGreaterThan(100);

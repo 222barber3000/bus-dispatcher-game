@@ -16,7 +16,7 @@ function StopCount({ chips, n }) {
     <div style={{ display: "flex", alignItems: "center", gap: "3px" }}>
       {chips.map((c, i) => (
         <div key={i} data-chip={c.on ? 'on' : 'off'} style={{ display: "flex", alignItems: "center", gap: "2px", height: "12px", padding: "0 4px 0 2px", borderRadius: "6px", background: c.on ? c.hex : "#eef0ea", boxShadow: c.on ? "0 0 0 1.5px #1b241d" : "none", opacity: c.dim, transition: "opacity .25s, background .25s" }}>
-          <div style={{ width: "8px", height: "8px", backgroundImage: c.img, backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "center", filter: c.on ? "drop-shadow(0 0 1px #fff)" : "none" }}></div>
+          <div data-icon="1" style={{ width: "8px", height: "8px", backgroundImage: c.img, backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "center", filter: c.on ? "drop-shadow(0 0 1px #fff)" : "none" }}></div>
           <div style={{ font: "800 8px/1 Unbounded", color: c.on && c.hex !== "#f2c14e" ? "#fff" : "#1b241d" }}>
             {show(c.n)}
           </div>
