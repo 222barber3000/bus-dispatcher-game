@@ -22,7 +22,7 @@ export default {
 
     const p = this._snd, sig = this._nearSig || '';
     this._snd = { runId: g.runId, k: g.coinPop ? g.coinPop.k : 0, load: g.bus.load, no: g.bus.no, crash: !!g.crash,
-      status: g.status, time: g.timeLeft, waiting: !!g.waiting, sig };
+      status: g.status, time: g.timeLeft, waiting: !!g.waiting, sig, gone: g.gone || 0 };
     if (!p || p.runId !== g.runId) return;   // новый уровень: только запоминаем
     if (place === 'menu') return;
 
@@ -37,6 +37,7 @@ export default {
       else play('board', { shift: BOARD_STEPS[Math.min(g.bus.load - 1, BOARD_STEPS.length - 1)] });
     }
     if (p.waiting && !g.waiting) play('arrow');
+    if ((g.gone || 0) > p.gone) play('gone');
     if (g.timeLeft !== p.time && g.timeLeft > 0 && g.timeLeft <= 10) play(g.timeLeft <= 3 ? 'tickLast' : 'tick');
     // новая опасность рядом (красная стрелка) или затор на дороге
     const danger = s => s.replace('J', '');

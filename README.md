@@ -63,6 +63,7 @@
   - `render.js` — значения для экрана (`renderVals`).
 - `src/game/colors.js` — правила цвета: палитра, кто в какой автобус садится, цвета по остановкам, минимум рейсов. Подробно: [docs/colors.md](docs/colors.md).
 - `src/game/drive.js`, `src/game/parts/world.js` — карта мира и дорога между мирами (мини-режим «объезд»). Подробно: [docs/world.md](docs/world.md).
+- `src/game/traits.js` — характеры пассажиров: пожилые (садятся медленно) и торопыги (уходят, если долго ждут). Подробно: [docs/traits.md](docs/traits.md).
 - `src/game/constants.js` — вместимость и скорость автобуса.
 - `src/game/gridMap.js` — постройка карты уровня из сетки (дороги, декор, маршруты).
 - `src/game/geometry.js` — геометрия ломаных.

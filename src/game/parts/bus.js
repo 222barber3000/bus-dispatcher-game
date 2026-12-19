@@ -1,6 +1,6 @@
 // Автобус: маршруты, движение по ним, остановки, развилки и вид автобуса на экране.
 // Методы подключаются к GameLogic (см. GameLogic.js), внутри них this — это игра.
-import { busColorsOf, unloadAt, hexOf } from '../colors.js';
+import { busColorsOf, unloadAt, hexOf, terminalOfRoute, terminalsOf } from '../colors.js';
 
 export default {
   // где нарисовать автобус сейчас: в движении — по времени от начала отрезка, стоя — в своей точке
@@ -94,7 +94,7 @@ export default {
         const sk = this.stopOf(to), U = sk.toUpperCase();
         // разноцветные пассажиры: остановка «пустая», если нет никого цвета этого автобуса (ни в очереди, ни на подходе)
         const empty = ['a', 'b', 'c', 'd'].includes(to) && !!this.curMap.spawn && (this.mixed
-          ? !(g['q' + U] || []).some(p => this.canTake(p.c)) && !g.walkers.some(w => w.active && w.stop === sk && this.canTake(w.c))
+          ? !(g['q' + U] || []).some(p => this.canTake(p.c)) && !g.walkers.some(w => w.active && !w.home && w.stop === sk && this.canTake(w.c))
           : !(g['wait' + U] || 0) && !(g['fly' + U] || 0) && !(g['pend' + U] || 0));
         this.noBay = g.bus.load >= this.cap || empty;
       }
@@ -210,29 +210,34 @@ export default {
         const free = cap - load, n = mine ? (this.noBay ? 0 : Math.min(free, mine.length)) : match && !this.noBay ? Math.min(free, sk === 'a' ? waitA : sk === 'c' ? (g.waitC || 0) : waitB) : 0;
         if (n > 0) {
           this.stopT('boardTimer');
-          this.boardTimer = this.after('boardTimer', () => { this.boardTimer = null; this.board(); }, this.DOOR_MS + this.STEP_MS);
+          this.boardTimer = this.after('boardTimer', () => { this.boardTimer = null; this.board(); }, this.DOOR_MS + (mine ? this.stepFor(mine[0]) : this.STEP_MS));
           return { g: Object.assign({}, g, { moving: false, hold: null, fresh: false, waiting: false, boarding: sk, boardN: 1, boardDelay: this.DOOR_MS / 1000, boardId: mine ? mine[0].id : null }) };
         }
         // пустая остановка (никого нет и никто не идёт) или полный автобус — проезжаем мимо
-        const U = sk.toUpperCase(), coming = mine ? g.walkers.filter(w => w.active && w.stop === sk && this.canTake(w.c)).length : (g['fly' + U] || 0);
+        const U = sk.toUpperCase(), coming = mine ? g.walkers.filter(w => w.active && !w.home && w.stop === sk && this.canTake(w.c)).length : (g['fly' + U] || 0);
         if (free <= 0 || this.noBay || (this.curMap.spawn && coming === 0)) skip = true;
       }
       // passengers count as delivered only once the bus is inside the tunnel
       let extra = {};
       if (node === 'OUT') {
-        // монеты: 10 за пассажира и 20 сверху за полный автобус
-        const earned = load * 10 + (load >= cap ? 20 : 0);
+        // высадка на конечной: без цветных конечных — все в тоннель; с ними — только пассажиры цветов
+        // этой конечной, остальные остаются в автобусе и едут на второй круг (см. colors.js)
+        const term = terminalOfRoute(this.curMap, g.route);
+        const un = terminalsOf(this.curMap).length ? unloadAt(this.curMap, term, g.cargo) : { n: load, stay: {} };
+        const off = Math.min(load, un.n), stay = load - off;
+        // монеты: 10 за высаженного пассажира и 20 сверху за полный автобус
+        const earned = off * 10 + (off >= cap ? 20 : 0);
         if (earned > 0) { this.addCoins(earned, g.runId + ':' + no); extra = { coinsRun: (g.coinsRun || 0) + earned, coinPop: { n: earned, k: ((g.coinPop && g.coinPop.k) || 0) + 1 } }; }
-        // высадка: пока все едут в тоннель (задел для цветных конечных точек — см. colors.js)
-        const un = unloadAt(this.curMap, 'OUT', g.cargo);
         extra.cargo = un.stay;
-        if (this.mixed) {
+        extra.again = stay > 0;
+        // с пассажирами на борту автобус возвращается на круг того же цвета
+        if (this.colorful && !stay) {
           // если людей обещанного цвета уже не осталось — не присылаем бесполезный автобус
           const lc = g.leftCol || {}, cols = busColorsOf(this.curMap), alive = c => (lc[c] || 0) > 0;
           const bc = alive(g.nextCol) || !cols.some(alive) ? g.nextCol : this.pickColor(lc, cols);
-          Object.assign(extra, { busCol: bc, nextCol: this.pickColor(lc, cols) });
+          Object.assign(extra, { busCol: bc, busCols: this.tripCols(bc, lc, cols), nextCol: this.pickColor(lc, cols) });
         }
-        delivered += load; node = 'IN'; no += 1; load = 0; fresh = true;
+        delivered += off; node = 'IN'; no += 1; load = stay; fresh = true;
       }
       const status = delivered >= this.goal ? 'win' : 'play';
       const xf = this.exitFork(node, g.route);
@@ -341,7 +346,7 @@ export default {
       gaugeTop: (this.curMap.chipBelow && (b.node === 'a' || b.node === 'b' || b.node === 'c') ? 25 : (20 + chipDelta[1] - 9)) + 'px',
       tagTop: below ? '-44px' : '64px',
       blocks: blocks,
-      gaugeFill: this.mixed ? hexOf(this.busColor) : b.load >= cap ? '#e8a33d' : '#69c47f',
+      gaugeFill: this.colorful ? hexOf(this.busColor) : b.load >= cap ? '#e8a33d' : '#69c47f',
       trans: g.fresh ? 'none' : 'offset-distance ' + (g.moveDur || 0.9).toFixed(2) + 's linear',
       seats, load: b.load + '/' + cap };
   },

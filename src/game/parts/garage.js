@@ -1,7 +1,8 @@
 // Гараж: покупка и выбор модели автобуса, улучшения. Открывается с заставки.
 // Методы подключаются к GameLogic (см. GameLogic.js), внутри них this — это игра.
 import * as save from '../../storage/save.js';
-import { MODELS, UPGRADES, PAINTS, DEFAULT_GARAGE, BASE_LEN, modelOf, paintOf } from '../garage.js';
+import { MODELS, UPGRADES, PAINTS, MULTI, DEFAULT_GARAGE, BASE_LEN, modelOf, paintOf, multiCount } from '../garage.js';
+import { stripesOf } from '../colors.js';
 import { play } from '../../audio/sound.js';
 
 export default {
@@ -37,7 +38,7 @@ export default {
     this.setGarage(Object.assign({}, gar, { model: id }));
   },
   buyUpgrade(id) {
-    const gar = this.garage(), u = UPGRADES.find(x => x.id === id), lvl = gar[id] || 0;
+    const gar = this.garage(), u = [...UPGRADES, MULTI].find(x => x.id === id), lvl = gar[id] || 0;
     if (!u || lvl >= u.prices.length || !this.spendCoins(u.prices[lvl])) { play('danger'); return; }
     play('buy');
     this.setGarage(Object.assign({}, gar, { [id]: lvl + 1 }));
@@ -56,7 +57,11 @@ export default {
     this.setGarage(Object.assign({}, gar, { paint: id }));
   },
   // раскраска на карте: только на уровнях без цветового правила (там цвет автобуса что-то значит)
-  paintNow() { return this.mixed ? paintOf('std') : paintOf(this.garage().paint); },
+  // На цветных уровнях вместо раскраски — полосы дополнительных цветов («Цветной кузов»).
+  paintNow() {
+    if (!this.colorful) return paintOf(this.garage().paint);
+    return Object.assign({}, paintOf('std'), { overlay: stripesOf(this.busCols) });
+  },
   setGarageTab(tab) { play('click'); this.setState(s => ({ g: Object.assign({}, s.g, { garageTab: tab }) })); },
   // витрина открывается на выбранной модели
   openGarage() {
@@ -91,6 +96,18 @@ export default {
           border: active ? '#3f9b5c' : '#e4dfd0',
           onPick: owned ? () => this.pickPaint(p.id) : () => this.buyPaint(p.id) };
       }),
+      garageMulti: (() => {
+        const lvl = gar[MULTI.id] || 0, max = lvl >= MULTI.prices.length, price = max ? 0 : MULTI.prices[lvl], afford = coins >= price;
+        const n = multiCount(lvl), demo = ['yellow', 'red', 'blue'];
+        return { name: MULTI.name, about: MULTI.about,
+          levelLabel: n === 1 ? 'сейчас: один цвет' : 'сейчас: ' + n + ' цвета',
+          nextLabel: max ? '' : 'следующий: ' + (n + 1) + ' цвета',
+          // витрина: жёлтый автобус с полосами следующего уровня
+          img: 'art/bus-td.png', overlay: stripesOf(demo.slice(0, max ? n : n + 1)),
+          btnLabel: max ? 'КУПЛЕНО' : price, btnCoin: !max,
+          btnKind: max ? 'green' : afford ? 'yellow' : 'off',
+          onBuy: max ? () => {} : () => this.buyUpgrade(MULTI.id) };
+      })(),
       garageShow: (() => {
         const i = Math.min(MODELS.length - 1, Math.max(0, this.state.g.garageIdx || 0)), m = MODELS[i], city = modelOf('city');
         const owned = gar.owned.includes(m.id), active = gar.model === m.id, afford = coins >= m.price;

@@ -1,11 +1,26 @@
 // Подготовка значений для экрана (GameView): всё, что нужно нарисовать в текущий момент.
 // Методы подключаются к GameLogic (см. GameLogic.js), внутри них this — это игра.
-import { stopPlan, hexOf } from '../colors.js';
+import { stopPlan, hexOf, terminalsOf, terminalOfRoute, PALETTE, stripesOf, busColorsOf } from '../colors.js';
 
 export default {
+  // цветная точка на кнопке выезда: на какую конечную он ведёт (только на картах с цветными конечными)
+  exitDot(route) {
+    if (!terminalsOf(this.curMap).length) return { dot: null };
+    const t = terminalsOf(this.curMap).find(x => x.id === terminalOfRoute(this.curMap, route));
+    if (!t) return { dot: null };
+    return { dot: hexOf(t.colors[0]), dotOn: t.colors.some(c => this.canTake(c)) };
+  },
+  // таблички цветных конечных
+  terminalVals(g) {
+    return terminalsOf(this.curMap).map(t => {
+      const c = t.colors[0];
+      return { id: t.id, x: t.sign[0], y: t.sign[1], arrow: t.arrow, hex: hexOf(c), ink: (PALETTE[c] || {}).ink || '#fff',
+        img: this.paxImg(c), on: g.status === 'play' && t.colors.some(x => this.canTake(x)) };
+    });
+  },
   // счётчики цветов на табличке остановки: [{ img, hex, n, on }], пусто на одноцветных уровнях
   stopChips(g, stop) {
-    if (!this.mixed || !this.curMap.spawn || !this.curMap.spawn[stop]) return [];
+    if (!this.colorful || !this.curMap.spawn || !this.curMap.spawn[stop]) return [];
     const q = g['q' + stop.toUpperCase()] || [];
     return stopPlan(this.curMap, stop).map(c => {
       const n = q.filter(p => p.c === c).length, on = this.canTake(c);
@@ -13,7 +28,7 @@ export default {
     });
   },
   renderVals() {
-    if (!this.spawner) this.spawner = setInterval(() => { this.spawnTick(); this.trafficTick(); this.bonusTick(); }, 100);
+    if (!this.spawner) this.spawner = setInterval(() => { this.spawnTick(); this.patienceTick(); this.trafficTick(); this.bonusTick(); }, 100);
     const g = this.state.g, goal = this.goal;
     const playing = g.status === 'play' && !this.paused(g);
     this.trackPlay(playing);
@@ -29,7 +44,8 @@ export default {
     const xf = g.waiting && g.status === 'play' ? this.exitFork(g.bus.node, g.route) : null, xd = xf && playing ? this.exitDangers(g) : {};
     const XIMG = { S: ['art/btn-down.png', '90deg'], E: ['art/btn-down.png', '90deg'], U: ['art/btn-down.png', '0deg'], D: ['art/btn-up.png', '0deg'] };
     const exitBtns = xf ? Object.keys(xf.opts).map(k => ({ x: xf.btn[k][0], y: xf.btn[k][1], img: XIMG[k][0], rot: XIMG[k][1],
-      dangerOp: xd[k] ? 1 : 0, tint: xd[k] ? 'hue-rotate(-58deg) saturate(3.2) brightness(.9)' : '', pick: () => this.go('x' + k) })) : [];
+      dangerOp: xd[k] ? 1 : 0, tint: xd[k] ? 'hue-rotate(-58deg) saturate(3.2) brightness(.9)' : '', pick: () => this.go('x' + k),
+      ...this.exitDot(xf.opts[k]) })) : [];
     const sr = this.starsOf(g), minTrips = sr.minTrips, trips = sr.trips;
     const fmtTime = t => Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0');
     const bestNow = this.best(g.level || 1);
@@ -64,7 +80,7 @@ export default {
         anim: w.active ? 'paxwalk' + (w.gen % 2) : 'none',
         step: w.active ? 'paxstep' : 'none',
         dur: ((w.dur || (this.curMap.spawn && this.curMap.spawn.walk) || 2600) / 1000) + 's',
-        sprite: w.c ? this.paxImg(w.c) : this.paxSprite(w.stop || 'a') })),
+        sprite: w.c ? this.paxImg(w.c, w.trait === 'old') : this.paxSprite(w.stop || 'a'), angry: !!(w.active && w.home) })),
       goRot: (this.curMap.goRotBy && this.curMap.goRotBy[g.bus.node === 'j2' ? 'j2_' + g.route : g.bus.node]) || this.curMap.goRot || '0deg',
       arrowMidX: (this.curMap.arrowMid || [-99, -99])[0], arrowMidY: (this.curMap.arrowMid || [-99, -99])[1],
       midRot: this.curMap.midRot || '-90deg',
@@ -83,7 +99,8 @@ export default {
       mapTiles: this.curMap.tiles || [],
       cars: carList,
       coins: this.coinsTotal(), coinPopN: g.coinPop ? g.coinPop.n : 0, coinAnim: g.coinPop ? 'coinpop' + (g.coinPop.k % 2) : 'none',
-      nextShow: this.mixed, nextImg: this.busImg(g.nextCol),
+      nextShow: this.colorful, nextImg: this.busImg(g.nextCol),
+      nextOverlay: this.colorful && this.multiN() > 1 ? stripesOf(this.tripCols(g.nextCol, g.leftCol, busColorsOf(this.curMap))) : null,
       coinsLine: g.coinsRun ? '+' + g.coinsRun + ' монет за уровень' + (g.starBonus ? ' (из них ' + g.starBonus + ' за новые звёзды)' : '') : '',
       // цели звёзд на экране победы
       starGoals: g.status === 'win' ? [
@@ -95,6 +112,9 @@ export default {
         ? (g.newRecord ? 'Новый рекорд! ' : '') + 'Лучший результат: ' + tripsTxtOf(bestNow.trips) + ', осталось ' + fmtTime(bestNow.timeLeft)
         : '',
       exitBtns,
+      terminals: this.terminalVals(g),
+      // торопыги, которые не дождались автобуса (на экране итогов)
+      goneLine: g.status !== 'play' && g.gone ? 'Не дождались и ушли домой: ' + g.gone + ' пас.' : '',
       ...this.bonusVals(g, playing),
       ...this.volumeVals(g),
       ...(() => { const j = g.status === 'play' ? this.jamWarn() : null; return { jamShow: !!j, jamX: j ? Math.round(j[0]) : -99, jamY: j ? Math.round(j[1]) : -99 }; })(),

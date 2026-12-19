@@ -2,21 +2,32 @@
 // Методы подключаются к GameLogic (см. GameLogic.js), внутри них this — это игра.
 // Правила цвета (кто в какой автобус садится, сколько каких пассажиров) — в ../colors.js.
 import { spanIn } from '../geometry.js';
-import { paxColorAt, stopPlan, isColorLevel, busColorsOf, countByColor, canBoard, busSuffixOf, addCargo, STOP_KEYS } from '../colors.js';
+import { paxColorAt, stopPlan, isColorLevel, busColorsOf, countByColor, canBoard, busSuffixOf, addCargo, tripColors, STOP_KEYS } from '../colors.js';
+import { multiCount } from '../garage.js';
+import { hasTraits, traitAt, boardMul, patienceLeft, patienceOf, OLD_WALK, COMEBACK_MS } from '../traits.js';
 
 export default {
   paxSprite(stop) { return this.paxImg(this.paxColor(stop)); },
   // картинки пассажира и автобуса; в режиме «Значки цветов» — копии с фигурой (tools/make-color-marks.py)
-  paxImg(c) { return 'url(art/' + (this.opts.colorMarks ? 'mark/' : '') + 'pax-td-' + c + '.png)'; },
+  paxImg(c, old) { return 'url(art/' + (this.opts.colorMarks ? 'mark/' : '') + 'pax-td-' + (old ? 'old-' : '') + c + '.png)'; },
   busImg(c, open) { return 'art/' + (this.opts.colorMarks ? 'mark/' : '') + 'bus-td' + (open ? '-open' : '') + this.busSuffix(c) + '.png'; },
   // одноцветная остановка: цвет её пассажиров (для уровней без смешанных очередей)
   paxColor(stop) { return stopPlan(this.curMap, stop)[0]; },
-  // на уровне пассажиры нескольких цветов: у каждого свой цвет, очереди смешанные
-  get mixed() { return isColorLevel(this.curMap); },
+  // у каждого пассажира своя запись в очереди (цвет, характер): уровни с цветами или с пожилыми и торопыгами
+  get mixed() { return isColorLevel(this.curMap) || hasTraits(this.curMap); },
+  // на уровне пассажиры нескольких цветов
+  get colorful() { return isColorLevel(this.curMap); },
   // основной цвет автобуса (по нему выбирается картинка)
-  get busColor() { return this.mixed ? ((this.state.g && this.state.g.busCol) || busColorsOf(this.curMap)[0]) : (this.curMap.busColor || 'yellow'); },
-  // все цвета, которых берёт автобус. Сейчас один; задел для перекраски в гараже в несколько цветов
-  get busCols() { return [this.busColor]; },
+  get busColor() { return this.colorful ? ((this.state.g && this.state.g.busCol) || busColorsOf(this.curMap)[0]) : (this.curMap.busColor || 'yellow'); },
+  // все цвета, которых берёт автобус: основной и дополнительные («Цветной кузов» из гаража)
+  get busCols() {
+    const g = this.state.g, c = this.busColor;
+    return this.colorful && g && Array.isArray(g.busCols) && g.busCols[0] === c ? g.busCols : [c];
+  },
+  // сколько цветов у автобуса на цветных уровнях (купленный «Цветной кузов»)
+  multiN() { return multiCount(this.garage().duo); },
+  // цвета рейса: основной + дополнительные, кого больше ждёт
+  tripCols(main, left, cols) { return tripColors(main, left, cols, this.multiN()); },
   // этот пассажир сядет в текущий автобус
   canTake(c) { return canBoard(this.busCols, c); },
   busSuffix(c) { return busSuffixOf(c); },
@@ -30,13 +41,16 @@ export default {
     for (const c of pool) { r -= Math.max(1, left[c] || 0); if (r <= 0) return c; }
     return pool[pool.length - 1];
   },
+  // сколько длится посадка этого пассажира: пожилые садятся дольше
+  stepFor(p) { return Math.round(this.STEP_MS * boardMul(p)); },
   // остановки уровня, на которых появляются пассажиры
   spawnStops(m) { return STOP_KEYS.filter(st => m.spawn && m.spawn[st]); },
   initColors(level, crowd) {
     const m = this.map(level);
-    if (!isColorLevel(m)) return { leftCol: {}, busCol: null, nextCol: null, cargo: {} };
+    if (!isColorLevel(m)) return { leftCol: {}, busCol: null, busCols: null, nextCol: null, cargo: {} };
     const left = countByColor(m, this.spawnStops(m), crowd), cols = busColorsOf(m);
-    return { leftCol: left, busCol: this.pickColor(left, cols), nextCol: this.pickColor(left, cols), cargo: {} };
+    const bc = this.pickColor(left, cols);
+    return { leftCol: left, busCol: bc, busCols: this.tripCols(bc, left, cols), nextCol: this.pickColor(left, cols), cargo: {} };
   },
   // people leave their house one by one and walk the footpath to the platform
   spawnTick() {
@@ -52,11 +66,15 @@ export default {
       const wi = g.walkers.findIndex(w => !w.active);
       if (wi < 0) continue;
       this.nextSpawn[stop + g.runId] = now + sp.every;
-      const k = g['spawned' + U];
+      // сначала выходят обиженные торопыги, которые уже отдохнули дома; новые — после них
+      const back = g['back' + U] || [], ret = back.length && back[0].ready <= this.actNow() ? back[0] : null;
+      if (!ret && g['pend' + U] <= back.length) continue;
+      const k = ret ? ret.k : g['spawned' + U];
+      const trait = ret ? ret.trait : traitAt(this.curMap, stop, k);
       const pts = this.walkPts(stop, g['wait' + U] + g['fly' + U], k);
       const path = pts.map((p, i) => (i ? 'L' : 'M') + p[0] + ' ' + p[1]).join(' ');
       let len = 0; for (let i = 1; i < pts.length; i++) len += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
-      const dur = sp.speed ? Math.round(len / sp.speed * 1000) : sp.walk;
+      const dur = Math.round((sp.speed ? len / sp.speed * 1000 : sp.walk) / (trait === 'old' ? OLD_WALK : 1));
       // время на «зебре»: автобус уступит; а если автобус уже едет через переход — человек подождёт дома
       const wins = this.zebraRects().map(r => spanIn(pts, r)).filter(Boolean)
         .map(z => ({ from: now + z[0] / len * dur, to: now + z[1] / len * dur, runId: g.runId }));
@@ -64,11 +82,12 @@ export default {
       const rects = this.zebraRects();
       if (rects.some(r => { const z = spanIn(pts, r); return z && this.carOnZebra(r, now + z[0] / len * dur, now + z[1] / len * dur); })) continue;
       this.zWin = (this.zWin || []).concat(wins);
-      const col = paxColorAt(this.curMap, stop, k);
-      const w = { active: true, gen: g.walkers[wi].gen + 1, stop, path, dur, c: col };
+      const col = ret ? ret.c : paxColorAt(this.curMap, stop, k);
+      const w = { active: true, gen: g.walkers[wi].gen + 1, stop, path, dur, c: col, trait, k };
       const walkers = g.walkers.slice(); walkers[wi] = w;
       const runId = g.runId, gen = w.gen;
-      this.setState({ g: Object.assign({}, g, { walkers, ['pend' + U]: g['pend' + U] - 1, ['spawned' + U]: k + 1, ['fly' + U]: g['fly' + U] + 1 }) });
+      this.setState({ g: Object.assign({}, g, { walkers, ['pend' + U]: g['pend' + U] - 1, ['fly' + U]: g['fly' + U] + 1,
+        ...(ret ? { ['back' + U]: back.slice(1) } : { ['spawned' + U]: k + 1 }) }) });
       setTimeout(() => this.walkerArrived(wi, runId, gen, stop), dur);
       return; // one spawn per tick keeps state updates simple
     }
@@ -84,7 +103,7 @@ export default {
         const sp = this.curMap.spawn, q = (g['q' + U] || []).slice(), total = sp.cap + (sp.pathCap || 0);
         const used = new Set(q.map(p => p.slot));
         let slot = 0; while (used.has(slot) && slot < total) slot++;
-        q.push({ id: g.pid || 1, c: who.c, slot });
+        q.push({ id: g.pid || 1, c: who.c, slot, trait: who.trait || null, k: who.k, at: who.trait === 'hurry' ? this.actNow() : null });
         Object.assign(upd, { ['q' + U]: q, ['wait' + U]: q.length, pid: (g.pid || 1) + 1 });
         return { g: Object.assign({}, g, upd) };
       }
@@ -97,6 +116,40 @@ export default {
       } else upd['wait' + U] = g['wait' + U] + 1;
       return { g: Object.assign({}, g, upd) };
     }, () => { if (this.mixed) this.boardMore(); });
+  },
+  // торопыга, который ждал слишком долго, уходит домой (по одному за раз)
+  patienceTick() {
+    const g = this.state.g, sp = this.curMap.spawn;
+    if (!g || !sp || !this.mixed || g.status !== 'play' || this.paused(g)) return;
+    const now = this.actNow();
+    for (const stop of STOP_KEYS) {
+      const U = stop.toUpperCase(), q = g['q' + U] || [];
+      const i = q.findIndex(p => p.id !== g.boardId && patienceLeft(this.curMap, p, now) === 0);
+      if (i < 0) continue;
+      const wi = g.walkers.findIndex(w => !w.active);
+      if (wi < 0) return;
+      const who = q[i], pts = this.walkPts(stop, i, who.k).slice().reverse();
+      let len = 0; for (let j = 1; j < pts.length; j++) len += Math.hypot(pts[j][0] - pts[j - 1][0], pts[j][1] - pts[j - 1][1]);
+      const dur = Math.round(sp.speed ? len / sp.speed * 1000 : sp.walk);
+      const path = pts.map((p, j) => (j ? 'L' : 'M') + p[0] + ' ' + p[1]).join(' ');
+      const w = { active: true, gen: g.walkers[wi].gen + 1, stop, path, dur, c: who.c, trait: who.trait, k: who.k, home: true };
+      const walkers = g.walkers.slice(); walkers[wi] = w;
+      const rest = q.filter(p => p.id !== who.id), runId = g.runId, gen = w.gen;
+      this.setState({ g: Object.assign({}, g, { walkers, ['q' + U]: rest, ['wait' + U]: rest.length, gone: (g.gone || 0) + 1 }) });
+      setTimeout(() => this.walkerHome(wi, runId, gen, stop), dur);
+      return;
+    }
+  },
+  // обиженный дошёл до дома: через несколько секунд он снова выйдет на остановку
+  walkerHome(wi, runId, gen, stop) {
+    this.setState(s => {
+      const g = s.g;
+      if (!g || g.runId !== runId || !g.walkers[wi] || g.walkers[wi].gen !== gen) return null;
+      const U = stop.toUpperCase(), who = g.walkers[wi], walkers = g.walkers.slice();
+      walkers[wi] = { active: false, gen };
+      const back = (g['back' + U] || []).concat([{ c: who.c, trait: who.trait, k: who.k, ready: this.actNow() + COMEBACK_MS }]);
+      return { g: Object.assign({}, g, { walkers, ['back' + U]: back, ['pend' + U]: g['pend' + U] + 1 }) };
+    });
   },
   footPath(stop) {
     const sp = this.curMap.spawn; if (!sp || !sp[stop] || !sp[stop].via) return 'M0 0';
@@ -140,7 +193,7 @@ export default {
       const mine = (g['q' + stop.toUpperCase()] || []).filter(p => this.canTake(p.c));
       if (!mine.length || g.bus.load >= this.cap) return;
       this.stopT('boardTimer');
-      this.boardTimer = this.after('boardTimer', () => { this.boardTimer = null; this.board(); }, this.STEP_MS);
+      this.boardTimer = this.after('boardTimer', () => { this.boardTimer = null; this.board(); }, this.stepFor(mine[0]));
       this.setState({ g: Object.assign({}, g, { waiting: false, boarding: stop, boardN: 1, boardDelay: 0, boardId: mine[0].id }) });
       return;
     }
@@ -211,13 +264,16 @@ export default {
       const boarding = occupied && g.boarding === stop && e.p.id === g.boardId;
       // пустое место ждёт там, где встанет следующий пришедший
       const pos = this.qPos(stop, occupied ? Math.min(e.i, total - 1) : Math.min(people.length, total - 1)), px = pos[0], py = pos[1];
-      const spr = this.paxImg(occupied ? e.p.c : 'yellow');
-      const o = {};
+      const spr = this.paxImg(occupied ? e.p.c : 'yellow', occupied && e.p.trait === 'old');
+      const step = occupied ? this.stepFor(e.p) : this.STEP_MS;
+      // торопыга: кольцо терпения над головой (CSS-анимация длиной в его терпение, на паузе стоит)
+      const hurry = occupied && !boarding && e.p.trait === 'hurry';
+      const o = { ringKey: hurry ? e.p.id : 0, ringOn: hurry, ringDur: patienceOf(this.curMap) + 's', ringPlay: this.paused(g) || g.status !== 'play' ? 'paused' : 'running' };
       for (let k = 1; k <= 8; k++) { o['f' + k] = spr; o['wn' + k] = 'none'; }
       list.push(Object.assign(o, {
         idle: spr, back: spr, left: px + 'px', top: py + 'px', opIdle: occupied ? 1 : 0, backName: 'none',
         trans: boarding
-          ? 'transform ' + (this.STEP_MS * 0.85 / 1000).toFixed(2) + 's ease-in ' + bd + 's,opacity .12s ease ' + (bd + this.STEP_MS * 0.7 / 1000).toFixed(2) + 's'
+          ? 'transform ' + (step * 0.85 / 1000).toFixed(2) + 's ease-in ' + bd + 's,opacity .12s ease ' + (bd + step * 0.7 / 1000).toFixed(2) + 's'
           : (occupied ? 'left .2s ease-out,top .2s ease-out' : 'none'),
         arriveName: 'none', arriveDelay: '0s', sx: '0px', sy: '0px', walkDelay: '0s',
         tx: boarding && door ? Math.round(door[0] - px - 5) + 'px' : '0px',

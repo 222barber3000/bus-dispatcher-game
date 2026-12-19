@@ -53,7 +53,10 @@ export default function Hud({ g }) {
                 СЛЕДУЮЩИЙ
               </div>
               <div style={{ display: "flex", alignItems: "center", gap: "4px", height: "11px" }}>
-                <img src={g?.nextImg} style={{ width: "22px" }} />
+                <div style={{ position: "relative", width: "22px" }}>
+                  <img src={g?.nextImg} style={{ width: "22px", display: "block" }} />
+                  {g?.nextOverlay ? <div style={{ position: "absolute", inset: "0", background: g.nextOverlay, WebkitMaskImage: `url(${g.nextImg})`, maskImage: `url(${g.nextImg})`, WebkitMaskSize: "100% 100%", maskSize: "100% 100%" }}></div> : null}
+                </div>
               </div>
             </div>
           </>

@@ -3,6 +3,7 @@
 import './pseudo.css';
 import MapLayer from './scene/MapLayer.jsx';
 import Stops from './scene/Stops.jsx';
+import Terminals from './scene/Terminals.jsx';
 import RouteControls from './scene/RouteControls.jsx';
 import CityLife from './scene/CityLife.jsx';
 import Tutorial from './scene/Tutorial.jsx';
@@ -29,6 +30,7 @@ export default function GameView({ g }) {
       <Stage sceneStyle={{ background: "linear-gradient(#cfe0c6 0%,#c2d4a8 100%)" }}>
         <MapLayer g={g} />
         <Stops g={g} />
+        <Terminals g={g} />
         <RouteControls g={g} />
         <CityLife g={g} />
         <Tutorial g={g} />
