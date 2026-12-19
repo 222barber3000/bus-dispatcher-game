@@ -3,7 +3,7 @@
 //   sfx    — эффекты (ZzFX-звуки из sfx.js и короткие файлы),
 //   city   — звуки улицы на уровне (свои у каждого мира, ambience.js); громкость — от ползунка «Звуки».
 // Браузер не даёт играть звук до первого нажатия, поэтому контекст создаётся
-// и «будится» по первому клику (unlock вызывается сам).
+// и «будится» по нажатию (unlock вызывается сам, подробности — у функции unlock).
 import { ZZFX } from './zzfx.js';
 import { SFX, JINGLES } from './sfx.js';
 import { createMusic } from './music.js';
@@ -46,16 +46,36 @@ function applyVolumes(fade = FADE) {
   set(bus.city, settings.city * settings.sfx);
 }
 
+// iPhone (Safari и Chrome — оба на движке WebKit) будит звук только по «настоящему» нажатию:
+// касание засчитывается при отпускании пальца (touchend / pointerup / click), а не при
+// pointerdown. Поэтому слушаем все эти события и не снимаем слушатели, пока звук не заиграет.
+// Ещё iOS ставит звук на паузу при сворачивании или звонке (состояние 'interrupted') —
+// тогда следующее касание снова его будит.
 export function unlock() {
   const c = ensure();
-  if (c && c.state === 'suspended') c.resume();
-  if (c && musicWanted) startGenMusic();
-  if (c && ambWanted) startAmbience();
+  if (!c) return;
+  if (c.state !== 'running') {
+    // короткий беззвучный буфер, запущенный прямо из касания, — старый надёжный способ разбудить iOS
+    try { const b = c.createBuffer(1, 1, 22050), s = c.createBufferSource(); s.buffer = b; s.connect(c.destination); s.start(0); } catch (e) { /* не страшно */ }
+    const p = c.resume && c.resume();
+    if (p && p.then) p.then(startWanted, () => {}); else startWanted();
+  } else startWanted();
+}
+function startWanted() {
+  if (!ctx || ctx.state !== 'running') return;
+  if (musicWanted) startGenMusic();
+  if (ambWanted) startAmbience();
 }
 if (typeof window !== 'undefined') {
-  const once = () => { unlock(); window.removeEventListener('pointerdown', once); window.removeEventListener('keydown', once); };
-  window.addEventListener('pointerdown', once);
-  window.addEventListener('keydown', once);
+  // на iPhone веб-звук по умолчанию идёт как «звук окружения» и молчит при беззвучном
+  // режиме; 'playback' — как у видео: играет всегда (iOS 17+)
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { /* старый браузер */ }
+  const wake = () => { if (!ctx || ctx.state !== 'running') unlock(); };
+  for (const ev of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'])
+    window.addEventListener(ev, wake, { capture: true, passive: true });
+  if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && ctx && ctx.state !== 'running') ctx.resume().then(startWanted, () => {});
+  });
 }
 
 // громкости каналов 0..1 и общее выключение звука
