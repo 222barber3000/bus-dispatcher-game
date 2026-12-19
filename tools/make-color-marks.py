@@ -8,7 +8,7 @@ from PIL import Image, ImageDraw
 ART = Path('public/art')
 OUT = ART / 'mark'
 SHAPE = {'yellow': 'circle', 'red': 'triangle', 'blue': 'square', 'green': 'diamond', 'purple': 'star'}
-BUS = {'yellow': '', 'red': '-red', 'blue': '-blue'}
+BUS = {'yellow': '', 'red': '-red', 'blue': '-blue', 'green': '-green'}
 
 
 def poly(shape, cx, cy, r):

@@ -14,8 +14,10 @@ export default {
   terminalVals(g) {
     return terminalsOf(this.curMap).map(t => {
       const c = t.colors[0];
-      return { id: t.id, x: t.sign[0], y: t.sign[1], arrow: t.arrow, hex: hexOf(c), ink: (PALETTE[c] || {}).ink || '#fff',
-        img: this.paxImg(c), on: g.status === 'play' && t.colors.some(x => this.busCols.includes(x)) };
+      // конечная на два цвета: табличка пополам и два значка пассажиров
+      const bg = t.colors.length > 1 ? 'linear-gradient(90deg,' + t.colors.map((x, i) => hexOf(x) + ' ' + (i * 100 / t.colors.length) + '% ' + ((i + 1) * 100 / t.colors.length) + '%').join(',') + ')' : hexOf(c);
+      return { id: t.id, x: t.sign[0], y: t.sign[1], arrow: t.arrow, hex: hexOf(c), bg, ink: t.colors.length > 1 ? '#fff' : (PALETTE[c] || {}).ink || '#fff',
+        img: this.paxImg(c), imgs: t.colors.map(x => this.paxImg(x)), on: g.status === 'play' && t.colors.some(x => this.busCols.includes(x)) };
     });
   },
   // счётчики цветов на табличке остановки: [{ img, hex, n, on }], пусто на одноцветных уровнях
@@ -96,6 +98,7 @@ export default {
       arrowDownY: this.curMap.arrowDown ? this.curMap.arrowDown[1] : (this.curMap.arrow[2]),
       bgUrl: this.curMap.bg ? 'url(' + this.curMap.bg + ')' : 'none',
       grassUrl: this.curMap.grid ? 'url(art/kit/grass.webp)' : 'none',
+      nightOn: !!this.curMap.night,
       mapTiles: this.curMap.tiles || [],
       cars: carList,
       coins: this.coinsTotal(), coinPopN: g.coinPop ? g.coinPop.n : 0, coinAnim: g.coinPop ? 'coinpop' + (g.coinPop.k % 2) : 'none',

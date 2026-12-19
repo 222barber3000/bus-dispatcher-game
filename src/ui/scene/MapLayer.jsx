@@ -1,4 +1,4 @@
-// Фон карты, плитки дороги и декора, стоп-линии.
+// Фон карты, плитки дороги и декора, стоп-линии, ночной слой.
 import { Fragment } from 'react';
 import { str, each } from '../helpers.js';
 
@@ -20,6 +20,8 @@ export default function MapLayer({ g }) {
         <img src="art/stopline.png" style={{ position: "absolute", left: "0", top: "-3px", width: "48px" }} />
         <img src="art/stopline-active.png" style={{ position: "absolute", left: "0", top: "-3px", width: "48px", opacity: g?.slB, transition: "opacity .2s" }} />
       </div>
+      {/* ночная карта (map.night): тёмно-синий слой поверх дорог и домов, под машинами и людьми */}
+      {g?.nightOn ? <div data-night="1" style={{ position: "absolute", left: "0", top: "0", width: "844px", height: "390px", background: "rgba(24,36,92,.5)", mixBlendMode: "multiply", pointerEvents: "none" }}></div> : null}
     </>
   );
 }

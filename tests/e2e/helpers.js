@@ -3,15 +3,12 @@
 // читают состояние (где автобус, идёт ли время), а нажимают на кнопки как игрок: пальцем по экрану.
 import { expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
+import { LEVELS as ALL_LEVELS } from '../../src/levels/index.js';
 
 const FONTS = new URL('./fonts/', import.meta.url);
 
-export const LEVELS = [
-  { n: 1, name: 'Спальный район', goal: '0 / 16 пас.' },
-  { n: 2, name: 'Заводская окраина', goal: '0 / 30 пас.' },
-  { n: 3, name: 'Старый центр', goal: '0 / 60 пас.' },
-  { n: 4, name: 'Рынок', goal: '0 / 45 пас.' },
-];
+// все построенные уровни игры: новый уровень из src/levels сам попадает во все браузерные проверки
+export const LEVELS = ALL_LEVELS.map(l => ({ n: l.n, name: l.name, goal: `0 / ${l.crowd * (l.stops || 2)} пас.` }));
 
 // Корпус автобуса для проверки «на дороге»: от точки маршрута 20 px назад и 10 px вперёд,
 // по 5 px в обе стороны от середины полосы. Это сам кузов, без зеркал и тени
@@ -25,7 +22,7 @@ export const MAX_OFF_ROAD = 0.15;
 export const MAX_CURB_GAP = 12;
 
 /** Открыть игру: все уровни открыты, ошибки страницы собираются в список. */
-export async function openGame(page, { unlocked = 4, opts } = {}) {
+export async function openGame(page, { unlocked = LEVELS.length, opts } = {}) {
   const errors = [];
   page.on('pageerror', e => errors.push('JS: ' + e.message));
   page.on('console', m => { if (m.type() === 'error' && !m.text().startsWith('Failed to load resource')) errors.push('console: ' + m.text()); });

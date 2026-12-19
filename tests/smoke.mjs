@@ -1,16 +1,13 @@
-// Быстрая проверка: игра открывается, все 4 уровня запускаются, нет ошибок.
+// Быстрая проверка: игра открывается, все уровни запускаются, нет ошибок.
 // Запуск: npm run smoke  (один раз перед этим: npx playwright install chromium)
 // Скриншоты кладутся в test-results/.
 import { createServer } from 'vite';
 import { chromium } from 'playwright';
 import { mkdirSync } from 'node:fs';
+import { LEVELS as ALL_LEVELS } from '../src/levels/index.js';
 
-const LEVELS = [
-  { name: 'Спальный район', goal: '0 / 16 пас.' },
-  { name: 'Заводская окраина', goal: '0 / 30 пас.' },
-  { name: 'Старый центр', goal: '0 / 60 пас.' },
-  { name: 'Рынок', goal: '0 / 45 пас.' },
-];
+// все построенные уровни (src/levels): цель на панели — пассажиры × остановки
+const LEVELS = ALL_LEVELS.map(l => ({ name: l.name, goal: `0 / ${l.crowd * (l.stops || 2)} пас.` }));
 const url = process.argv[2];
 const out = process.argv[3] || 'test-results/smoke';
 mkdirSync('test-results', { recursive: true });
@@ -30,7 +27,7 @@ page.on('requestfailed', r => { if (!/fonts\.(googleapis|gstatic)/.test(r.url())
 // шрифты Google не нужны для проверки и могут быть недоступны
 await page.route(/fonts\.(googleapis|gstatic)/, r => r.abort());
 // открыть все уровни
-await page.addInitScript(() => localStorage.setItem('busdisp.unlocked', '4'));
+await page.addInitScript(n => localStorage.setItem('busdisp.unlocked', String(n)), ALL_LEVELS.length);
 
 let failed = false;
 try {

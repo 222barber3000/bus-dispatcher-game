@@ -14,12 +14,13 @@
 //     пассажиры её цветов (unloadAt), остальные остаются в автобусе и едут на второй круг.
 
 // Палитра: подпись, цвет на экране, фигура для режима «Значки цветов», суффикс картинки автобуса.
-// Картинки автобусов есть для жёлтого, красного и синего (public/art/bus-td*.png).
+// Картинки автобусов есть для жёлтого, красного, синего и зелёного (public/art/bus-td*.png;
+// зелёный перекрашен из синего: tools/make-green-bus.py).
 export const PALETTE = {
   yellow: { name: 'жёлтый', hex: '#f2c14e', ink: '#8a6410', shape: 'circle', bus: '' },
   red: { name: 'красный', hex: '#e8524a', ink: '#ffffff', shape: 'triangle', bus: '-red' },
   blue: { name: 'синий', hex: '#3d8fe0', ink: '#ffffff', shape: 'square', bus: '-blue' },
-  green: { name: 'зелёный', hex: '#45b864', ink: '#ffffff', shape: 'diamond', bus: null },
+  green: { name: 'зелёный', hex: '#45b864', ink: '#ffffff', shape: 'diamond', bus: '-green' },
   purple: { name: 'фиолетовый', hex: '#9b5de5', ink: '#ffffff', shape: 'star', bus: null },
 };
 export const DEFAULT_COLOR = 'yellow';
