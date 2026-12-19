@@ -1,0 +1,73 @@
+// Нажатия пальцем: пауза через меню, сбор бонусной монеты, выбор маршрута стрелкой.
+import { test, expect } from '@playwright/test';
+import { openGame, startLevel, gameState, tap } from './helpers.js';
+
+test('меню ставит игру на паузу: время и автобус стоят, после закрытия едут дальше', async ({ page }) => {
+  const errors = await openGame(page);
+  await startLevel(page, 2);
+  // дождаться, пока автобус поедет
+  await page.waitForFunction(() => window.__game.state.g.moving && window.__game.visDist() > 60, null, { timeout: 15_000 });
+  await tap(page, page.getByText('УРОВНИ', { exact: true }));
+  await expect.poll(async () => (await gameState(page)).menuOpen).toBe(true);
+  const a = await gameState(page);
+  await page.waitForTimeout(2500);
+  const b = await gameState(page);
+  expect(b.timeLeft, 'время на паузе не идёт').toBe(a.timeLeft);
+  expect(Math.abs(b.dist - a.dist), 'автобус на паузе стоит').toBeLessThan(0.5);
+  await tap(page, page.getByLabel('Назад').first());
+  await expect.poll(async () => (await gameState(page)).menuOpen).toBe(false);
+  // после закрытия меню автобус едет дальше, а время снова идёт
+  await expect.poll(async () => (await gameState(page)).dist, { timeout: 5000 }).toBeGreaterThan(b.dist + 5);
+  await expect.poll(async () => (await gameState(page)).timeLeft, { timeout: 4000 }).toBeLessThan(b.timeLeft);
+  expect(errors).toEqual([]);
+});
+
+test('бонусную монету забирают нажатием пальцем', async ({ page }) => {
+  const errors = await openGame(page);
+  await startLevel(page, 2);
+  // монета появляется не раньше 15 с от старта: сдвигаем её часы, чтобы не ждать
+  await page.evaluate(() => { const G = window.__game; G.bonusTick(); G._bT = G._bNext - 300; });
+  const coin = page.locator('[data-bonus-tap]');
+  await expect(coin).toBeVisible({ timeout: 5000 });
+  const before = await gameState(page);
+  const value = before.bonus.big ? 75 : 25;
+  await tap(page, coin);
+  await expect(coin).toHaveCount(0);
+  const after = await gameState(page);
+  expect(after.bonusGot).toBe(1);
+  expect(after.coinsRun).toBe(before.coinsRun + value);
+  // монета летит в счётчик с подписью «+25» (или «+75»)
+  await expect(page.locator('.bonus-plus')).toHaveText('+' + value);
+  expect(errors).toEqual([]);
+});
+
+test('на паузе монету забрать нельзя', async ({ page }) => {
+  await openGame(page);
+  await startLevel(page, 2);
+  await page.evaluate(() => { const G = window.__game; G.bonusTick(); G._bT = G._bNext - 300; });
+  const coin = page.locator('[data-bonus-tap]');
+  await expect(coin).toBeVisible({ timeout: 5000 });
+  const box = await coin.boundingBox();
+  await tap(page, page.getByText('УРОВНИ', { exact: true }));
+  await expect.poll(async () => (await gameState(page)).menuOpen).toBe(true);
+  await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+  const s = await gameState(page);
+  expect(s.bonusGot).toBe(0);
+  expect(s.coinsRun).toBe(0);
+});
+
+test('стрелка у перекрёстка отправляет автобус по выбранному маршруту', async ({ page }) => {
+  const errors = await openGame(page);
+  await startLevel(page, 2);
+  // автобус подъезжает к перекрёстку и ждёт выбора
+  await page.waitForFunction(() => { const g = window.__game.state.g; return g.waiting && g.bus.node === 'j1'; }, null, { timeout: 15_000 });
+  const arrows = page.locator('.stage-scene .press-1:visible');
+  await expect(arrows.first()).toBeVisible();
+  // нижняя стрелка: к южной остановке
+  const boxes = await arrows.evaluateAll(els => els.map(e => e.getBoundingClientRect().top));
+  const lowest = boxes.indexOf(Math.max(...boxes));
+  await tap(page, arrows.nth(lowest));
+  await expect.poll(async () => (await gameState(page)).node, { timeout: 10_000 }).toBe('b');
+  expect((await gameState(page)).dir).toBe('down');
+  expect(errors).toEqual([]);
+});
