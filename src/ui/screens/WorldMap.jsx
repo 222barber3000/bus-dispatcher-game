@@ -3,6 +3,7 @@
 // Миры и дороги описаны в src/game/worlds.js, значения готовит src/game/parts/world.js.
 import { BackIcon, Stars } from '../icons.jsx';
 import { show, each } from '../helpers.js';
+import SideBus from '../SideBus.jsx';
 
 // плавная дуга между двумя точками
 const arc = ([x1, y1], [x2, y2]) => `M${x1} ${y1} Q${(x1 + x2) / 2} ${(y1 + y2) / 2 + 45} ${x2} ${y2}`;
@@ -28,7 +29,7 @@ export default function WorldMap({ g }) {
         <div key={i} data-world-node={i} style={{ position: "absolute", left: w.x - 62 + "px", top: w.y - 40 + "px", width: "124px", display: "flex", flexDirection: "column", alignItems: "center", gap: "5px", opacity: w.soon ? 0.8 : 1 }}>
           <div style={{ position: "relative", width: "70px", height: "70px", borderRadius: "50%", background: "#fff", border: `4px solid ${w.color}`, display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 4px 0 rgba(0,0,0,.08)" }}>
             <img src={w.icon} alt="" style={{ width: "52px", filter: w.soon ? `grayscale(.7) ${w.filter === 'none' ? '' : w.filter}` : w.filter }} />
-            {w.here ? <img src="art/bus-td.png" alt="" data-world-here="1" style={{ position: "absolute", left: "44px", top: "-10px", width: "40px", height: "19px" }} /> : null}
+            {w.here ? <SideBus pic={g.busPic} width={58} data-world-here="1" style={{ position: "absolute", left: "36px", bottom: "50px" }} /> : null}
           </div>
           <div style={{ font: "800 11.5px/1 Unbounded", color: "#1b241d", whiteSpace: "nowrap" }}>{show(w.name)}</div>
           <div style={{ font: "700 8.5px/1 Onest", color: w.soon ? "#a8a294" : w.color, whiteSpace: "nowrap" }}>{show(w.sub)}</div>

@@ -46,6 +46,7 @@ export default {
     const nextRoad = ROADS.find(r => !roads[r.id] || WORLDS[r.to].soon) || ROADS[ROADS.length - 1];
     return {
       worldOpen: !!g.worldOpen,
+      busPic: this.busPic(),
       menuTitle: WORLDS[here].menuTitle,
       driveOpen: !!g.driveOpen,
       driveSeed: g.driveSeed || 1,
