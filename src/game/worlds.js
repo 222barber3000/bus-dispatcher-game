@@ -8,26 +8,27 @@
 //
 // Как добавить мир: допишите его в WORLDS (порядок = порядок открытия), укажите тему и звук.
 // music.menu и music.levels — имена треков из src/audio/music.js (TRACKS);
-// music.every — сколько уровней подряд играет один трек; horns — гудки машин в пробке (JINGLES в sfx.js).
+// music.every — сколько уровней подряд играет один трек; horns — гудки машин в пробке (JINGLES в sfx.js);
+// ambience — звуки улицы на уровне (AMBIENCE в src/audio/ambience.js).
 export const PER_WORLD = 10;
 
 export const WORLDS = [
   { id: 'city', name: 'Город', menuTitle: 'Маршруты города', about: 'Спальные районы, окраины и рынок',
     theme: { accent: '#3f9b5c', icon: 'art/kit/house_red.webp' }, at: [125, 210],
-    music: { menu: 'depot', levels: ['morning', 'rush', 'evening'], every: 3 },
+    music: { menu: 'depot', levels: ['morning', 'rush', 'evening'], every: 3 }, ambience: 'city',
     horns: ['hornCar', 'hornBeep', 'hornTruck', 'hornAngry'] },
   { id: 'night', name: 'Ночной город', menuTitle: 'Ночные маршруты', about: 'Фонари, ночные рейсы и пустые улицы', soon: true,
     theme: { accent: '#3d5a9e', icon: 'art/kit/house_blue.webp', filter: 'brightness(.7) saturate(1.3) hue-rotate(15deg)' }, at: [335, 115],
-    music: { menu: 'depot', levels: ['evening'], every: 10 },
-    horns: ['hornCar', 'hornBeep'] },
+    music: { menu: 'nightDepot', levels: ['midnight', 'neon'], every: 5 }, ambience: 'night',
+    horns: ['hornCar', 'hornMoped'] },
   { id: 'village', name: 'Деревня', menuTitle: 'Деревенские маршруты', about: 'Просёлки, мосты и остановки у полей', soon: true,
     theme: { accent: '#c98f1c', icon: 'art/kit/house_green.webp' }, at: [545, 210],
-    music: { menu: 'depot', levels: ['morning'], every: 10 },
-    horns: ['hornTruck', 'hornBeep'] },
+    music: { menu: 'farm', levels: ['fields', 'harvest'], every: 5 }, ambience: 'village',
+    horns: ['hornTractor', 'hornTruck', 'hornBeep'] },
   { id: 'mega', name: 'Мегаполис', menuTitle: 'Маршруты мегаполиса', about: 'Пробки, развязки и толпы пассажиров', soon: true,
     theme: { accent: '#9b5de5', icon: 'art/kit/house_shop.webp' }, at: [740, 115],
-    music: { menu: 'depot', levels: ['rush'], every: 10 },
-    horns: ['hornAngry', 'hornCar', 'hornTruck'] },
+    music: { menu: 'tower', levels: ['metro', 'skyline'], every: 5 }, ambience: 'mega',
+    horns: ['hornAngry', 'hornTaxi', 'hornCar', 'hornTruck'] },
 ];
 
 // номер мира (с 0) по номеру уровня

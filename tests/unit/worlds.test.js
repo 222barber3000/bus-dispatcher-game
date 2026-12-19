@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { WORLDS, ROADS, PER_WORLD, worldOf, worldIndexOf, levelsOf, levelInWorld, worldDone, worldTrack } from '../../src/game/worlds.js';
 import { TRACKS } from '../../src/audio/music.js';
 import { JINGLES } from '../../src/audio/sfx.js';
+import { AMBIENCE } from '../../src/audio/ambience.js';
 import GameLogic from '../../src/game/GameLogic.js';
 import { DEFAULT_PROPS } from '../../src/game/constants.js';
 import { ALL_NAMES } from '../../src/levels/index.js';
@@ -35,6 +36,19 @@ describe('миры', () => {
     }
     // в «Городе» как раньше: утро 1–3, час пик 4–6, вечер 7–10
     expect([1, 3, 4, 6, 7, 10].map(worldTrack)).toEqual(['morning', 'morning', 'rush', 'rush', 'evening', 'evening']);
+    // в остальных мирах: трек меняется на 6-м уровне мира
+    expect([11, 15, 16, 20].map(worldTrack)).toEqual(['midnight', 'midnight', 'neon', 'neon']);
+    expect([21, 26, 31, 40].map(worldTrack)).toEqual(['fields', 'harvest', 'metro', 'skyline']);
+  });
+
+  it('музыка, гудки и звуки улицы у каждого мира свои', () => {
+    const seen = new Set();
+    for (const w of WORLDS) {
+      for (const t of [w.music.menu, ...w.music.levels]) { expect(seen.has(t)).toBe(false); seen.add(t); }
+      expect(AMBIENCE[w.ambience]).toBeTruthy();
+    }
+    expect(new Set(WORLDS.map(w => w.ambience)).size).toBe(WORLDS.length);
+    expect(new Set(WORLDS.map(w => w.horns.join())).size).toBe(WORLDS.length);
   });
 
   it('дороги — между соседними мирами; открываются, когда пройден 10-й уровень', () => {

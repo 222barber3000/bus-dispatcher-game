@@ -1,12 +1,13 @@
 // Звук игры на Web Audio API. Три канала со своей громкостью:
 //   music  — фоновая музыка (громче в меню и гараже, тише на уровне),
 //   sfx    — эффекты (ZzFX-звуки из sfx.js и короткие файлы),
-//   city   — шум города на уровне.
+//   city   — звуки улицы на уровне (свои у каждого мира, ambience.js); громкость — от ползунка «Звуки».
 // Браузер не даёт играть звук до первого нажатия, поэтому контекст создаётся
 // и «будится» по первому клику (unlock вызывается сам).
 import { ZZFX } from './zzfx.js';
 import { SFX, JINGLES } from './sfx.js';
 import { createMusic } from './music.js';
+import { createAmbience } from './ambience.js';
 
 // громкость музыки по месту, где игрок (ТЗ, раздел «Фоновая музыка»)
 export const MUSIC_LEVEL = { menu: 0.7, level: 0.22, result: 0.12 };
@@ -42,13 +43,14 @@ function applyVolumes(fade = FADE) {
   set(master, settings.muted ? 0 : 1);
   set(bus.music, settings.music * (MUSIC_LEVEL[musicPlace] ?? 0.5));
   set(bus.sfx, settings.sfx * SFX_GAIN);
-  set(bus.city, settings.city);
+  set(bus.city, settings.city * settings.sfx);
 }
 
 export function unlock() {
   const c = ensure();
   if (c && c.state === 'suspended') c.resume();
   if (c && musicWanted) startGenMusic();
+  if (c && ambWanted) startAmbience();
 }
 if (typeof window !== 'undefined') {
   const once = () => { unlock(); window.removeEventListener('pointerdown', once); window.removeEventListener('keydown', once); };
@@ -126,4 +128,19 @@ export function setMusicPlace(place) {
   if (place === musicPlace) return;
   musicPlace = place;
   applyVolumes();
+}
+
+// звуки улицы на уровне: kind — имя из ambience.js (AMBIENCE) или null, чтобы затихли
+let amb = null, ambKind = null, ambWanted = null;
+export function setAmbience(kind) {
+  ambWanted = kind || null;
+  if (!ambWanted) { if (amb) { amb.dispose(); amb = null; ambKind = null; } return; }
+  const c = ensure();
+  if (c && c.state === 'running') startAmbience();
+}
+function startAmbience() {
+  if (amb && ambKind === ambWanted && amb.playing) return;
+  if (amb) amb.dispose();
+  amb = createAmbience(ctx, bus.city, ambWanted); ambKind = ambWanted;
+  amb.start();
 }
