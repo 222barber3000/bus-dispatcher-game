@@ -9,7 +9,7 @@ export default {
     if ((g.level || 1) === 2 && this.curMap.cars) return this.tutorial2(g, off);
     if ((g.level || 1) === 3) return this.tutorial3(g, off);
     if ((g.level || 1) === 4) return this.tutorial4(g, off);
-    if ((g.level || 1) !== 1 || g.status !== 'play' || g.menuOpen || g.titleOpen || g.settingsOpen || g.adminOpen) return off;
+    if ((g.level || 1) !== 1 || g.status !== 'play' || this.paused(g)) return off;
     if (g.bus.no > 2 || (g.bus.no === 2 && g.bus.node !== 'IN' && !(g.bus.node === 'j1' && g.moving))) return off;
     const atStop = g.bus.node === 'a';
     if (g.bus.no === 2) return { tutShow: true, tutRing: false, tutStep: '✓', tutText: 'Отлично! Едет следующий автобус — забери остальных.' };
@@ -22,7 +22,7 @@ export default {
   },
   // подсказки второго уровня: первые два автобуса учат поворотам через встречку
   tutorial2(g, off) {
-    if (g.status !== 'play' || g.menuOpen || g.titleOpen || g.settingsOpen || g.adminOpen) return off;
+    if (g.status !== 'play' || this.paused(g)) return off;
     const T = (step, text, danger, ring) => ({ tutShow: true, tutRing: !!ring, tutStep: step, tutText: text, tutBadge: danger ? '#e8524a' : '#f2c14e' });
     if (g.moving && g.hold && g.hold.at) return T('walk', 'На переходе пешеходы — автобус их пропускает.');
     if (g.bus.no > 2 || !g.waiting) return off;
@@ -47,7 +47,7 @@ export default {
   },
   // четвёртый уровень: третий цвет
   tutorial4(g, off) {
-    if (g.status !== 'play' || g.menuOpen || g.titleOpen || g.settingsOpen || g.adminOpen) return off;
+    if (g.status !== 'play' || this.paused(g)) return off;
     const T = (step, text, danger) => ({ tutShow: true, tutRing: false, tutStep: step, tutText: text, tutBadge: danger ? '#e8524a' : '#f2c14e' });
     // кто не видел подсказку о цветах на 3-м уровне — увидит её здесь; остальным — про новый, синий цвет
     const atFork = g.waiting && g.bus.node === 'j1';
@@ -62,7 +62,7 @@ export default {
   COLOR_TIP: 'Новое: пассажиры разных цветов! Автобус берёт только пассажиров своего цвета — сколько их ждёт, видно на табличке остановки. Следующий автобус — вверху слева.',
   // третий уровень: каждая новая ситуация объясняется один раз, при первой встрече
   tutorial3(g, off) {
-    if (g.status !== 'play' || g.menuOpen || g.titleOpen || g.settingsOpen || g.adminOpen) return off;
+    if (g.status !== 'play' || this.paused(g)) return off;
     const T = (step, text, danger) => ({ tutShow: true, tutRing: false, tutStep: step, tutText: text, tutBadge: danger ? '#e8524a' : '#f2c14e' });
     const TIPS = {
       colors: ['paint', this.COLOR_TIP],

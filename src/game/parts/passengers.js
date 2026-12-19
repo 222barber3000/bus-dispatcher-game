@@ -41,7 +41,7 @@ export default {
   // people leave their house one by one and walk the footpath to the platform
   spawnTick() {
     const g = this.state.g, sp = this.curMap.spawn;
-    if (!g || !sp || g.status !== 'play' || g.menuOpen || g.titleOpen || g.settingsOpen || g.adminOpen) return;
+    if (!g || !sp || g.status !== 'play' || this.paused(g)) return;
     const now = Date.now();
     this.nextSpawn = this.nextSpawn || {};
     for (const stop of ['a', 'b', 'c']) {

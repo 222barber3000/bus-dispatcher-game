@@ -13,6 +13,7 @@ export default {
     return this._unl;
   },
   saveUnlocked(n) {
+    n = Math.max(1, Math.min(n, this.LEVELS.length));   // открыть можно только уровни, у которых есть карта
     if (n === this.savedUnlocked()) return;
     this._unl = n;
     save.saveUnlocked(n);
