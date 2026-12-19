@@ -148,3 +148,23 @@ export const POSE_FN = `(G, route, d) => {
   const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
   return { p, dir: [(b[0] - a[0]) / l, (b[1] - a[1]) / l] };
 }`;
+
+/**
+ * Играть уровень ms миллисекунд, как игрок: когда автобус ждёт, нажать пальцем одну из кнопок на карте
+ * (стрелки, «вперёд», развилки), по очереди разные, чтобы проехать разные ветки. Красные кнопки
+ * (там сейчас едет машина) не нажимаем, чтобы не было аварии.
+ */
+export async function drive(page, ms) {
+  let turn = 0;
+  const end = Date.now() + ms;
+  while (Date.now() < end) {
+    const s = await gameState(page);
+    if (s.status !== 'play') break;
+    if (s.waiting) {
+      const safe = await page.evaluate(() => [...document.querySelectorAll('.stage-scene .press-1')]
+        .map((el, i) => ({ i, el })).filter(({ el }) => el.offsetParent && getComputedStyle(el.firstElementChild).opacity !== '1').map(c => c.i));
+      if (safe.length) await tap(page, page.locator('.stage-scene .press-1').nth(safe[turn++ % safe.length])).catch(() => {});
+    }
+    await page.waitForTimeout(150);
+  }
+}

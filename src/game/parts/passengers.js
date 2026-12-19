@@ -177,8 +177,12 @@ export default {
     const t = this.qPos(stop, i), end = [t[0] + 5, t[1] + 5];
     if (!cfg.pathQ || i < sp.cap) return [cfg.door].concat(cfg.via, [end]);
     const seg = this.pathPoint(cfg.pathQ, 6 + (i - sp.cap) * 11)[2];
-    // walk from the house back along the path only as far as the target spot
-    return [cfg.door].concat(cfg.pathQ.slice(seg + 1).reverse(), [end]);
+    // очередь на тропинке доходит до дома: идём от дома назад по тропинке только до своего места
+    const last = cfg.pathQ[cfg.pathQ.length - 1];
+    if (Math.hypot(last[0] - cfg.door[0], last[1] - cfg.door[1]) < 20) return [cfg.door].concat(cfg.pathQ.slice(seg + 1).reverse(), [end]);
+    // очередь короче дороги от дома (4-й уровень): сначала своей дорожкой через переход до платформы,
+    // потом вдоль очереди до своего места; иначе человек шёл бы к месту по прямой через проезжую часть
+    return [cfg.door].concat(cfg.via, cfg.pathQ.slice(1, seg + 1), [end]);
   },
   slotPos(q, idx) {
     const row = Math.floor(idx / q.perRow), col = idx % q.perRow;
