@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   PALETTE, paxColorAt, levelColorsOf, isColorLevel, busColorsOf, countByColor,
-  canBoard, destOf, addCargo, unloadAt, minTripsOf, hasBusArt, tripColors, stripesOf, hexOf,
+  canBoard, destOf, terminalOfRoute, addCargo, unloadAt, minTripsOf, hasBusArt, tripColors, stripesOf, hexOf,
 } from '../../src/game/colors.js';
 import GameLogic from '../../src/game/GameLogic.js';
 import { DEFAULT_PROPS } from '../../src/game/constants.js';
@@ -31,8 +31,12 @@ describe('цвета: правила', () => {
 
   it('конечные точки: по умолчанию тоннель, цветные — если заданы на карте', () => {
     expect(destOf({}, 'red')).toBe('OUT');
-    const m = { dests: { red: 'R' } };
+    const m = { terminals: [{ id: 'R', colors: ['red'], routes: ['up'] }] };
     expect(destOf(m, 'red')).toBe('R');
+    expect(destOf(m, 'blue')).toBe('OUT');
+    expect(terminalOfRoute(m, 'up')).toBe('R');
+    expect(terminalOfRoute(m, 'down')).toBe(null);
+    expect(terminalOfRoute({}, 'down')).toBe('OUT');
     const cargo = addCargo(addCargo({}, 'red', 2), 'blue');
     expect(unloadAt(m, 'R', cargo)).toEqual({ n: 2, off: { red: 2 }, stay: { blue: 1 } });
     expect(unloadAt({}, 'OUT', cargo).n).toBe(3);
@@ -86,5 +90,55 @@ describe('цвета: уровни', () => {
     expect(tripColors('red', {}, ['red', 'yellow'], 1)).toEqual(['red']);
     expect(stripesOf(['red'])).toBeNull();
     expect(stripesOf(['red', 'blue'])).toContain(hexOf('blue'));
+  });
+});
+
+describe('цветные конечные на 4-м уровне', () => {
+  // игра без экрана: состояние меняется сразу, таймеры не нужны
+  const play = () => {
+    const G = game();
+    G.__host = { setLogicState(u, cb) { const p = typeof u === 'function' ? u(G.state) : u; if (p) G.state = { ...G.state, ...p }; if (cb) cb(); }, forceUpdate() {} };
+    G.schedule = () => {};
+    return G;
+  };
+  const toOut = (G, route, cargo, busCol) => {
+    const load = Object.values(cargo).reduce((a, b) => a + b, 0);
+    G.state = { g: { ...G.newGame(4), titleOpen: false, busCol, nextCol: 'red', route, cargo, moving: true, bus: { node: 'OUT', load, no: 3 } } };
+    G.arrive();
+    return G.state.g;
+  };
+
+  it('у каждого цвета 4-го уровня есть конечная, и до неё можно доехать от каждой остановки с этим цветом', () => {
+    const G = game(), m = G.map(4);
+    for (const c of ['red', 'yellow', 'blue']) expect(destOf(m, c), c).not.toBe('OUT');
+    // от остановки к выезду: Северная — маршрут up, Южная — down или downLeft, Рынок — downLeft
+    const from = { a: ['up', 'upD'], b: ['down', 'downU', 'downD', 'downLeft', 'leftD'], c: ['downLeft', 'leftD'] };
+    for (const st of ['a', 'b', 'c']) for (const c of m.colors[st]) {
+      expect(from[st].some(r => terminalOfRoute(m, r) === destOf(m, c)), st + ' ' + c).toBe(true);
+    }
+  });
+
+  it('на своей конечной пассажиры выходят и приносят монеты', () => {
+    const g = toOut(play(), 'up', { red: 5 }, 'red');
+    expect(g.delivered).toBe(5);
+    expect(g.bus).toEqual({ node: 'IN', load: 0, no: 4 });
+    expect(g.again).toBe(false);
+  });
+
+  it('на чужой конечной пассажиры остаются, автобус того же цвета идёт на второй круг', () => {
+    const g = toOut(play(), 'upD', { red: 5 }, 'red');
+    expect(g.delivered).toBe(0);
+    expect(g.bus.load).toBe(5);
+    expect(g.cargo).toEqual({ red: 5 });
+    expect(g.busCol).toBe('red');
+    expect(g.again).toBe(true);
+  });
+
+  it('на уровнях без конечных все выходят в тоннеле, как раньше', () => {
+    const G = play();
+    G.state = { g: { ...G.newGame(3), titleOpen: false, route: 'mid', cargo: { red: 4 }, moving: true, bus: { node: 'OUT', load: 4, no: 2 } } };
+    G.arrive();
+    expect(G.state.g.delivered).toBe(4);
+    expect(G.state.g.bus.load).toBe(0);
   });
 });

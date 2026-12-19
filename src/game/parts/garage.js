@@ -59,7 +59,7 @@ export default {
   // раскраска на карте: только на уровнях без цветового правила (там цвет автобуса что-то значит)
   // На цветных уровнях вместо раскраски — полосы дополнительных цветов («Цветной кузов»).
   paintNow() {
-    if (!this.mixed) return paintOf(this.garage().paint);
+    if (!this.colorful) return paintOf(this.garage().paint);
     return Object.assign({}, paintOf('std'), { overlay: stripesOf(this.busCols) });
   },
   setGarageTab(tab) { play('click'); this.setState(s => ({ g: Object.assign({}, s.g, { garageTab: tab }) })); },

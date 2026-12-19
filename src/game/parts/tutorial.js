@@ -1,10 +1,32 @@
 // Подсказки обучения на уровнях 1–4.
 // Методы подключаются к GameLogic (см. GameLogic.js), внутри них this — это игра.
 import * as save from '../../storage/save.js';
+import { patienceLeft } from '../traits.js';
 
 export default {
-  // first-trip coaching: level 1 — the basics, level 2 — turns across oncoming traffic
+  // подсказка на экране: сначала подсказки уровня, а когда их нет — про пожилых и торопыг
   tutorial(g) {
+    const t = this.tutorialLevel(g);
+    return t.tutShow ? t : this.traitTip(g, t);
+  },
+  // пожилые и торопыги: каждая подсказка один раз, при первой встрече (на любом уровне)
+  traitTip(g, off) {
+    if (g.status !== 'play' || this.paused(g) || !this.mixed) { this._traitTip = null; return off; }
+    const T = (step, text, badge) => ({ tutShow: true, tutRing: false, tutStep: step, tutText: text, tutBadge: badge || '#f2c14e' });
+    const all = [].concat(g.qA || [], g.qB || [], g.qC || []), now = this.actNow();
+    const atStop = ['a', 'b', 'c', 'd'].includes(g.bus.node) && (g.boarding || g.waiting);
+    const oldBoarding = !!g.boarding && all.some(p => p.id === g.boardId && p.trait === 'old');
+    const hurryLow = all.some(p => { const l = patienceLeft(this.curMap, p, now); return l != null && l < 0.6; });
+    const key = (oldBoarding || (this._traitTip === 'old' && atStop)) && !this.tipSeen('old') ? 'old'
+      : hurryLow && !this.tipSeen('hurry') ? 'hurry' : null;
+    if (this._traitTip && this._traitTip !== key) this.markTip(this._traitTip);
+    this._traitTip = key;
+    if (key === 'old') return T('walk', 'Седые — пожилые пассажиры: они садятся втрое медленнее и задерживают посадку.');
+    if (key === 'hurry') return T('!', 'У торопыги над головой кольцо: он ждёт недолго. Кольцо покраснело — скоро уйдёт домой и вернётся не сразу.', '#e8a33d');
+    return off;
+  },
+  // first-trip coaching: level 1 — the basics, level 2 — turns across oncoming traffic
+  tutorialLevel(g) {
     const off = { tutShow: false, tutRing: false, tutText: '', tutStep: '', tutBadge: '#f2c14e' };
     if ((g.level || 1) === 2 && this.curMap.cars) return this.tutorial2(g, off);
     if ((g.level || 1) === 3) return this.tutorial3(g, off);
@@ -51,11 +73,16 @@ export default {
     const T = (step, text, danger) => ({ tutShow: true, tutRing: false, tutStep: step, tutText: text, tutBadge: danger ? '#e8524a' : '#f2c14e' });
     // кто не видел подсказку о цветах на 3-м уровне — увидит её здесь; остальным — про новый, синий цвет
     const atFork = g.waiting && g.bus.node === 'j1';
-    const key = !atFork ? null : !this.tipSeen('colors') || this._tipActive === 'colors' ? 'colors' : 'colors3';
+    // первая развилка на выезде: про цветные конечные
+    const atExit = g.waiting && !!this.exitFork(g.bus.node, g.route) && this.curMap.terminals;
+    const key = atExit ? 'dests' : !atFork ? null : !this.tipSeen('colors') || this._tipActive === 'colors' ? 'colors' : 'colors3';
     // общую подсказку уже показали на этом уровне — про синий отдельно не рассказываем
     if (this._tipActive === 'colors' && key !== 'colors') this.markTip('colors3');
     if (this._tipActive && this._tipActive !== key) { this.markTip(this._tipActive); this._tipActive = null; }
+    if (key === 'dests' && !this.tipSeen(key)) { this._tipActive = key; return T('paint', 'Новое: цветные конечные справа! Пассажиры выходят только на конечной своего цвета. Цветная точка на стрелке показывает, куда ведёт выезд.'); }
     if (key && !this.tipSeen(key)) { this._tipActive = key; return T('paint', key === 'colors' ? this.COLOR_TIP : 'Новый цвет — синий! Теперь автобусы трёх цветов: смотри на табличках, где ждут пассажиры цвета автобуса.'); }
+    // автобус вернулся с пассажирами: они не доехали до своей конечной
+    if (g.again && g.bus.load > 0 && (g.bus.node === 'IN' || g.bus.node === 'j1')) return T('!', 'Пассажиры не доехали до своей конечной — автобус идёт на второй круг. Вези их к конечной их цвета.', true);
     return off;
   },
   // подсказка о цветах: показывается один раз, на первом уровне с цветными пассажирами
@@ -75,7 +102,7 @@ export default {
     const fk = this.curMap.forkJ2;
     const key = this.jamWarn() ? 'jam'
       : !g.waiting ? null
-      : g.bus.node === 'j1' && this.mixed && !this.tipSeen('colors') ? 'colors'
+      : g.bus.node === 'j1' && this.colorful && !this.tipSeen('colors') ? 'colors'
       : g.bus.node === 'j1' ? 'fork1'
       : g.bus.node === 'j2' && fk && g.route === fk.route ? 'fork2'
       : this.exitFork(g.bus.node, g.route) ? (g.bus.node === 'G' ? 'exit2' : 'exit') : null;

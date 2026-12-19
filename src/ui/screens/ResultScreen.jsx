@@ -39,6 +39,11 @@ export default function ResultScreen({ g }) {
                   {show(g?.bonusLine)}
                 </div>
               ) : null}
+              {g?.goneLine ? (
+                <div style={{ font: "700 9.6px/1.3 Onest", color: "#c0453e", textAlign: "center" }}>
+                  {show(g?.goneLine)}
+                </div>
+              ) : null}
               {g?.coinsLine ? (
                 <>
                   <div style={{ display: "flex", alignItems: "center", gap: "6px", font: "800 12px/1 Unbounded", color: "#b07d14" }}>
