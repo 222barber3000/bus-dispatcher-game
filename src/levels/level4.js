@@ -73,6 +73,8 @@ export default {
       { id: 'right', colors: ['yellow'], routes: ['down'], sign: [811, 272], arrow: 'right' },
       { id: 'bottom', colors: ['blue'], routes: ['upD', 'downD', 'leftD'], sign: [811, 360], arrow: 'down' },
     ],
+    // характеры пассажиров (см. src/game/traits.js): пожилые и впервые — торопыги, ждут 30 секунд
+    traits: { old: 0.12, hurry: 0.25, patience: 30 },
     busColors: ['red', 'yellow', 'blue'],
     dStop: 'c', smartDanger: true,
     cars: [

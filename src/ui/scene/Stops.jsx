@@ -26,6 +26,21 @@ function StopCount({ chips, n }) {
   );
 }
 
+// кольцо терпения торопыги: убывает за время его терпения, зелёное → жёлтое → красное;
+// на последней четверти над головой появляется «!». key = пассажир, чтобы у нового кольцо начиналось заново
+function Patience({ dur, play }) {
+  const anim = { animationDuration: dur, animationTimingFunction: "linear", animationFillMode: "forwards", animationPlayState: play };
+  return (
+    <>
+      <svg data-patience="1" viewBox="0 0 16 16" style={{ position: "absolute", left: "-3px", top: "-3px", width: "16px", height: "16px", overflow: "visible", pointerEvents: "none" }}>
+        <circle cx="8" cy="8" r="7" fill="none" stroke="rgba(255,255,255,.85)" strokeWidth="3.2" />
+        <circle cx="8" cy="8" r="7" fill="none" stroke="#3f9b5c" strokeWidth="2.2" strokeLinecap="round" strokeDasharray="44" transform="rotate(-90 8 8)" style={{ ...anim, animationName: "patring" }} />
+      </svg>
+      <div style={{ position: "absolute", left: "6px", top: "-11px", width: "8px", height: "8px", borderRadius: "50%", background: "#e8524a", color: "#fff", font: "900 6.5px/8px Unbounded", textAlign: "center", boxShadow: "0 1px 2px rgba(0,0,0,.35)", opacity: 0, ...anim, animationName: "patwarn" }}>!</div>
+    </>
+  );
+}
+
 export default function Stops({ g }) {
   return (
     <>
@@ -52,6 +67,7 @@ export default function Stops({ g }) {
             <Fragment key={i10}>
               <div style={{ position: "absolute", left: "0", top: "0", width: "0", height: "0", zIndex: "4", offsetPath: `path('${str(w?.path)}')`, offsetRotate: "0deg", opacity: w?.op, animationName: w?.anim, animationDuration: w?.dur, animationTimingFunction: "linear", animationFillMode: "forwards" }}>
                 <div style={{ position: "absolute", left: "-5px", top: "-5px", width: "10px", height: "10px", backgroundImage: w?.sprite, backgroundSize: "contain", backgroundRepeat: "no-repeat", filter: "drop-shadow(0 1px 1px rgba(20,30,20,.35))", animationName: w?.step, animationDuration: ".36s", animationIterationCount: "infinite" }}></div>
+                {w?.angry ? <div style={{ position: "absolute", left: "2px", top: "-13px", font: "900 8px/1 Unbounded", color: "#e8524a", textShadow: "0 0 2px #fff,0 0 2px #fff" }}>💢</div> : null}
               </div>
             </Fragment>
           ))}
@@ -67,6 +83,7 @@ export default function Stops({ g }) {
         <Fragment key={i8}>
           <div style={{ position: "absolute", left: p?.left, top: p?.top, width: "10px", height: "10px", borderRadius: "50%", filter: "drop-shadow(0 1px 1px rgba(20,30,20,.35))", "--sx": p?.sx, "--sy": p?.sy, transform: `translate(${str(p?.tx)},${str(p?.ty)}) scale(${str(p?.scale)})`, transformOrigin: "bottom center", opacity: p?.op, transition: p?.trans, animationName: p?.arriveName, animationDuration: ".95s", animationTimingFunction: "linear", animationDelay: p?.arriveDelay }}>
             <div style={{ position: "absolute", inset: "0", backgroundImage: p?.idle, backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "center", opacity: p?.opIdle }}></div>
+            {p?.ringOn ? <Patience key={p.ringKey} dur={p.ringDur} play={p.ringPlay} /> : null}
             <div style={{ position: "absolute", inset: "0", backgroundImage: p?.f1, backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "center", opacity: "0", animationName: p?.wn1, animationDuration: ".72s", animationTimingFunction: "steps(1)", animationIterationCount: "infinite", animationDelay: p?.walkDelay }}></div>
             <div style={{ position: "absolute", inset: "0", backgroundImage: p?.f2, backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "center", opacity: "0", animationName: p?.wn2, animationDuration: ".72s", animationTimingFunction: "steps(1)", animationIterationCount: "infinite", animationDelay: p?.walkDelay }}></div>
             <div style={{ position: "absolute", inset: "0", backgroundImage: p?.f3, backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "center", opacity: "0", animationName: p?.wn3, animationDuration: ".72s", animationTimingFunction: "steps(1)", animationIterationCount: "infinite", animationDelay: p?.walkDelay }}></div>
@@ -89,6 +106,7 @@ export default function Stops({ g }) {
         <Fragment key={i8}>
           <div style={{ position: "absolute", left: p?.left, top: p?.top, width: "10px", height: "10px", borderRadius: "50%", filter: "drop-shadow(0 1px 1px rgba(20,30,20,.35))", "--sx": p?.sx, "--sy": p?.sy, transform: `translate(${str(p?.tx)},${str(p?.ty)}) scale(${str(p?.scale)})`, transformOrigin: "bottom center", opacity: p?.op, transition: p?.trans, animationName: p?.arriveName, animationDuration: ".95s", animationTimingFunction: "linear", animationDelay: p?.arriveDelay }}>
             <div style={{ position: "absolute", inset: "0", backgroundImage: p?.idle, backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "center", opacity: p?.opIdle }}></div>
+            {p?.ringOn ? <Patience key={p.ringKey} dur={p.ringDur} play={p.ringPlay} /> : null}
             <div style={{ position: "absolute", inset: "0", backgroundImage: p?.f1, backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "center", opacity: "0", animationName: p?.wn1, animationDuration: ".72s", animationTimingFunction: "steps(1)", animationIterationCount: "infinite", animationDelay: p?.walkDelay }}></div>
             <div style={{ position: "absolute", inset: "0", backgroundImage: p?.f2, backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "center", opacity: "0", animationName: p?.wn2, animationDuration: ".72s", animationTimingFunction: "steps(1)", animationIterationCount: "infinite", animationDelay: p?.walkDelay }}></div>
             <div style={{ position: "absolute", inset: "0", backgroundImage: p?.f3, backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "center", opacity: "0", animationName: p?.wn3, animationDuration: ".72s", animationTimingFunction: "steps(1)", animationIterationCount: "infinite", animationDelay: p?.walkDelay }}></div>
@@ -111,6 +129,7 @@ export default function Stops({ g }) {
         <Fragment key={i8}>
           <div style={{ position: "absolute", left: p?.left, top: p?.top, width: "10px", height: "10px", borderRadius: "50%", filter: "drop-shadow(0 1px 1px rgba(20,30,20,.35))", "--sx": p?.sx, "--sy": p?.sy, transform: `translate(${str(p?.tx)},${str(p?.ty)}) scale(${str(p?.scale)})`, transformOrigin: "bottom center", opacity: p?.op, transition: p?.trans, animationName: p?.arriveName, animationDuration: ".95s", animationTimingFunction: "linear", animationDelay: p?.arriveDelay }}>
             <div style={{ position: "absolute", inset: "0", backgroundImage: p?.idle, backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "center", opacity: p?.opIdle }}></div>
+            {p?.ringOn ? <Patience key={p.ringKey} dur={p.ringDur} play={p.ringPlay} /> : null}
             <div style={{ position: "absolute", inset: "0", backgroundImage: p?.f1, backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "center", opacity: "0", animationName: p?.wn1, animationDuration: ".72s", animationTimingFunction: "steps(1)", animationIterationCount: "infinite", animationDelay: p?.walkDelay }}></div>
             <div style={{ position: "absolute", inset: "0", backgroundImage: p?.f2, backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "center", opacity: "0", animationName: p?.wn2, animationDuration: ".72s", animationTimingFunction: "steps(1)", animationIterationCount: "infinite", animationDelay: p?.walkDelay }}></div>
             <div style={{ position: "absolute", inset: "0", backgroundImage: p?.f3, backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "center", opacity: "0", animationName: p?.wn3, animationDuration: ".72s", animationTimingFunction: "steps(1)", animationIterationCount: "infinite", animationDelay: p?.walkDelay }}></div>

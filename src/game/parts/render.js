@@ -20,7 +20,7 @@ export default {
   },
   // счётчики цветов на табличке остановки: [{ img, hex, n, on }], пусто на одноцветных уровнях
   stopChips(g, stop) {
-    if (!this.mixed || !this.curMap.spawn || !this.curMap.spawn[stop]) return [];
+    if (!this.colorful || !this.curMap.spawn || !this.curMap.spawn[stop]) return [];
     const q = g['q' + stop.toUpperCase()] || [];
     return stopPlan(this.curMap, stop).map(c => {
       const n = q.filter(p => p.c === c).length, on = this.canTake(c);
@@ -28,7 +28,7 @@ export default {
     });
   },
   renderVals() {
-    if (!this.spawner) this.spawner = setInterval(() => { this.spawnTick(); this.trafficTick(); this.bonusTick(); }, 100);
+    if (!this.spawner) this.spawner = setInterval(() => { this.spawnTick(); this.patienceTick(); this.trafficTick(); this.bonusTick(); }, 100);
     const g = this.state.g, goal = this.goal;
     const playing = g.status === 'play' && !this.paused(g);
     this.trackPlay(playing);
@@ -80,7 +80,7 @@ export default {
         anim: w.active ? 'paxwalk' + (w.gen % 2) : 'none',
         step: w.active ? 'paxstep' : 'none',
         dur: ((w.dur || (this.curMap.spawn && this.curMap.spawn.walk) || 2600) / 1000) + 's',
-        sprite: w.c ? this.paxImg(w.c) : this.paxSprite(w.stop || 'a') })),
+        sprite: w.c ? this.paxImg(w.c, w.trait === 'old') : this.paxSprite(w.stop || 'a'), angry: !!(w.active && w.home) })),
       goRot: (this.curMap.goRotBy && this.curMap.goRotBy[g.bus.node === 'j2' ? 'j2_' + g.route : g.bus.node]) || this.curMap.goRot || '0deg',
       arrowMidX: (this.curMap.arrowMid || [-99, -99])[0], arrowMidY: (this.curMap.arrowMid || [-99, -99])[1],
       midRot: this.curMap.midRot || '-90deg',
@@ -99,7 +99,7 @@ export default {
       mapTiles: this.curMap.tiles || [],
       cars: carList,
       coins: this.coinsTotal(), coinPopN: g.coinPop ? g.coinPop.n : 0, coinAnim: g.coinPop ? 'coinpop' + (g.coinPop.k % 2) : 'none',
-      nextShow: this.mixed, nextImg: this.busImg(g.nextCol),
+      nextShow: this.colorful, nextImg: this.busImg(g.nextCol),
       coinsLine: g.coinsRun ? '+' + g.coinsRun + ' монет за уровень' + (g.starBonus ? ' (из них ' + g.starBonus + ' за новые звёзды)' : '') : '',
       // цели звёзд на экране победы
       starGoals: g.status === 'win' ? [
@@ -112,6 +112,8 @@ export default {
         : '',
       exitBtns,
       terminals: this.terminalVals(g),
+      // торопыги, которые не дождались автобуса (на экране итогов)
+      goneLine: g.status !== 'play' && g.gone ? 'Не дождались и ушли домой: ' + g.gone + ' пас.' : '',
       ...this.bonusVals(g, playing),
       ...this.volumeVals(g),
       ...(() => { const j = g.status === 'play' ? this.jamWarn() : null; return { jamShow: !!j, jamX: j ? Math.round(j[0]) : -99, jamY: j ? Math.round(j[1]) : -99 }; })(),
