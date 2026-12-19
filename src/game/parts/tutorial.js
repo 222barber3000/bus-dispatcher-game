@@ -31,6 +31,7 @@ export default {
     if ((g.level || 1) === 2 && this.curMap.cars) return this.tutorial2(g, off);
     if ((g.level || 1) === 3) return this.tutorial3(g, off);
     if ((g.level || 1) === 4) return this.tutorial4(g, off);
+    if (this.curMap.tip) return this.tutorialTip(g, off);
     if ((g.level || 1) !== 1 || g.status !== 'play' || this.paused(g)) return off;
     if (g.bus.no > 2 || (g.bus.no === 2 && g.bus.node !== 'IN' && !(g.bus.node === 'j1' && g.moving))) return off;
     const atStop = g.bus.node === 'a';
@@ -82,6 +83,16 @@ export default {
     if (key === 'dests' && !this.tipSeen(key)) { this._tipActive = key; return T('paint', 'Новое: цветные конечные справа! Пассажиры выходят только на конечной своего цвета. Цветная точка на стрелке показывает, куда ведёт выезд.'); }
     if (key && !this.tipSeen(key)) { this._tipActive = key; return T('paint', key === 'colors' ? this.COLOR_TIP : 'Новый цвет — синий! Теперь автобусы трёх цветов: смотри на табличках, где ждут пассажиры цвета автобуса.'); }
     // автобус вернулся с пассажирами: они не доехали до своей конечной
+    if (g.again && g.bus.load > 0 && (g.bus.node === 'IN' || g.bus.node === 'j1')) return T('!', 'Пассажиры не доехали до своей конечной — автобус идёт на второй круг. Вези их к конечной их цвета.', true);
+    return off;
+  },
+  // уровни с 5-го: что нового на уровне (map.tip) — один раз, на первой развилке у въезда
+  tutorialTip(g, off) {
+    if (g.status !== 'play' || this.paused(g)) return off;
+    const T = (step, text, danger) => ({ tutShow: true, tutRing: false, tutStep: step, tutText: text, tutBadge: danger ? '#e8524a' : '#f2c14e' });
+    const key = g.waiting && g.bus.node === 'j1' ? 'lv' + g.level : null;
+    if (this._tipActive && this._tipActive !== key) { this.markTip(this._tipActive); this._tipActive = null; }
+    if (key && !this.tipSeen(key)) { this._tipActive = key; return T('★', this.curMap.tip); }
     if (g.again && g.bus.load > 0 && (g.bus.node === 'IN' || g.bus.node === 'j1')) return T('!', 'Пассажиры не доехали до своей конечной — автобус идёт на второй круг. Вези их к конечной их цвета.', true);
     return off;
   },

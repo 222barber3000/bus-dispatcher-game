@@ -8,7 +8,11 @@ export const STAMPS = { house_red: [56, 54], house_orange: [57, 62], house_shop:
   house_green: [55, 59.5], house_blue: [58, 52.5], house_yellow: [56, 46], tree_dark: [47, 45], tree_yellow: [43, 38], tree_pine: [33, 41],
   tree_olive: [46, 43], tree_round: [42, 40.5], tree_dark2: [41, 41], tree_light: [36, 36], pine2: [33, 38.5],
   shrubs: [37, 35], shrubs2: [35, 32], flowers: [36, 36], flowers2: [37, 36], gazebo: [82, 69], pond: [176, 98],
-  fountain: [76, 79], shelter: [103, 40], bench: [32.5, 20], busstop: [177, 65.5], busstop_v: [65.5, 168] };
+  fountain: [76, 79], shelter: [103, 40], bench: [32.5, 20], busstop: [177, 65.5], busstop_r: [177, 65.5], busstop_v: [65.5, 168],
+  car_red: [34, 17.6], car_blue: [34, 17.6], car_white: [34, 17.6], car_yellow: [34, 17.6],
+  car_red_v: [17.6, 34], car_blue_v: [17.6, 34], car_white_v: [17.6, 34], car_yellow_v: [17.6, 34] };
+// busstop_r — та же остановка, зеркально: лестница на платформу справа (люди подходят справа).
+// car_* — машины на стоянке (car_*_v — носом вверх): перекрашенные копии art/car-red.png
 
 // Карта из сетки: куски дороги по соседям, декор, и линия движения автобуса
 // по списку клеток маршрута (повороты скругляются дугой в клетке).
@@ -24,6 +28,11 @@ export function buildGridMap(m) {
     if (y1 === y2) list.push(T({ x: Math.min(x1, x2) - pw / 2, y: y1 - pw / 2, w: Math.abs(x2 - x1) + pw, h: pw, img: 'url(art/kit/path_h.webp)', bs: '47px 14px', rep: 'repeat-x', br: '3px' }));
     else list.push(T({ x: x1 - pw / 2, y: Math.min(y1, y2) - pw / 2, w: pw, h: Math.abs(y2 - y1) + pw, img: 'url(art/kit/path_v.webp)', bs: '14px 47px', rep: 'repeat-y', br: '3px' }));
   } };
+  // вода (реки, каналы): [x, y, ширина, высота] — под дорогой, дорога поверх неё — мост
+  for (const w of (G.water || [])) {
+    tiles.push(T({ x: w[0] - 4, y: w[1], w: w[2] + 8, h: w[3], bg: '#cdbd8a', br: '3px' }));
+    tiles.push(T({ x: w[0], y: w[1], w: w[2], h: w[3], bg: '#5fb0de', img: w[2] > w[3] ? 'linear-gradient(180deg,#3f8fc4,#5fb0de 30%,#6dbde6 50%,#5fb0de 70%,#3f8fc4)' : 'linear-gradient(90deg,#3f8fc4,#5fb0de 30%,#6dbde6 50%,#5fb0de 70%,#3f8fc4)' }));
+  }
   // {pts, over: true} — тропинка поверх декора (например, ведёт на картинку остановки)
   const overPaths = [];
   for (const line of (G.paths || [])) Array.isArray(line[0]) ? pathTiles(line, tiles) : pathTiles(line.pts, line.over ? overPaths : tiles);
@@ -34,6 +43,11 @@ export function buildGridMap(m) {
       road(c, r + 1) || (r === H - 1 && road(c, r - 1)), road(c - 1, r) || (c === 0 && road(c + 1, r))];
     const mask = nb.map(v => v ? 1 : 0).join('');
     tiles.push(T({ x: G.x0 + c * cs, y: G.y0 + r * cs, w: cs, h: cs, img: 'url(art/kit/road_' + mask + '.webp)' }));
+  }
+  // перила мостов: [x1, x2, y1, y2] — по краям дороги над водой (вертикальный мост: [y1, y2, x1, x2, 'v'])
+  for (const b of (G.bridges || [])) {
+    if (b[4] === 'v') { tiles.push(T({ x: b[2] - 1, y: b[0], w: 4, h: b[1] - b[0], bg: '#7d7466', br: '2px' }), T({ x: b[3] - 3, y: b[0], w: 4, h: b[1] - b[0], bg: '#7d7466', br: '2px' })); continue; }
+    tiles.push(T({ x: b[0], y: b[2] - 1, w: b[1] - b[0], h: 4, bg: '#7d7466', br: '2px' }), T({ x: b[0], y: b[3] - 3, w: b[1] - b[0], h: 4, bg: '#7d7466', br: '2px' }));
   }
   // автобусные карманы: асфальт расширяется к платформе со скосами на въезде и выезде
   for (const b of (G.bays || [])) {

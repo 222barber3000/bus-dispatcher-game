@@ -6,6 +6,7 @@ import {
 import GameLogic from '../../src/game/GameLogic.js';
 import { DEFAULT_PROPS } from '../../src/game/constants.js';
 import { LEVELS } from '../../src/levels/index.js';
+import { allPlans } from './bot.js';
 
 const game = () => new GameLogic({ ...DEFAULT_PROPS });
 
@@ -49,9 +50,20 @@ describe('цвета: правила', () => {
 });
 
 describe('цвета: уровни', () => {
-  it('цвета вводятся постепенно: 1–2 уровни одноцветные, 3-й — два цвета, 4-й — три', () => {
+  it('цвета вводятся постепенно: 1–2 уровни одноцветные, 3-й — два цвета, 4–6 — три, с 7-го — четыре', () => {
     const n = LEVELS.map(l => levelColorsOf(l.map).length);
-    expect(n).toEqual([1, 1, 2, 3]);
+    expect(n).toEqual([1, 1, 2, 3, 3, 3, 4, 4, 4, 4]);
+  });
+
+  it('на каждом уровне с конечными у каждого цвета есть конечная, и до неё можно доехать от каждой остановки с этим цветом', () => {
+    const g = game();
+    for (const l of LEVELS.filter(x => x.map.terminals)) {
+      const m = g.map(l.n), all = allPlans(g, l.n);
+      for (const st of Object.keys(m.colors)) for (const c of m.colors[st]) {
+        const ok = all.some(p => p.stops.includes(st) && terminalOfRoute(m, p.route) === destOf(m, c));
+        expect(ok, l.name + ': остановка ' + st + ', цвет ' + c).toBe(true);
+      }
+    }
   });
 
   it('у каждого цвета автобуса есть картинка, у каждого цвета пассажира — запись в палитре', () => {
