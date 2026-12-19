@@ -7,6 +7,7 @@ import { DRIVE, newDrive, steer, stepDrive, busLaneF, itemX, laneY, metersOf, dr
 import { play } from '../../audio/sound.js';
 import { BackIcon, CoinIcon, Stars, UpIcon, DownIcon, CrashIcon } from '../icons.jsx';
 import { show } from '../helpers.js';
+import SideBus from '../SideBus.jsx';
 
 const W = 844, H = 390, READY_MS = 1100;
 const CAR_TINT = ['none', 'hue-rotate(200deg) saturate(1.2)', 'hue-rotate(95deg) saturate(.9)', 'grayscale(1) brightness(1.55)'];
@@ -27,7 +28,12 @@ export default function DriveMode({ g }) {
 }
 
 function Drive({ seed, g }) {
-  const [d, setD] = useState(() => newDrive(seed));
+  // длина автобуса на дороге — как у выбранной модели на витрине гаража (по ней же считаются удары)
+  // длинный автобус сдвигаем вперёд, чтобы хвост не прятался под кнопками слева
+  const [d, setD] = useState(() => {
+    const busLen = Math.round(DRIVE.busLen * (g.busPic?.w || 1));
+    return newDrive(seed, { ...DRIVE, busLen, busX: Math.max(DRIVE.busX, busLen + 76) });
+  });
   const [result, setResult] = useState(null);
   const ref = useRef(d), start = useRef(null), swipe = useRef(null);
   ref.current = d;
@@ -129,11 +135,12 @@ function Drive({ seed, g }) {
           </div>
         );
       })}
-      {/* автобус */}
+      {/* автобус: объёмный, сбоку, как на витрине гаража; колёса стоят чуть ниже середины полосы */}
       <div data-drive-bus="1" style={{ position: "absolute", left: cfg.busX - cfg.busLen + shake + "px", top: busY - cfg.busW / 2 + "px", width: cfg.busLen + "px", height: cfg.busW + "px",
-        transform: `rotate(${tilt}deg)`, transformOrigin: "70% 50%" }}>
-        <div style={{ position: "absolute", inset: "5px 0 -3px 4px", background: "rgba(20,30,20,.3)", borderRadius: "10px", filter: "blur(2.5px)" }}></div>
-        <img src="art/bus-td.png" alt="" draggable="false" style={{ position: "absolute", inset: "0", width: "100%", height: "100%", filter: d.flash > 0 ? "drop-shadow(0 0 5px #e8524a)" : "none" }} />
+        transform: `rotate(${tilt * 0.35}deg)`, transformOrigin: "50% 100%" }}>
+        <div style={{ position: "absolute", left: "0", right: "-2px", bottom: "-2px", height: "10px", background: "rgba(20,30,20,.35)", borderRadius: "50%", filter: "blur(2.5px)" }}></div>
+        <SideBus pic={g.busPic} width={(cfg.busLen + 12) / (g.busPic?.w || 1)} glow={d.flash > 0 ? "drop-shadow(0 0 5px #e8524a)" : ""}
+          style={{ position: "absolute", left: "-6px", bottom: "1px" }} />
       </div>
       {/* верхняя панель: назад, шкала метров, удары и монеты */}
       <div style={{ position: "absolute", left: "14px", right: "14px", top: "10px", display: "flex", alignItems: "center", gap: "12px" }}
@@ -143,7 +150,7 @@ function Drive({ seed, g }) {
           <div style={{ font: "800 8px/1 Onest", color: "#8b8677", letterSpacing: ".12em", textTransform: "uppercase" }}>{show(g.driveFrom)}</div>
           <div style={{ position: "relative", flex: "1", height: "8px", borderRadius: "4px", background: "repeating-linear-gradient(90deg,#e4dfd0 0 8px,transparent 8px 13px)" }}>
             <div style={{ position: "absolute", left: "0", top: "0", bottom: "0", width: pct * 100 + "%", borderRadius: "4px", background: "#e8a33d" }}></div>
-            <img src="art/bus-td.png" alt="" style={{ position: "absolute", left: `calc(${pct * 100}% - 13px)`, top: "-5px", width: "26px", height: "13px" }} />
+            <SideBus pic={g.busPic} width={30} style={{ position: "absolute", left: `calc(${pct * 100}% - ${Math.round(15 * (g.busPic?.w || 1))}px)`, bottom: "-1px" }} />
           </div>
           <div style={{ font: "800 8px/1 Onest", color: "#3d8fe0", letterSpacing: ".12em", textTransform: "uppercase" }}>{show(g.driveTo)}</div>
           <div data-drive-meters="1" style={{ font: "800 12px/1 Unbounded", color: "#1b241d", minWidth: "74px", textAlign: "right" }}>{meters} / {cfg.meters} м</div>

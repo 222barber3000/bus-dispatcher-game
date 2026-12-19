@@ -18,6 +18,12 @@ export default {
   busModel() { return modelOf(this.garage().model); },
   // длина кузова на карте в пикселях
   busLen() { return Math.round(BASE_LEN * this.busModel().len); },
+  // объёмная картинка выбранного автобуса сбоку (как на витрине гаража) с его покраской:
+  // для карты мира и дороги между мирами. w — ширина относительно «Городского».
+  busPic() {
+    const m = this.busModel(), paint = paintOf(this.garage().paint);
+    return { img: m.side, w: m.sideW, filter: paint.filter };
+  },
   // списать монеты; false, если не хватает
   spendCoins(n) {
     if (this.coinsTotal() < n) return false;
