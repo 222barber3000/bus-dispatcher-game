@@ -15,7 +15,7 @@ export default function LevelMenu({ g }) {
               </div>
               <div style={{ display: "flex", flexDirection: "column", gap: "3px" }}>
                 <div style={{ font: "800 20px/1 Unbounded", color: "#1b241d" }}>
-                  Маршруты города
+                  {show(g?.menuTitle)}
                 </div>
                 <div style={{ font: "600 9.6px/1 Onest", color: "#a8a294" }}>
                   Выбери открытый маршрут — уровень начнётся заново

@@ -2,7 +2,7 @@
 // Методы подключаются к GameLogic (см. GameLogic.js), внутри них this — это игра.
 // Правила цвета (кто в какой автобус садится, сколько каких пассажиров) — в ../colors.js.
 import { spanIn } from '../geometry.js';
-import { paxColorAt, stopPlan, isColorLevel, busColorsOf, countByColor, canBoard, busSuffixOf, addCargo, tripColors, STOP_KEYS } from '../colors.js';
+import { paxColorAt, stopPlan, isColorLevel, busColorsOf, countByColor, canBoard, busSuffixOf, addCargo, tripColors, stripeSeats, stripeLoad, STOP_KEYS } from '../colors.js';
 import { multiCount } from '../garage.js';
 import { hasTraits, traitAt, boardMul, patienceLeft, patienceOf, OLD_WALK, COMEBACK_MS } from '../traits.js';
 
@@ -29,7 +29,15 @@ export default {
   // цвета рейса: основной + дополнительные, кого больше ждёт
   tripCols(main, left, cols) { return tripColors(main, left, cols, this.multiN()); },
   // этот пассажир сядет в текущий автобус
-  canTake(c) { return canBoard(this.busCols, c); },
+  // основной цвет — на любое место; цвета полосы («Цветной кузов») — только на места полосы
+  canTake(c) {
+    const cols = this.busCols;
+    if (!canBoard(cols, c)) return false;
+    if (c === cols[0]) return true;
+    const g = this.state.g;
+    return stripeLoad(cols, g && g.cargo) < this.stripeCap();
+  },
+  stripeCap() { return stripeSeats(this.cap, this.busCols.length); },
   busSuffix(c) { return busSuffixOf(c); },
   // остановка, к которой относится узел маршрута ('d' — остановка после слияния дорог)
   stopOf(node) { return node === 'd' ? (this.curMap.dStop || 'a') : node; },

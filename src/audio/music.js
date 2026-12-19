@@ -7,6 +7,7 @@ const FADE = 1;   // смена трека: старый затихает, но�
 
 // какой трек где: заставка, меню (уровни, настройки, гараж), уровни — смена каждые `every` уровней
 export const MUSIC_PLAN = { title: 'title', menu: 'depot', levels: ['morning', 'rush', 'evening'], every: 3 };
+// Треки уровней теперь задаёт мир (src/game/worlds.js, music.levels); levels здесь — запасной план.
 export function levelTrack(level) {
   const L = MUSIC_PLAN.levels;
   return L[Math.min(L.length - 1, Math.floor(((level || 1) - 1) / MUSIC_PLAN.every))];

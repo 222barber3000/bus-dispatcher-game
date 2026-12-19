@@ -141,4 +141,11 @@ describe('цветные конечные на 4-м уровне', () => {
     expect(G.state.g.delivered).toBe(4);
     expect(G.state.g.bus.load).toBe(0);
   });
+
+  it('пассажиры полосы выходят на любой конечной', () => {
+    const m = { terminals: [{ id: 'top', colors: ['red'], routes: ['up'] }, { id: 'bottom', colors: ['blue'], routes: ['down'] }] };
+    const r = unloadAt(m, 'top', { red: 3, blue: 2, yellow: 1 }, ['blue']);
+    expect(r.n).toBe(5);
+    expect(r.stay).toEqual({ yellow: 1 });
+  });
 });

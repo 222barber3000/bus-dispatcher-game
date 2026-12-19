@@ -105,4 +105,18 @@ describe('гараж', () => {
     g.state = { g: g.newGame(1) };
     expect(g.busCols).toEqual(['yellow']);           // без цветового правила кузов не действует
   });
+
+  it('цветной кузов: на полосе только четверть мест, её пассажиры выходят на любой конечной', () => {
+    save.saveCoins(5000);
+    const g = game();
+    g.buyUpgrade('duo');
+    g.state = { g: g.newGame(4) };
+    const [main, side] = g.busCols;
+    expect(g.stripeCap()).toBe(2);
+    g.state.g = { ...g.state.g, cargo: { [side]: 1 } };
+    expect(g.canTake(side)).toBe(true);
+    g.state.g = { ...g.state.g, cargo: { [side]: 2 } };
+    expect(g.canTake(side)).toBe(false);          // места полосы заняты
+    expect(g.canTake(main)).toBe(true);           // основной цвет садится на любое место
+  });
 });
