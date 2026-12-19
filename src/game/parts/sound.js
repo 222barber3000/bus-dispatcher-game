@@ -1,7 +1,7 @@
 // Звуки в игре: после каждого обновления сравниваем состояние с прошлым
 // и проигрываем подходящий звук. Сами звуки описаны в src/audio/sfx.js.
 // Методы подключаются к GameLogic (см. GameLogic.js), внутри них this — это игра.
-import { play, playJingle, setMusicPlace, setMusic } from '../../audio/sound.js';
+import { play, playJingle, setMusicPlace, setMusic, setAmbience } from '../../audio/sound.js';
 import { MUSIC_PLAN } from '../../audio/music.js';
 import { worldOf, worldTrack } from '../worlds.js';
 import { BOARD_STEPS } from '../../audio/sfx.js';
@@ -18,6 +18,9 @@ export default {
     if (this._sndMusic !== music + track) { this._sndMusic = music + track; setMusic(music, track); }
     const place = g.status !== 'play' ? 'result' : (g.titleOpen || g.menuOpen || g.settingsOpen || g.adminOpen || g.garageOpen || g.worldOpen) ? 'menu' : 'level';
     if (place !== this._sndPlace) { this._sndPlace = place; setMusicPlace(place); }
+    // звуки улицы — только пока идёт уровень, у каждого мира свои (worlds.js, ambience)
+    const amb = place === 'level' && !muted && a.sfx > 0 ? worldOf(g.level).ambience : null;
+    if (this._sndAmb !== amb) { this._sndAmb = amb; setAmbience(amb); }
 
     const p = this._snd, sig = this._nearSig || '';
     this._snd = { runId: g.runId, k: g.coinPop ? g.coinPop.k : 0, load: g.bus.load, no: g.bus.no, crash: !!g.crash,

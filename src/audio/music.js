@@ -1,5 +1,6 @@
 // Фоновая музыка, которая собирается кодом (без файлов).
 // Стиль 8-бит (как на приставках 90-х): у каждого экрана и группы уровней свой трек (TRACKS),
+// у каждого мира свой набор треков и свой характер (джаз ночью, полька в деревне, электроника в мегаполисе),
 // какой трек где играет — в MUSIC_PLAN. Мягкий стиль ('soft') — один спокойный трек на всё.
 // Файл без импортов, чтобы его можно было вставить и на страницу прослушивания.
 
@@ -40,6 +41,60 @@ export const TRACKS = {
            [75, -1, 79, -1, 82, -1, 84, 82], [79, -1, -1, 77, 74, -1, 70, -1], [72, -1, 75, -1, 77, -1, 79, -1], [77, -1, 74, -1, 0, 0, 0, 0]],
     kick: [0, 10], snare: [4, 12], hat: 2, arp: 2, bass: 'root', intro: 2 },
 };
+
+// ---- Треки миров 2–4. Мелодия записана нотами: 8 тактов через «|», в такте 8 восьмых;
+// 'E5' — нота, '-' — тянуть, '.' — пауза. Аккорд — ноты через пробел.
+const SEMIS = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+export function midi(name) {
+  const m = /^([A-G])([#b]?)(\d)$/.exec(name);
+  return (+m[3] + 1) * 12 + SEMIS[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0);
+}
+const tune = str => str.split('|').map(bar => bar.trim().split(/\s+/).map(x => (x === '-' ? -1 : x === '.' ? 0 : midi(x))));
+const chords = str => str.split('|').map(c => c.trim().split(/\s+/).map(midi));
+
+Object.assign(TRACKS, {
+  // Ночной город: джаз и «лоу-фай» — септаккорды, свинг, мягкая мелодия, шагающий бас
+  nightDepot: { name: 'Ночное депо (меню, Ночной город)', bpm: 86, swing: 0.3, pad: true, lead: 'tri', arpWave: 'sine',
+    chords: chords('A3 C4 E4 G4 | D4 F4 A4 C5 | G3 B3 D4 F4 | C4 E4 G4 B4 | F3 A3 C4 E4 | B3 D4 F4 A4 | E3 G#3 B3 D4 | A3 C4 E4 G4'),
+    tune: tune('E5 - - G5 A5 - G5 E5 | F5 - - - D5 - . . | B4 - D5 - F5 - E5 D5 | E5 - - - - - . . | A5 - G5 - E5 - C5 - | D5 - F5 - A5 - G5 F5 | G#5 - - - E5 - B4 - | A4 - - - . . . .'),
+    kick: [0, 10], snare: [8], hat: 4, arp: 2, bass: 'walk', intro: 0 },
+  midnight: { name: 'Полночный рейс (уровни 11–15)', bpm: 98, swing: 0.25, pad: true, lead: 'sine', arpWave: 'sine',
+    chords: chords('D4 F4 A4 C5 | G3 B3 D4 F4 | C4 E4 G4 B4 | A3 C4 E4 G4 | D4 F4 A4 C5 | G3 B3 D4 F4 | E3 G3 B3 D4 | A3 C#4 E4 G4'),
+    tune: tune('A5 - F5 - D5 E5 F5 A5 | G5 - - F5 - D5 . . | E5 - G5 - B5 - A5 G5 | A5 - - - . . E5 G5 | A5 - C6 - A5 - F5 - | G5 - B5 - D6 - B5 - | B5 - G5 - E5 - D5 - | C#5 - E5 - A5 - . .'),
+    kick: [0, 7, 10], snare: [4, 12], hat: 2, arp: 2, bass: 'walk', intro: 2 },
+  neon: { name: 'Неоновые огни (уровни 16–20)', bpm: 118, lead: 'saw',
+    chords: chords('E3 G3 B3 | C4 E4 G4 | G3 B3 D4 | D3 F#3 A3 | E3 G3 B3 | C4 E4 G4 | A3 C4 E4 | B3 D#4 F#4'),
+    tune: tune('B4 - - - E5 - D5 B4 | C5 - - - G4 - . . | D5 - - - G5 - F#5 D5 | F#5 - - - A4 - . . | E5 - G5 - B5 - A5 G5 | E5 - - - C5 - E5 - | A4 - C5 - E5 - D5 C5 | D#5 - - - B4 - . .'),
+    kick: [0, 4, 8, 12], snare: [4, 12], hat: 2, arp: 1, bass: 'oct', intro: 2 },
+
+  // Деревня: народные наигрыши — «флейта» треугольником, полька (бас через такт и аккорд на слабую долю)
+  farm: { name: 'Сельская остановка (меню, Деревня)', bpm: 100, lead: 'tri', arp: 'stab',
+    chords: chords('G3 B3 D4 | C4 E4 G4 | G3 B3 D4 | D4 F#4 A4 | G3 B3 D4 | C4 E4 G4 | D4 F#4 A4 | G3 B3 D4'),
+    tune: tune('D5 - G5 - B5 - A5 G5 | E5 - - - G5 - E5 - | D5 - B4 - D5 - G5 - | A5 - - - F#5 - . . | B5 - A5 G5 A5 - B5 - | C6 - B5 A5 G5 - E5 - | D5 - F#5 - A5 - F#5 - | G5 - - - . . . .'),
+    kick: [0, 8], snare: [], hat: 4, bass: 'root', intro: 0 },
+  fields: { name: 'По полям (уровни 21–25)', bpm: 128, lead: 'tri', arp: 'stab',
+    chords: chords('F3 A3 C4 | C4 E4 G4 Bb4 | F3 A3 C4 | Bb3 D4 F4 | F3 A3 C4 | D4 F4 A4 | C4 E4 G4 Bb4 | F3 A3 C4'),
+    tune: tune('C5 - F5 A5 C6 - A5 F5 | G5 - E5 - C5 - E5 G5 | A5 - F5 - A5 C6 A5 F5 | D6 - - - Bb5 - . . | C6 - A5 - F5 - A5 - | D6 - A5 - F5 - D5 - | E5 - G5 - Bb5 - G5 E5 | F5 - - - . . . .'),
+    kick: [0, 8], snare: [4, 12], hat: 2, bass: 'polka', intro: 2 },
+  harvest: { name: 'Праздник урожая (уровни 26–30)', bpm: 140, lead: 'p25', arp: 'stab',
+    chords: chords('D4 F#4 A4 | G3 B3 D4 | D4 F#4 A4 | A3 C#4 E4 | B3 D4 F#4 | G3 B3 D4 | A3 C#4 E4 | D4 F#4 A4'),
+    tune: tune('F#5 E5 D5 E5 F#5 - A5 - | B5 A5 G5 A5 B5 - D6 - | A5 F#5 D5 F#5 A5 - F#5 - | E5 - C#5 - A4 - . . | F#5 - B5 - D6 - B5 - | D6 - B5 - G5 - B5 - | C#6 - A5 - E5 - C#6 - | D6 - - - . . . .'),
+    kick: [0, 8], snare: [4, 12], hat: 2, bass: 'oct', intro: 2 },
+
+  // Мегаполис: электроника — пила, плотные барабаны «бочка на каждую долю», минор
+  tower: { name: 'Небоскрёбы (меню, Мегаполис)', bpm: 108, lead: 'saw', pad: true,
+    chords: chords('C4 Eb4 G4 | Ab3 C4 Eb4 | Eb4 G4 Bb4 | Bb3 D4 F4 | C4 Eb4 G4 | Ab3 C4 Eb4 | F3 Ab3 C4 | G3 B3 D4'),
+    tune: tune('G5 - - - Eb5 - G5 - | C6 - - - Ab5 - . . | Bb5 - G5 - Eb5 - G5 - | F5 - - - D5 - . . | G5 - C6 - Eb6 - D6 C6 | Eb6 - - - C6 - Ab5 - | Ab5 - F5 - C5 - F5 Ab5 | B5 - - - G5 - . .'),
+    kick: [0, 8], snare: [4, 12], hat: 2, arp: 1, bass: 'oct', intro: 0 },
+  metro: { name: 'Метро (уровни 31–35)', bpm: 150, lead: 'p50',
+    chords: chords('E3 G3 B3 | D4 F#4 A4 | C4 E4 G4 | D4 F#4 A4 | E3 G3 B3 | D4 F#4 A4 | C4 E4 G4 | B3 D#4 F#4 A4'),
+    tune: tune('E5 E5 G5 E5 B5 E5 A5 G5 | F#5 F#5 A5 F#5 D6 - A5 F#5 | G5 G5 C6 G5 E6 - D6 C6 | A5 - F#5 - D5 - . . | B5 - - G5 - E5 G5 B5 | A5 - - F#5 - D5 F#5 A5 | G5 - E5 - C5 - E5 G5 | F#5 - D#5 - B4 - . .'),
+    kick: [0, 4, 8, 12], snare: [4, 12], hat: 1, arp: 1, bass: 'oct', intro: 2 },
+  skyline: { name: 'Огни небоскрёбов (уровни 36–40)', bpm: 160, lead: 'saw',
+    chords: chords('D4 F4 A4 | Bb3 D4 F4 | C4 E4 G4 | A3 C#4 E4 | D4 F4 A4 | Bb3 D4 F4 | G3 Bb3 D4 | A3 C#4 E4'),
+    tune: tune('D5 - A4 - F4 - A4 D5 | F5 - D5 - Bb4 - D5 F5 | E5 - C5 - G4 - C5 E5 | C#5 - - - A4 - E4 - | F5 - E5 D5 E5 - F5 - | D5 - C5 Bb4 C5 - D5 - | Bb4 - A4 G4 A4 - Bb4 - | A4 - C#5 - E5 - . .'),
+    kick: [0, 4, 8, 12, 14], snare: [4, 12], hat: 2, arp: 1, bass: 'oct', intro: 2 },
+});
 
 // track — имя из TRACKS или 'soft'
 export function createMusic(ctx, out, track = 'morning') {
@@ -179,13 +234,33 @@ function createChip(ctx, out, T) {
     s.connect(f).connect(g).connect(master); s.start(t); s.stop(t + len + 0.01);
   }
 
+  // голос мелодии: 'pulse' (по умолчанию: 50% и 25% по очереди), 'p25', 'p12', 'tri' (флейта),
+  // 'sine' (мягкий), 'saw' (пила с небольшим числом гармоник — «синтвейв»)
+  const SAW = (() => { const n = 14, re = new Float32Array(n), im = new Float32Array(n); for (let k = 1; k < n; k++) im[k] = 0.6 / k; return ctx.createPeriodicWave(re, im); })();
+  const LEAD = { p25: [P25, 0.09], p12: [P12, 0.09], tri: ['triangle', 0.16], sine: ['sine', 0.13], saw: [SAW, 0.1] };
+  const lead = pass => LEAD[T.lead] || [pass % 2 ? P25 : P50, 0.09];
+  // пэд: тихий протяжный аккорд треугольником на весь такт
+  function pad(t, freq, len) {
+    const o = ctx.createOscillator(), g = ctx.createGain(), f = ctx.createBiquadFilter();
+    o.type = 'triangle'; o.frequency.value = freq; f.type = 'lowpass'; f.frequency.value = 1200;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.028, t + len * 0.3); g.gain.linearRampToValueAtTime(0, t + len);
+    o.connect(f).connect(g).connect(master); o.start(t); o.stop(t + len + 0.02);
+  }
+
   const bars = T.chords.length;
   function step(i, t) {
     const s = i % 16, bar = Math.floor(i / 16), pass = Math.floor(bar / bars), b = bar % bars, ch = T.chords[b];
-    // бас: восьмые «корень–октава» или корень на сильные доли
-    if (T.bass === 'oct' ? s % 2 === 0 : (s === 0 || s === 6 || s === 8)) note(t, mtof(ch[0] - 24 + (T.bass === 'oct' && s % 4 === 2 ? 12 : 0)), S16 * (T.bass === 'oct' ? 1.8 : 3.5), 0.28, 'triangle');
-    // аккорд быстрым арпеджио
-    if (s % T.arp === 0) note(t, mtof(ch[(s / T.arp) % 3] + 12), S16 * T.arp * 0.9, 0.045, P12);
+    if (T.swing && s % 4 === 2) t += T.swing * S16;     // свинг: вторая восьмая доли чуть позже
+    if (T.pad && s === 0) for (const m of ch) pad(t, mtof(m), S16 * 16);
+    // бас: 'oct' — восьмые «корень–октава», 'root' — корень на сильные доли,
+    // 'walk' — «шагающий» по нотам аккорда на четверти (джаз), 'polka' — корень и квинта через такт
+    const bassNote = (m, len) => note(t, mtof(m - 24), S16 * len, 0.28, 'triangle');
+    if (T.bass === 'walk') { if (s % 4 === 0) bassNote(ch[[0, 1, 2, 1][s / 4]], 3.4); }
+    else if (T.bass === 'polka') { if (s === 0 || s === 8) bassNote(s ? ch[2] - 12 : ch[0], 3); }
+    else if (T.bass === 'oct' ? s % 2 === 0 : (s === 0 || s === 6 || s === 8)) bassNote(ch[0] + (T.bass === 'oct' && s % 4 === 2 ? 12 : 0), T.bass === 'oct' ? 1.8 : 3.5);
+    // аккорд: быстрое арпеджио (arp — шаг в шестнадцатых) или 'stab' — короткий аккорд на слабые доли
+    if (T.arp === 'stab') { if (s % 8 === 4) for (const m of ch) note(t, mtof(m + 12), S16 * 1.2, 0.035, P25); }
+    else if (s % T.arp === 0) note(t, mtof(ch[(s / T.arp) % ch.length] + 12), S16 * T.arp * 0.9, 0.045, T.arpWave === 'sine' ? 'sine' : P12);
     // барабаны
     if (T.kick.includes(s)) drum(t, 'kick');
     if (T.snare.includes(s)) drum(t, 'snare');
@@ -196,8 +271,8 @@ function createChip(ctx, out, T) {
       const row = T.tune[b], k = s / 2, m = row[k];
       if (m > 0) {
         let len = 1; while (k + len < 8 && row[k + len] === -1) len++;
-        const lead = pass % 2 ? P25 : P50;
-        note(t, mtof(m), S16 * 2 * len * 0.92, 0.09, lead, true);
+        const [wave, vol] = lead(pass);
+        note(t, mtof(m), S16 * 2 * len * 0.92, vol, wave, true);
         if (pass >= 2) note(t, mtof(m - (pass % 2 ? 5 : 3)), S16 * 2 * len * 0.92, 0.04, P25);
       }
     }
