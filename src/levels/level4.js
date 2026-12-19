@@ -63,9 +63,16 @@ export default {
         ['tree_light', 815, 60], ['shrubs2', 815, 150], ['tree_yellow', 815, 240], ['pine2', 815, 362]
       ]
     },
-    // цвета пассажиров по остановкам (см. src/game/colors.js): у каждой остановки два цвета из трёх,
-    // пассажиры выходят из домов по очереди: первый дом — первый цвет, второй дом — второй
-    colors: { a: ['red', 'yellow'], b: ['yellow', 'blue'], c: ['blue', 'red'] },
+    // цвета пассажиров по остановкам (см. src/game/colors.js). Северная и Рынок — красные и синие,
+    // Южная — только жёлтые: от неё одной есть дорога прямо, к жёлтой конечной в тоннеле
+    colors: { a: ['red', 'blue'], b: ['yellow'], c: ['blue', 'red'] },
+    // цветные конечные: выезд вверх — красная, прямо в тоннель — жёлтая, вниз — синяя.
+    // routes — маршруты, которые выезжают с карты к этой конечной; sign — где на карте её табличка
+    terminals: [
+      { id: 'top', colors: ['red'], routes: ['up', 'downLeft', 'downU'], sign: [811, 140], arrow: 'up' },
+      { id: 'right', colors: ['yellow'], routes: ['down'], sign: [811, 272], arrow: 'right' },
+      { id: 'bottom', colors: ['blue'], routes: ['upD', 'downD', 'leftD'], sign: [811, 360], arrow: 'down' },
+    ],
     // характеры пассажиров (см. src/game/traits.js): пожилые и впервые — торопыги, ждут 30 секунд
     traits: { old: 0.12, hurry: 0.25, patience: 30 },
     busColors: ['red', 'yellow', 'blue'],
@@ -84,7 +91,7 @@ export default {
     forkJ2: { route: 'down', straight: [514, 300], left: [466, 240], sRot: '-90deg', lRot: '0deg' },
     exitForks: {
       F: {
-        up:       { opts: { U: 'up', D: 'upD' }, btn: { U: [676, 14], D: [744, 120] } },
+        up:       { opts: { U: 'up', D: 'upD' }, btn: { U: [722, 72], D: [744, 120] } },
         downLeft: { opts: { U: 'downLeft', D: 'leftD' }, btn: { U: [744, 134], D: [744, 228] } },
         down:     { opts: { S: 'down', U: 'downU', D: 'downD' }, btn: { S: [800, 293], U: [744, 246], D: [744, 340] } }
       }

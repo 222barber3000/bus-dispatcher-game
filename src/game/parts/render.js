@@ -1,8 +1,23 @@
 // Подготовка значений для экрана (GameView): всё, что нужно нарисовать в текущий момент.
 // Методы подключаются к GameLogic (см. GameLogic.js), внутри них this — это игра.
-import { stopPlan, hexOf } from '../colors.js';
+import { stopPlan, hexOf, terminalsOf, terminalOfRoute, PALETTE } from '../colors.js';
 
 export default {
+  // цветная точка на кнопке выезда: на какую конечную он ведёт (только на картах с цветными конечными)
+  exitDot(route) {
+    if (!terminalsOf(this.curMap).length) return { dot: null };
+    const t = terminalsOf(this.curMap).find(x => x.id === terminalOfRoute(this.curMap, route));
+    if (!t) return { dot: null };
+    return { dot: hexOf(t.colors[0]), dotOn: t.colors.some(c => this.canTake(c)) };
+  },
+  // таблички цветных конечных
+  terminalVals(g) {
+    return terminalsOf(this.curMap).map(t => {
+      const c = t.colors[0];
+      return { id: t.id, x: t.sign[0], y: t.sign[1], arrow: t.arrow, hex: hexOf(c), ink: (PALETTE[c] || {}).ink || '#fff',
+        img: this.paxImg(c), on: g.status === 'play' && t.colors.some(x => this.canTake(x)) };
+    });
+  },
   // счётчики цветов на табличке остановки: [{ img, hex, n, on }], пусто на одноцветных уровнях
   stopChips(g, stop) {
     if (!this.colorful || !this.curMap.spawn || !this.curMap.spawn[stop]) return [];
@@ -29,7 +44,8 @@ export default {
     const xf = g.waiting && g.status === 'play' ? this.exitFork(g.bus.node, g.route) : null, xd = xf && playing ? this.exitDangers(g) : {};
     const XIMG = { S: ['art/btn-down.png', '90deg'], E: ['art/btn-down.png', '90deg'], U: ['art/btn-down.png', '0deg'], D: ['art/btn-up.png', '0deg'] };
     const exitBtns = xf ? Object.keys(xf.opts).map(k => ({ x: xf.btn[k][0], y: xf.btn[k][1], img: XIMG[k][0], rot: XIMG[k][1],
-      dangerOp: xd[k] ? 1 : 0, tint: xd[k] ? 'hue-rotate(-58deg) saturate(3.2) brightness(.9)' : '', pick: () => this.go('x' + k) })) : [];
+      dangerOp: xd[k] ? 1 : 0, tint: xd[k] ? 'hue-rotate(-58deg) saturate(3.2) brightness(.9)' : '', pick: () => this.go('x' + k),
+      ...this.exitDot(xf.opts[k]) })) : [];
     const sr = this.starsOf(g), minTrips = sr.minTrips, trips = sr.trips;
     const fmtTime = t => Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0');
     const bestNow = this.best(g.level || 1);
@@ -95,6 +111,7 @@ export default {
         ? (g.newRecord ? 'Новый рекорд! ' : '') + 'Лучший результат: ' + tripsTxtOf(bestNow.trips) + ', осталось ' + fmtTime(bestNow.timeLeft)
         : '',
       exitBtns,
+      terminals: this.terminalVals(g),
       // торопыги, которые не дождались автобуса (на экране итогов)
       goneLine: g.status !== 'play' && g.gone ? 'Не дождались и ушли домой: ' + g.gone + ' пас.' : '',
       ...this.bonusVals(g, playing),

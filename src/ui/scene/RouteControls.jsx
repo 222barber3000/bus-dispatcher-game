@@ -34,6 +34,7 @@ export default function RouteControls({ g }) {
           <div className="press-1" onClick={e?.pick} style={{ position: "absolute", left: `${str(e?.x)}px`, top: `${str(e?.y)}px`, width: "28px", height: "28px", zIndex: "6", cursor: "pointer" }}>
             <div style={{ position: "absolute", inset: "-3px", borderRadius: "8px", background: "rgba(226,58,48,.7)", boxShadow: "0 0 12px 4px rgba(226,58,48,.85)", opacity: e?.dangerOp, animation: "dangerpulse .7s ease-in-out infinite alternate", pointerEvents: "none" }}></div>
             <img src={e?.img} style={{ position: "relative", width: "28px", transform: `rotate(${str(e?.rot)})`, filter: `drop-shadow(0 2px 3px rgba(20,30,20,.35)) ${str(e?.tint)}`, transition: "filter .2s" }} />
+            {e?.dot ? <div style={{ position: "absolute", right: "-4px", top: "-4px", width: e.dotOn ? "12px" : "9px", height: e.dotOn ? "12px" : "9px", borderRadius: "50%", background: e.dot, border: "2px solid #fff", boxShadow: e.dotOn ? "0 0 0 1.5px #1b241d" : "0 1px 2px rgba(0,0,0,.35)", pointerEvents: "none" }}></div> : null}
           </div>
         </Fragment>
       ))}

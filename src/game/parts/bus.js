@@ -1,6 +1,6 @@
 // Автобус: маршруты, движение по ним, остановки, развилки и вид автобуса на экране.
 // Методы подключаются к GameLogic (см. GameLogic.js), внутри них this — это игра.
-import { busColorsOf, unloadAt, hexOf } from '../colors.js';
+import { busColorsOf, unloadAt, hexOf, terminalOfRoute, terminalsOf } from '../colors.js';
 
 export default {
   // где нарисовать автобус сейчас: в движении — по времени от начала отрезка, стоя — в своей точке
@@ -220,19 +220,24 @@ export default {
       // passengers count as delivered only once the bus is inside the tunnel
       let extra = {};
       if (node === 'OUT') {
-        // монеты: 10 за пассажира и 20 сверху за полный автобус
-        const earned = load * 10 + (load >= cap ? 20 : 0);
+        // высадка на конечной: без цветных конечных — все в тоннель; с ними — только пассажиры цветов
+        // этой конечной, остальные остаются в автобусе и едут на второй круг (см. colors.js)
+        const term = terminalOfRoute(this.curMap, g.route);
+        const un = terminalsOf(this.curMap).length ? unloadAt(this.curMap, term, g.cargo) : { n: load, stay: {} };
+        const off = Math.min(load, un.n), stay = load - off;
+        // монеты: 10 за высаженного пассажира и 20 сверху за полный автобус
+        const earned = off * 10 + (off >= cap ? 20 : 0);
         if (earned > 0) { this.addCoins(earned, g.runId + ':' + no); extra = { coinsRun: (g.coinsRun || 0) + earned, coinPop: { n: earned, k: ((g.coinPop && g.coinPop.k) || 0) + 1 } }; }
-        // высадка: пока все едут в тоннель (задел для цветных конечных точек — см. colors.js)
-        const un = unloadAt(this.curMap, 'OUT', g.cargo);
         extra.cargo = un.stay;
-        if (this.colorful) {
+        extra.again = stay > 0;
+        // с пассажирами на борту автобус возвращается на круг того же цвета
+        if (this.colorful && !stay) {
           // если людей обещанного цвета уже не осталось — не присылаем бесполезный автобус
           const lc = g.leftCol || {}, cols = busColorsOf(this.curMap), alive = c => (lc[c] || 0) > 0;
           const bc = alive(g.nextCol) || !cols.some(alive) ? g.nextCol : this.pickColor(lc, cols);
           Object.assign(extra, { busCol: bc, nextCol: this.pickColor(lc, cols) });
         }
-        delivered += load; node = 'IN'; no += 1; load = 0; fresh = true;
+        delivered += off; node = 'IN'; no += 1; load = stay; fresh = true;
       }
       const status = delivered >= this.goal ? 'win' : 'play';
       const xf = this.exitFork(node, g.route);
