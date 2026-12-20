@@ -2,12 +2,12 @@
 import { test, expect } from '@playwright/test';
 import { openGame, startLevel, gameState, tap } from './helpers.js';
 
-// что движется на сцене: время, автобус, пешеходы (их шаг — CSS-анимация) и машины
+// что движется на сцене: время, все автобусы (на 2-м уровне их два), пешеходы (их шаг — CSS-анимация) и машины
 const snapshot = page => page.evaluate(() => {
   const G = window.__game, g = G.state.g;
   const anims = document.querySelector('.stage-scene').getAnimations({ subtree: true })
     .filter(a => a.playState === 'running').length;
-  return { timeLeft: g.timeLeft, dist: G.visDist(), fly: (g.flyA || 0) + (g.flyB || 0) + (g.flyC || 0), pauseOpen: !!g.pauseOpen, running: anims };
+  return { timeLeft: g.timeLeft, dist: G.visDist(), dists: G.forBuses(() => G.visDist()), fly: (g.flyA || 0) + (g.flyB || 0) + (g.flyC || 0), pauseOpen: !!g.pauseOpen, running: anims };
 });
 
 test('кнопка «Пауза»: замирает всё, «Продолжить» — игра идёт дальше', async ({ page }) => {
@@ -22,11 +22,12 @@ test('кнопка «Пауза»: замирает всё, «Продолжит
   await page.waitForTimeout(3000);
   const b = await snapshot(page);
   expect(b.timeLeft, 'время стоит').toBe(a.timeLeft);
-  expect(Math.abs(b.dist - a.dist), 'автобус стоит').toBeLessThan(0.5);
+  expect(b.dists.length).toBe(a.dists.length);
+  a.dists.forEach((d, i) => expect(Math.abs(b.dists[i] - d), `автобус ${i + 1} стоит`).toBeLessThan(0.5));
   expect(b.fly, 'пешеходы не дошли и не вышли новые').toBe(a.fly);
   await tap(page, page.locator('[data-resume]'));
   await expect(page.getByText('Пауза', { exact: true })).toHaveCount(0);
-  await expect.poll(async () => (await gameState(page)).dist, { timeout: 5000 }).toBeGreaterThan(b.dist + 5);
+  await expect.poll(async () => { const c = await snapshot(page); return c.dists.some((d, i) => d > b.dists[i] + 5); }, { timeout: 5000 }).toBe(true);
   await expect.poll(async () => (await gameState(page)).timeLeft, { timeout: 4000 }).toBeLessThan(b.timeLeft);
   expect(errors).toEqual([]);
 });
