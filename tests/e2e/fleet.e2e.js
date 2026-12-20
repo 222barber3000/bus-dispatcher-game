@@ -20,7 +20,7 @@ for (const L of LEVELS.filter(l => PICK.includes(l.n))) {
       window.__fleetTimer = setInterval(() => {
         if (!G.state.g || G.state.g.status !== 'play') return;
         // положение считаем, пока игра «сидит» в этом автобусе: у каждого свой вариант маршрута (с карманом или без)
-        const buses = G.forBuses(id => { const g = G.state.g, spot = G.busSpot(g); return { id, hidden: G.busHidden(), node: g.bus.node, spot, pose: spot && pose(G, spot.route, spot.d) }; });
+        const buses = G.forBuses(id => { const g = G.state.g, spot = G.busSpot(g); return { id, hidden: G.busHidden(), node: g.bus.node, spot, v: G.speed, pose: spot && pose(G, spot.route, spot.d) }; });
         const sr = scene.getBoundingClientRect(), k = sr.width / 844, shown = [];
         for (const b of buses) {
           if (b.hidden || !b.spot) continue;
@@ -36,10 +36,12 @@ for (const L of LEVELS.filter(l => PICK.includes(l.n))) {
           if (el && onMap) {
             const r = el.getBoundingClientRect(), x = (r.left - sr.left) / k, y = (r.top - sr.top) / k;
             const side = Math.abs(-dir[1] * (x - p[0]) + dir[0] * (y - p[1])), along = Math.abs(dir[0] * (x - p[0]) + dir[1] * (y - p[1]));
-            // картинка обновляется раз в кадр и может отстать на пару кадров (до 25 px по дороге).
+            // картинка обновляется раз в кадр и может отстать на несколько кадров: до 120 мс пути
+            // (у «Городского» это 25 px, быстрый «Шаттл» за то же время проезжает больше).
             // На повороте такое отставание уводит её и вбок, поэтому там ищем ближайшую точку маршрута позади
-            const behind = () => { for (let back = 1; back <= 25; back++) { const q = pose(G, b.spot.route, Math.max(0, b.spot.d - back)).p; if (Math.hypot(x - q[0], y - q[1]) <= 3) return true; } return false; };
-            if ((side > 3 || along > 25) && !behind()) log.drift.push({ id: b.id, x: Math.round(x), y: Math.round(y), want: p.map(Math.round) });
+            const lag = Math.max(25, Math.round(b.v * 0.12));
+            const behind = () => { for (let back = 1; back <= lag; back++) { const q = pose(G, b.spot.route, Math.max(0, b.spot.d - back)).p; if (Math.hypot(x - q[0], y - q[1]) <= 3) return true; } return false; };
+            if ((side > 3 || along > lag) && !behind()) log.drift.push({ id: b.id, x: Math.round(x), y: Math.round(y), want: p.map(Math.round) });
           }
           const r = window.__road.offRoad(p, dir, body);
           if (r.n >= 20 && r.frac > body.max) log.off.push({ id: b.id, x: Math.round(p[0]), y: Math.round(p[1]), off: Math.round(r.frac * 100) + '%' });
