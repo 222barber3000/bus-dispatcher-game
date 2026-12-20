@@ -45,8 +45,13 @@ export async function openGame(page, { unlocked = LEVELS.length, opts } = {}) {
   return errors;
 }
 
-/** Запустить уровень так, как это делает игрок: ИГРАТЬ → название маршрута. */
-export async function startLevel(page, n) {
+/**
+ * Запустить уровень так, как это делает игрок: ИГРАТЬ → название маршрута.
+ * buses — сколько автобусов пустить (по умолчанию как в уровне). Проверки, которые следят
+ * за одним автобусом (дорога, жители, нажатия), запускают уровень с buses: 1.
+ */
+export async function startLevel(page, n, { buses = 0 } = {}) {
+  await page.evaluate(b => { window.__game.forceBuses = b || 0; }, buses);
   await page.getByText('ИГРАТЬ', { exact: true }).click();
   await page.getByText(LEVELS[n - 1].name, { exact: true }).first().click();
   await expect(page.getByText(`УРОВЕНЬ ${n}`)).toBeVisible();

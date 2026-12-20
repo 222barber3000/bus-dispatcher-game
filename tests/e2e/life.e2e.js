@@ -15,7 +15,7 @@ for (const L of LEVELS) {
   test(`уровень ${L.n}: машины на дороге, жители не на проезжей части и не в домах`, async ({ page }) => {
     test.setTimeout(90_000);
     const errors = await openGame(page);
-    await startLevel(page, L.n);
+    await startLevel(page, L.n, { buses: 1 });
     await captureRoadMask(page);
     await page.evaluate(async ({ CAR, HOUSE_INSET }) => {
       const { STAMPS } = await import('/src/game/gridMap.js');
