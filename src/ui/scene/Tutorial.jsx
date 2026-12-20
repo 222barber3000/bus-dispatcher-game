@@ -7,7 +7,7 @@ export default function Tutorial({ g }) {
     <>
       {g?.tutShow ? (
         <>
-          <div style={{ position: "absolute", left: `${str(g?.tutX)}px`, top: `${str(g?.tutY)}px`, zIndex: "7", transform: "translateX(-50%)", animation: "tutin .35s ease both", display: "flex", alignItems: "center", gap: "9px", background: "#fff", borderRadius: "14px", padding: "9px 14px", boxShadow: "0 6px 18px rgba(20,30,20,.28)", maxWidth: "340px" }}>
+          <div style={{ position: "absolute", left: `${str(g?.tutX)}px`, top: `${str(g?.tutY)}px`, zIndex: "7", transform: "translateX(-50%)", animation: "tutin .35s ease both", display: "flex", alignItems: "center", gap: "9px", background: "#fff", borderRadius: "14px", padding: "9px 14px", boxShadow: "0 6px 18px rgba(20,30,20,.28)", maxWidth: `${str(g?.tutW || 340)}px`, boxSizing: "border-box" }}>
             <div style={{ flex: "none", width: "22px", height: "22px", borderRadius: "50%", background: g?.tutBadge, display: "flex", alignItems: "center", justifyContent: "center", font: "800 11px/1 Unbounded", color: "#22190a", transition: "background .2s" }}>
               <StepIcon step={g?.tutStep} />
             </div>

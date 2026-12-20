@@ -47,20 +47,24 @@ describe('GameLogic', () => {
   it('пауза: меню, настройки и уход с вкладки останавливают игру', () => {
     const g = game(), st = g.state.g;
     expect(g.paused({ ...st, titleOpen: false })).toBe(false);
-    for (const k of ['menuOpen', 'titleOpen', 'settingsOpen', 'adminOpen', 'away']) {
+    for (const k of ['menuOpen', 'titleOpen', 'settingsOpen', 'adminOpen', 'away', 'pauseOpen']) {
       expect(g.paused({ ...st, titleOpen: false, [k]: true }), k).toBe(true);
     }
   });
 
-  it('автопауза: свернул вкладку — пауза, вернулся — игра идёт дальше', () => {
+  it('автопауза: свернул вкладку — пауза, вернулся — карточка «Пауза», по нажатию игра идёт дальше', () => {
     const g = game();
     g.__host = { setLogicState: (u, cb) => { g.state = { ...g.state, ...(typeof u === 'function' ? u(g.state) : u) }; cb && cb(); } };
     g.state.g.titleOpen = false;
     g.opts = { ...g.opts, autopause: true };
     g.awayChange(true);
     expect(g.state.g.away).toBe(true);
+    expect(g.state.g.pauseOpen).toBe(true);
     g.awayChange(false);
     expect(g.state.g.away).toBe(false);
+    expect(g.paused(), 'после возвращения игра ждёт нажатия').toBe(true);
+    g.closePause();
+    expect(g.paused()).toBe(false);
     clearInterval(g.clock); clearTimeout(g.timer);
     // автопауза выключена — уход с вкладки игру не останавливает
     g.opts = { ...g.opts, autopause: false };

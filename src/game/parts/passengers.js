@@ -60,20 +60,36 @@ export default {
     const bc = this.pickColor(left, cols);
     return { leftCol: left, busCol: bc, busCols: this.tripCols(bc, left, cols), nextCol: this.pickColor(left, cols), cargo: {} };
   },
+  // пешеход дошёл: срок считается по игровому времени (actNow), поэтому на паузе люди стоят,
+  // а их шаги (CSS-анимация) замирают там же, где остановилось время
+  walkLater(fn, ms, runId) {
+    (this._walkJobs = this._walkJobs || []).push({ at: this.actNow() + ms, fn, runId });
+  },
+  walkJobs() {
+    const list = this._walkJobs;
+    if (!list || !list.length) return;
+    const now = this.actNow(), runId = this.state.g.runId;
+    const due = list.filter(j => j.runId === runId && j.at <= now);
+    this._walkJobs = list.filter(j => j.runId === runId && j.at > now);
+    for (const j of due) j.fn();
+  },
   // people leave their house one by one and walk the footpath to the platform
   spawnTick() {
-    const g = this.state.g, sp = this.curMap.spawn;
-    if (!g || !sp || g.status !== 'play' || this.paused(g)) return;
-    const now = Date.now();
+    const g0 = this.state.g, sp = this.curMap.spawn;
+    if (!g0 || !sp || g0.status !== 'play' || this.paused(g0)) return;
+    this.walkJobs();
+    const g = this.state.g;
+    if (g.status !== 'play') return;
+    const now = Date.now(), act = this.actNow();
     this.nextSpawn = this.nextSpawn || {};
     for (const stop of ['a', 'b', 'c']) {
       const U = stop.toUpperCase(), cfg = sp[stop];
       if (!cfg || !(g['pend' + U] > 0)) continue;
       if (g['wait' + U] + g['fly' + U] >= sp.cap + (sp.pathCap || 0)) continue;
-      if (this.nextSpawn[stop + g.runId] && now < this.nextSpawn[stop + g.runId]) continue;
+      if (this.nextSpawn[stop + g.runId] && act < this.nextSpawn[stop + g.runId]) continue;
       const wi = g.walkers.findIndex(w => !w.active);
       if (wi < 0) continue;
-      this.nextSpawn[stop + g.runId] = now + sp.every;
+      this.nextSpawn[stop + g.runId] = act + sp.every;
       // сначала выходят обиженные торопыги, которые уже отдохнули дома; новые — после них
       const back = g['back' + U] || [], ret = back.length && back[0].ready <= this.actNow() ? back[0] : null;
       if (!ret && g['pend' + U] <= back.length) continue;
@@ -97,7 +113,7 @@ export default {
       const runId = g.runId, gen = w.gen;
       this.setState({ g: Object.assign({}, g, { walkers, ['pend' + U]: g['pend' + U] - 1, ['fly' + U]: g['fly' + U] + 1,
         ...(ret ? { ['back' + U]: back.slice(1) } : { ['spawned' + U]: k + 1 }) }) });
-      setTimeout(() => this.walkerArrived(wi, runId, gen, stop), dur);
+      this.walkLater(() => this.walkerArrived(wi, runId, gen, stop), dur, runId);
       return; // one spawn per tick keeps state updates simple
     }
   },
@@ -146,7 +162,7 @@ export default {
       const walkers = g.walkers.slice(); walkers[wi] = w;
       const rest = q.filter(p => p.id !== who.id), runId = g.runId, gen = w.gen;
       this.setState({ g: Object.assign({}, g, { walkers, ['q' + U]: rest, ['wait' + U]: rest.length, gone: (g.gone || 0) + 1 }) });
-      setTimeout(() => this.walkerHome(wi, runId, gen, stop), dur);
+      this.walkLater(() => this.walkerHome(wi, runId, gen, stop), dur, runId);
       return;
     }
   },

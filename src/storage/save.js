@@ -10,6 +10,7 @@ const KEYS = {
   audio: 'busdisp.audio',
   roads: 'busdisp.roads',
   install: 'busdisp.install',
+  level: 'busdisp.level',
 };
 
 function read(key) {
@@ -29,6 +30,10 @@ export function saveCoins(n) { write(KEYS.coins, String(n)); }
 // Сколько уровней открыто (не меньше 1).
 export function loadUnlocked() { return Math.max(1, Math.floor(+read(KEYS.unlocked) || 1)); }
 export function saveUnlocked(n) { write(KEYS.unlocked, String(n)); }
+
+// Уровень, на котором игрок остановился: после перезагрузки игра открывается на нём.
+export function loadLevel() { return Math.max(1, Math.floor(+read(KEYS.level) || 1)); }
+export function saveLevel(n) { write(KEYS.level, String(n)); }
 
 // Лучшие результаты: { [уровень]: { stars, trips, timeLeft } }.
 export function loadBest() { return readJSON(KEYS.best, {}); }
@@ -95,3 +100,13 @@ export function saveRoads(all) { write(KEYS.roads, JSON.stringify(all)); }
 // Подсказка «Добавить на экран Домой»: сколько раз игрок её уже закрыл.
 export function loadInstallClosed() { return Math.max(0, Math.floor(+read(KEYS.install) || 0)); }
 export function saveInstallClosed(n) { write(KEYS.install, String(n)); }
+
+// Просим браузер не стирать сохранения сам (Safari на iPhone чистит данные сайта, если в игру
+// долго не заходили). Chrome и Safari решают молча; Firefox показал бы окно с вопросом — его пропускаем.
+export function keepSaves() {
+  try {
+    if (typeof navigator === 'undefined' || !navigator.storage || !navigator.storage.persist) return;
+    if (/firefox/i.test(navigator.userAgent || '')) return;
+    navigator.storage.persisted().then(on => { if (!on) return navigator.storage.persist(); }).catch(() => {});
+  } catch (e) {}
+}

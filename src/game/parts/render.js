@@ -160,6 +160,7 @@ export default {
       goneLine: g.status !== 'play' && g.gone ? 'Не дождались и ушли домой: ' + g.gone + ' пас.' : '',
       ...this.bonusVals(g, playing),
       ...this.volumeVals(g),
+      ...this.pauseVals(g),
       ...(() => { const j = g.status === 'play' ? this.jamWarn() : null; return { jamShow: !!j, jamX: j ? Math.round(j[0]) : -99, jamY: j ? Math.round(j[1]) : -99 }; })(),
       crashShow: !!g.crash, crashX: g.crashAt ? g.crashAt[0] : -99, crashY: g.crashAt ? g.crashAt[1] : -99,
       strollers: ((this.curMap.grid && this.curMap.grid.strollers) || []).map(st => {
@@ -181,7 +182,9 @@ export default {
       nameALabel: this.curMap.nameALabel || 'СЕВЕРНАЯ', nameBLabel: this.curMap.nameBLabel || 'ЮЖНАЯ', nameCLabel: this.curMap.nameCLabel || 'ЦЕНТРАЛЬНАЯ',
       lifeOn: (g.level || 1) === 1,
       ...this.tutorial(g),
-      tutX: (this.curMap.tutPos || [422, 58])[1] < 50 ? Math.max(500, (this.curMap.tutPos || [422, 58])[0]) : (this.curMap.tutPos || [422, 58])[0], tutY: (this.curMap.tutPos || [422, 58])[1],
+      // подсказка сверху стоит между панелью уровня и кнопками справа (звук, пауза, уровни, меню)
+      tutX: (this.curMap.tutPos || [422, 58])[1] < 50 ? 464 : (this.curMap.tutPos || [422, 58])[0], tutY: (this.curMap.tutPos || [422, 58])[1],
+      tutW: (this.curMap.tutPos || [422, 58])[1] < 50 ? 268 : 340,
       clock: Math.floor(g.timeLeft / 60) + ':' + String(g.timeLeft % 60).padStart(2, '0'),
       clockColor: g.timeLeft <= 15 ? '#c2453f' : g.timeLeft <= 40 ? '#d88a1f' : '#1b241d',
       over: g.status !== 'play' && (!g.crash || !!g.crashCard),

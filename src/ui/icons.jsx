@@ -42,6 +42,16 @@ export const DownIcon = p => (<Svg {...p}><path d="M5.5 9.5 12 16l6.5-6.5" {...l
 export const BackIcon = p => (<Svg {...p}><path d="M14.5 5.5 8 12l6.5 6.5" {...line} strokeWidth={2.8} /></Svg>);
 export const NextIcon = p => (<Svg {...p}><path d="M9.5 5.5 16 12l-6.5 6.5" {...line} strokeWidth={2.8} /></Svg>);
 
+// пауза: две скруглённые полоски; «продолжить»: треугольник с жёлтой заливкой; «заново»: круговая стрелка
+export const PauseIcon = p => (<Svg {...p}><path d="M9 6.5v11M15 6.5v11" {...line} strokeWidth={3.2} /></Svg>);
+export const PlayIcon = p => (<Svg {...p}><path d="M8.5 5.8v12.4a.8.8 0 0 0 1.2.7l9.6-6.2a.8.8 0 0 0 0-1.4L9.7 5.1a.8.8 0 0 0-1.2.7z" {...line} strokeWidth={2.2} fill="currentColor" /></Svg>);
+export const RestartIcon = p => (
+  <Svg {...p}>
+    <path d="M5.5 12a6.5 6.5 0 1 0 2-4.7" {...line} />
+    <path d="M7.2 3.8v3.8H11" {...line} />
+  </Svg>
+);
+
 // маршруты: путь от точки к точке с жёлтым флажком финиша
 export const RoutesIcon = p => (
   <Svg {...p}>

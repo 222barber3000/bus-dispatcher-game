@@ -1,6 +1,6 @@
-// Панель сверху: цель, время, монеты, кнопки «Уровни» и «Меню».
+// Панель сверху: цель, время, монеты, кнопки «Пауза», «Уровни» и «Меню».
 import VolumeControl from './VolumeControl.jsx';
-import { ClockIcon, CoinIcon, RoutesIcon, HomeIcon } from './icons.jsx';
+import { ClockIcon, CoinIcon, RoutesIcon, HomeIcon, PauseIcon } from './icons.jsx';
 import { show, str } from './helpers.js';
 
 export default function Hud({ g }) {
@@ -64,6 +64,12 @@ export default function Hud({ g }) {
       </div>
       <div style={{ position: "absolute", right: "14px", top: "10px", zIndex: "8", display: "flex", alignItems: "center", gap: "8px" }}>
         <VolumeControl g={g} where="hud" />
+        <div className="btn btn-light btn-sm" data-pause="1" onClick={g?.onPause} aria-label="Пауза" style={{ flexDirection: "column", gap: "3px", padding: "5px 8px", borderRadius: "12px" }}>
+          <PauseIcon size={16} color="#1b241d" />
+          <div style={{ font: "800 8px/1 Onest", color: "#6b675c", letterSpacing: ".08em" }}>
+            ПАУЗА
+          </div>
+        </div>
         <div className="btn btn-light btn-sm" onClick={g?.onMenu} style={{ flexDirection: "column", gap: "3px", padding: "5px 8px", borderRadius: "12px" }}>
           <RoutesIcon size={16} color="#1b241d" />
           <div style={{ font: "800 8px/1 Onest", color: "#6b675c", letterSpacing: ".08em" }}>
