@@ -33,10 +33,11 @@ export default function GameView({ g }) {
         <MapLayer g={g} />
         <Stops g={g} />
         <Terminals g={g} />
-        <RouteControls g={g} />
+        {/* у каждого автобуса на карте свои кнопки */}
+        {(g?.ctls || [g]).map((c, i) => <RouteControls key={'rc' + i} g={{ ...g, ...c }} />)}
         <CityLife g={g} />
         <Tutorial g={g} />
-        <GoButton g={g} />
+        {(g?.ctls || [g]).map((c, i) => <GoButton key={'go' + i} g={{ ...g, ...c }} />)}
         <Traffic g={g} />
         <Bonus g={g} />
         <Buses g={g} />

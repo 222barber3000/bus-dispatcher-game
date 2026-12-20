@@ -102,7 +102,8 @@ export default {
       // время на «зебре»: автобус уступит; а если автобус уже едет через переход — человек подождёт дома
       const wins = this.zebraRects().map(r => spanIn(pts, r)).filter(Boolean)
         .map(z => ({ from: now + z[0] / len * dur, to: now + z[1] / len * dur, runId: g.runId }));
-      if (wins.length && (g.hold || (this.busZ && wins.some(z => z.from < this.busZ.to + 300 && z.to > this.busZ.from - 300)))) continue;
+      // переход проезжает любой из автобусов на карте
+      if (wins.length && this.busStates().some(b => b.g.hold || (b.inst.busZ && wins.some(z => z.from < b.inst.busZ.to + 300 && z.to > b.inst.busZ.from - 300)))) continue;
       const rects = this.zebraRects();
       if (rects.some(r => { const z = spanIn(pts, r); return z && this.carOnZebra(r, now + z[0] / len * dur, now + z[1] / len * dur); })) continue;
       this.zWin = (this.zWin || []).concat(wins);
@@ -139,7 +140,7 @@ export default {
         upd['taken' + U] = g['taken' + U] + 1;
       } else upd['wait' + U] = g['wait' + U] + 1;
       return { g: Object.assign({}, g, upd) };
-    }, () => { if (this.mixed) this.boardMore(); });
+    }, () => { if (this.mixed) this.forBuses(() => this.boardMore()); });
   },
   // торопыга, который ждал слишком долго, уходит домой (по одному за раз)
   patienceTick() {
@@ -148,7 +149,8 @@ export default {
     const now = this.actNow();
     for (const stop of STOP_KEYS) {
       const U = stop.toUpperCase(), q = g['q' + U] || [];
-      const i = q.findIndex(p => p.id !== g.boardId && patienceLeft(this.curMap, p, now) === 0);
+      const busy = this.othersBoarding();
+      const i = q.findIndex(p => p.id !== g.boardId && !busy.includes(p.id) && patienceLeft(this.curMap, p, now) === 0);
       if (i < 0) continue;
       const wi = g.walkers.findIndex(w => !w.active);
       if (wi < 0) return;
@@ -214,7 +216,8 @@ export default {
     const stop = this.stopOf(g.bus.node);
     if (!['a', 'b', 'c'].includes(stop) || (this.curMap.passNodes || []).includes(g.bus.node)) return;
     if (this.mixed) {
-      const mine = (g['q' + stop.toUpperCase()] || []).filter(p => this.canTake(p.c));
+      const busy = this.othersBoarding();
+      const mine = (g['q' + stop.toUpperCase()] || []).filter(p => this.canTake(p.c) && !busy.includes(p.id));
       if (!mine.length || g.bus.load >= this.cap) return;
       this.stopT('boardTimer');
       this.boardTimer = this.after('boardTimer', () => { this.boardTimer = null; this.board(); }, this.stepFor(mine[0]));
@@ -280,12 +283,14 @@ export default {
   queueMixed(stop) {
     const g = this.state.g, sp = this.curMap.spawn, q = this.QUEUE[stop];
     const total = sp.cap + (sp.pathCap || 0), people = g['q' + stop.toUpperCase()] || [];
-    const door = g.boarding === stop ? this.doorPt(g) : null, bd = g.boardDelay || 0;
+    // кого сейчас сажает каждый автобус и где у того автобуса дверь (на карте их может быть несколько)
+    const doors = this._boardNow || (g.boarding === stop && g.boardId != null ? [{ stop, id: g.boardId, door: this.doorPt(g), bd: g.boardDelay || 0 }] : []);
     const bySlot = {}; people.forEach((p, i) => { bySlot[p.slot] = { p, i }; });
     const list = [];
     for (let slot = 0; slot < total; slot++) {
       const e = bySlot[slot], occupied = !!e;
-      const boarding = occupied && g.boarding === stop && e.p.id === g.boardId;
+      const bw = occupied ? doors.find(d => d.stop === stop && d.id === e.p.id) : null, boarding = !!bw;
+      const door = bw ? bw.door : null, bd = bw ? bw.bd : 0;
       // пустое место ждёт там, где встанет следующий пришедший
       const pos = this.qPos(stop, occupied ? Math.min(e.i, total - 1) : Math.min(people.length, total - 1)), px = pos[0], py = pos[1];
       const spr = this.paxImg(occupied ? e.p.c : 'yellow', occupied && e.p.trait === 'old');

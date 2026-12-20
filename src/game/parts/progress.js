@@ -59,8 +59,8 @@ export default {
     const crowd = this.props.stopCrowd ?? this.level(g.level).crowd;
     // минимум рейсов: каждый рейс — одна остановка и один цвет (на одноцветных уровнях — как раньше)
     const minTrips = minTripsOf(this.map(g.level), STOP_KEYS.slice(0, this.level(g.level).stops || 2), crowd, this.cap);
-    // bus.no is bumped when a bus enters the tunnel, so finished trips = no - 1
-    const trips = Math.max(1, g.bus.no - 1);
+    // рейсы считаются на конечной (g.trips, общий счёт всех автобусов)
+    const trips = Math.max(1, g.trips != null ? g.trips : g.bus.no - 1);
     const won = g.status === 'win';
     const list = [won, won && trips <= minTrips + 1, won && !(g.risky > 0) && g.timeLeft >= this.limit(g.level) * 0.2];
     return { list, count: list.filter(Boolean).length, trips, minTrips };

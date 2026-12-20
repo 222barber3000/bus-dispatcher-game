@@ -4,7 +4,7 @@ import { openGame, startLevel, gameState, tap } from './helpers.js';
 
 test('меню ставит игру на паузу: время и автобус стоят, после закрытия едут дальше', async ({ page }) => {
   const errors = await openGame(page);
-  await startLevel(page, 2);
+  await startLevel(page, 2, { buses: 1 });
   // дождаться, пока автобус поедет
   await page.waitForFunction(() => window.__game.state.g.moving && window.__game.visDist() > 60, null, { timeout: 15_000 });
   await tap(page, page.getByText('УРОВНИ', { exact: true }));
@@ -24,7 +24,7 @@ test('меню ставит игру на паузу: время и автобу
 
 test('бонусную монету забирают нажатием пальцем', async ({ page }) => {
   const errors = await openGame(page);
-  await startLevel(page, 2);
+  await startLevel(page, 2, { buses: 1 });
   // монета появляется не раньше 15 с от старта: сдвигаем её часы, чтобы не ждать
   await page.evaluate(() => { const G = window.__game; G.bonusTick(); G._bT = G._bNext - 300; });
   const coin = page.locator('[data-bonus-tap]');
@@ -43,7 +43,7 @@ test('бонусную монету забирают нажатием пальц
 
 test('на паузе монету забрать нельзя', async ({ page }) => {
   await openGame(page);
-  await startLevel(page, 2);
+  await startLevel(page, 2, { buses: 1 });
   await page.evaluate(() => { const G = window.__game; G.bonusTick(); G._bT = G._bNext - 300; });
   const coin = page.locator('[data-bonus-tap]');
   await expect(coin).toBeVisible({ timeout: 5000 });
@@ -58,7 +58,7 @@ test('на паузе монету забрать нельзя', async ({ page }
 
 test('стрелка у перекрёстка отправляет автобус по выбранному маршруту', async ({ page }) => {
   const errors = await openGame(page);
-  await startLevel(page, 2);
+  await startLevel(page, 2, { buses: 1 });
   // автобус подъезжает к перекрёстку и ждёт выбора
   await page.waitForFunction(() => { const g = window.__game.state.g; return g.waiting && g.bus.node === 'j1'; }, null, { timeout: 15_000 });
   const arrows = page.locator('.stage-scene .press-1:visible');

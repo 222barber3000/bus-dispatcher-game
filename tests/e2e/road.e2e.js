@@ -9,7 +9,7 @@ for (const L of LEVELS) {
     let errors;
     test.beforeEach(async ({ page }) => {
       errors = await openGame(page);
-      await startLevel(page, L.n);
+      await startLevel(page, L.n, { buses: 1 });
       await captureRoadMask(page);
     });
 

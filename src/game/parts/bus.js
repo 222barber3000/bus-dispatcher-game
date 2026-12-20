@@ -14,7 +14,15 @@ export default {
   },
   schedule(ms) {
     clearTimeout(this.timer);
-    this.timer = setTimeout(() => { this.timer = null; this.advance(); }, ms);
+    const bid = this.curBus(), runId = this.state.g ? this.state.g.runId : null;
+    const id = setTimeout(() => {
+      // таймер своего автобуса: пересаживаемся на него; таймеры прошлой игры не срабатывают
+      if (!this.state.g || this.state.g.runId !== runId) return;
+      this.useBus(bid);
+      if (this.timer === id) this.timer = null;
+      this.advance();
+    }, ms);
+    this.timer = id;
   },
   cum(dir) {
     const pts = this.lanePts ? this.lanePts(dir) : this.ROUTES[dir], out = [0];
@@ -81,6 +89,9 @@ export default {
   advance() {
     const g0 = this.state.g;
     if (g0.status !== 'play' || g0.moving || g0.waiting || g0.boarding || this.paused(g0)) return;
+    // несколько автобусов: где стоят и куда едут остальные (не въезжать в них)
+    const others = this.fleetN() > 1 && g0.bus.node !== 'OUT' ? this.otherBuses() : null;
+    this.busWait = false;
     this.setState(s => {
       const g = s.g;
       if (g.status !== 'play' || g.moving || g.waiting) return null;
@@ -108,6 +119,9 @@ export default {
       let dur = legPx < 1 ? 0.02 : Math.max(0.25, legPx / this.speed);
       // пешеходный переход на этом отрезке: если на нём люди — тормозим перед «зеброй»
       const dStart = cum[this.IDX[from]] - backFrom, dEnd = cum[this.IDX[to]] - backTo;
+      const blocker = others ? this.busBlocker(g, from, route, dStart, dEnd, others) : null;
+      this.blockedBy = blocker;
+      if (blocker != null) { this.busWait = true; return null; }
       const zs = this.busZebra(route).find(z => z[0] >= dStart - 1 && z[0] < dEnd);
       let hold = null;
       this.pendingHold = null;
@@ -144,6 +158,9 @@ export default {
       }) };
     });
     if (this.autoBlocked) { this.autoBlocked = false; this.schedule(120); return; }
+    // ждём, пока другой автобус освободит дорогу; дальше поедем сами — и, как на автопродолжении,
+    // не тронемся наперерез машине
+    if (this.busWait) { this.busWait = false; this.autoGo = true; this.schedule(150); return; }
     this.stopT('moveTimer');
     this.stopT('crashTimer');
     if (this.pendingCrash) { const pc = this.pendingCrash; this.crashTimer = this.after('crashTimer', () => this.crash(pc), Math.max(0, pc.t - Date.now())); }
@@ -156,9 +173,15 @@ export default {
     clearTimeout(this[name]);
     const runId = this.state.g ? this.state.g.runId : null;
     this._due = this._due || {};
+    const bid = this.curBus();
     const id = setTimeout(() => {
+      const g = this.state.g;
+      if (!g || g.runId !== runId) return;
+      this.useBus(bid);
       if (this[name] === id) this[name] = null;
-      if (this._due[name] && this._due[name].id === id) delete this._due[name];
+      if (this._due && this._due[name] && this._due[name].id === id) delete this._due[name];
+      // уровень кончился: другие автобусы больше не ездят и не сажают
+      if (g.status !== 'play' && this.fleetN() > 1) return;
       fn();
     }, ms);
     this._due[name] = { id, fn, at: Date.now() + ms, runId };
@@ -173,7 +196,9 @@ export default {
   // «реальное» время автобуса: на паузе стоит на месте
   busNow() { return this._frozen ? this._frozen.at : Date.now(); },
   // пауза: автобус останавливается посреди отрезка, отложенные приезд, посадка и авария ждут
-  freezeBus() {
+  freezeBus() { this.forBuses(() => this.freezeOne()); },
+  thawBus() { this.forBuses(() => this.thawOne()); },
+  freezeOne() {
     if (this._frozen) return;
     const now = Date.now(), due = this._due || {}, g = this.state.g, timers = {};
     for (const k of ['moveTimer', 'crashTimer', 'boardTimer']) {
@@ -183,7 +208,7 @@ export default {
     }
     this._frozen = { at: now, runId: g.runId, timers };
   },
-  thawBus() {
+  thawOne() {
     const f = this._frozen;
     if (!f) return;
     this._frozen = null;
@@ -204,7 +229,8 @@ export default {
       let waitA = g.waitA, waitB = g.waitB, delivered = g.delivered, skip = false;
       if (['a', 'b', 'c', 'd'].includes(node) && !(this.curMap.passNodes || []).includes(node)) {
         const sk = this.stopOf(node);
-        const mine = this.mixed ? (g['q' + sk.toUpperCase()] || []).filter(p => this.canTake(p.c)) : null;
+        const busy = this.othersBoarding();
+        const mine = this.mixed ? (g['q' + sk.toUpperCase()] || []).filter(p => this.canTake(p.c) && !busy.includes(p.id)) : null;
         // only passengers of the bus colour may board
         const match = this.canTake(this.paxColor(sk));
         const free = cap - load, n = mine ? (this.noBay ? 0 : Math.min(free, mine.length)) : match && !this.noBay ? Math.min(free, sk === 'a' ? waitA : sk === 'c' ? (g.waitC || 0) : waitB) : 0;
@@ -238,7 +264,9 @@ export default {
           const bc = alive(g.nextCol) || !cols.some(alive) ? g.nextCol : this.pickColor(lc, cols);
           Object.assign(extra, { busCol: bc, busCols: this.tripCols(bc, lc, cols), nextCol: this.pickColor(lc, cols) });
         }
-        delivered += off; node = 'IN'; no += 1; load = stay; fresh = true;
+        // номер рейса общий на все автобусы: следующий свободный
+        no = Math.max(g.lastNo || 0, no) + 1; extra.lastNo = no; extra.trips = (g.trips || 0) + 1;
+        delivered += off; node = 'IN'; load = stay; fresh = true;
       }
       const status = delivered >= this.goal ? 'win' : 'play';
       const xf = this.exitFork(node, g.route);

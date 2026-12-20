@@ -1,0 +1,69 @@
+// Два автобуса на карте одновременно (buses: 2 в описании уровня, см. src/game/parts/fleet.js).
+// Игрок водит оба: у каждого свои стрелки и «вперёд». Проверяем, что оба выезжают, каждый нарисован
+// там, где он по игре, едет по асфальту, автобусы не въезжают друг в друга, а меню ставит на паузу оба.
+import { test, expect } from '@playwright/test';
+import { LEVELS, BODY, MAX_OFF_ROAD, POSE_FN, openGame, startLevel, captureRoadMask, gameState, tap, drive } from './helpers.js';
+
+// разные карты: улица с машинами, три дороги через мост, два выезда подряд, кольцо
+const PICK = [3, 5, 7, 8];
+
+for (const L of LEVELS.filter(l => PICK.includes(l.n))) {
+  test(`уровень ${L.n}: два автобуса ездят одновременно и не въезжают друг в друга`, async ({ page }) => {
+    test.setTimeout(120_000);
+    const errors = await openGame(page);
+    await startLevel(page, L.n);
+    await captureRoadMask(page);
+    expect(await page.evaluate(() => window.__game.fleetN()), 'автобусов на уровне').toBe(2);
+    await page.evaluate(({ body, poseSrc }) => {
+      const G = window.__game, pose = eval(poseSrc), log = window.__fleet = { samples: 0, both: 0, minGap: 999, close: [], off: [], drift: [] };
+      const scene = document.querySelector('.stage-scene');
+      window.__fleetTimer = setInterval(() => {
+        if (!G.state.g || G.state.g.status !== 'play') return;
+        // положение считаем, пока игра «сидит» в этом автобусе: у каждого свой вариант маршрута (с карманом или без)
+        const buses = G.forBuses(id => { const g = G.state.g, spot = G.busSpot(g); return { id, hidden: G.busHidden(), node: g.bus.node, spot, pose: spot && pose(G, spot.route, spot.d) }; });
+        const sr = scene.getBoundingClientRect(), k = sr.width / 844, shown = [];
+        for (const b of buses) {
+          if (b.hidden || !b.spot) continue;
+          const { p, dir } = b.pose;
+          const onMap = p[0] > 5 && p[0] < 839 && p[1] > 5 && p[1] < 385;
+          if (onMap) shown.push({ id: b.id, p, node: b.node });
+          const el = document.querySelector(`[data-bus][data-bus-id="${b.id}"]`);
+          if (el && onMap) {
+            const r = el.getBoundingClientRect(), x = (r.left - sr.left) / k, y = (r.top - sr.top) / k;
+            const side = Math.abs(-dir[1] * (x - p[0]) + dir[0] * (y - p[1])), along = Math.abs(dir[0] * (x - p[0]) + dir[1] * (y - p[1]));
+            if (side > 3 || along > 25) log.drift.push({ id: b.id, x: Math.round(x), y: Math.round(y), want: p.map(Math.round) });
+          }
+          const r = window.__road.offRoad(p, dir, body);
+          if (r.n >= 20 && r.frac > body.max) log.off.push({ id: b.id, x: Math.round(p[0]), y: Math.round(p[1]), off: Math.round(r.frac * 100) + '%' });
+        }
+        log.samples++;
+        if (shown.length >= 2) {
+          log.both++;
+          const gap = Math.hypot(shown[0].p[0] - shown[1].p[0], shown[0].p[1] - shown[1].p[1]);
+          log.minGap = Math.min(log.minGap, Math.round(gap));
+          if (gap < 20) log.close.push({ a: shown[0].node, b: shown[1].node, at: shown[0].p.map(Math.round), gap: Math.round(gap) });
+        }
+      }, 40);
+    }, { body: { ...BODY, max: MAX_OFF_ROAD }, poseSrc: POSE_FN });
+
+    await drive(page, 30_000);
+    const log = await page.evaluate(() => { clearInterval(window.__fleetTimer); return window.__fleet; });
+    console.log(`уровень ${L.n}: проверок ${log.samples}, оба автобуса на карте ${log.both}, ближе всего ${log.minGap} px, статус ${(await gameState(page)).status}`);
+    expect(log.both, 'второй автобус должен был выехать, пока первый ещё на карте').toBeGreaterThan(50);
+    expect(log.close.slice(0, 5), 'автобусы въехали друг в друга').toEqual([]);
+    expect(log.off.slice(0, 5), 'автобус съехал с дороги').toEqual([]);
+    expect(log.drift.slice(0, 5), 'автобус нарисован не там, где он по игре').toEqual([]);
+
+    // меню ставит на паузу оба автобуса
+    if ((await gameState(page)).status === 'play') {
+      await tap(page, page.getByText('УРОВНИ', { exact: true }));
+      await expect.poll(async () => (await gameState(page)).menuOpen).toBe(true);
+      const at = () => page.evaluate(() => window.__game.forBuses(() => window.__game.visDist()));
+      const a = await at();
+      await page.waitForTimeout(1500);
+      const b = await at();
+      a.forEach((d, i) => expect(Math.abs(b[i] - d), `автобус ${i + 1} на паузе стоит`).toBeLessThan(0.5));
+    }
+    expect(errors, 'ошибки на странице').toEqual([]);
+  });
+}

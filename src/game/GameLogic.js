@@ -18,6 +18,7 @@ import sound from './parts/sound.js';
 import bonus from './parts/bonus.js';
 import volume from './parts/volume.js';
 import world from './parts/world.js';
+import fleet from './parts/fleet.js';
 import { DOORS_STEP, MOTOR_BOOST } from './garage.js';
 
 export default class GameLogic extends Logic {
@@ -77,10 +78,20 @@ export default class GameLogic extends Logic {
   newGame(lv) {
     const level = lv || 1, cfg = this.level(level);
     const crowd = this.props.stopCrowd ?? cfg.crowd;
-    return { level, unlocked: Math.max(level, this.state && this.state.g ? (this.state.g.unlocked || 1) : this.savedUnlocked()), menuOpen: false, titleOpen: !(this.state && this.state.g), turn: 1, delivered: 0, timeLeft: this.limit(level), dir: 'up', waitA: this.map(level).spawn ? 0 : crowd, waitB: this.map(level).spawn ? 0 : crowd, waitC: (cfg.stops === 3 && !this.map(level).spawn ? crowd : 0),
+    const g = { level, unlocked: Math.max(level, this.state && this.state.g ? (this.state.g.unlocked || 1) : this.savedUnlocked()), menuOpen: false, titleOpen: !(this.state && this.state.g), turn: 1, delivered: 0, timeLeft: this.limit(level), dir: 'up', waitA: this.map(level).spawn ? 0 : crowd, waitB: this.map(level).spawn ? 0 : crowd, waitC: (cfg.stops === 3 && !this.map(level).spawn ? crowd : 0),
       qA: [], qB: [], qC: [], pid: 1, boardId: null, coinsRun: 0, coinPop: null, ...this.initColors(level, crowd),
       pendA: crowd, pendB: crowd, pendC: crowd, spawnedA: 0, spawnedB: 0, spawnedC: 0, flyA: 0, flyB: 0, flyC: 0, runId: Math.random(), walkers: [0,1,2,3,4,5,6,7,8,9].map(() => ({ active: false, gen: 0 })), takenA: 0, takenB: 0, takenC: 0, route: 'up',
       bus: { node: 'IN', load: 0, no: 1 }, moving: false, waiting: false, fresh: true, status: 'play', used: 0, risky: 0, bonus: null, bonusShown: 0, bonusGot: 0, bonusFly: null, bonusPuff: null };
+    // несколько автобусов на уровне: остальные ждут в тоннеле (см. parts/fleet.js)
+    return Object.assign(g, this.fleetInit(level, g));
+  }
+  // несколько автобусов: продолжение после setState выполняется на том же автобусе
+  setState(update, cb) {
+    if (cb && this.fleetN() > 1) {
+      const id = this.curBus(), runId = this.state.g.runId, f = cb;
+      cb = () => { if (this.state.g && this.state.g.runId === runId) this.useBus(id); f(); };
+    }
+    super.setState(update, cb);
   }
   // colour system: sprite number per passenger colour (pax1..5)
   PAX_SPRITE = { blue: 1, green: 2, yellow: 3, red: 4, purple: 5 };
@@ -130,12 +141,16 @@ export default class GameLogic extends Logic {
     const frame = () => {
       try {
         const els = document.querySelectorAll('[data-bus]');
-        if (els.length && this.state.g) { const v = this.visDist().toFixed(1) + 'px'; for (const el of els) if (el.style.offsetDistance !== v) el.style.offsetDistance = v; }
+        if (els.length && this.state.g) {
+          // у каждого автобуса своё место на маршруте (data-bus-id)
+          const ds = this.forBuses(() => this.visDist().toFixed(1) + 'px');
+          for (const el of els) { const v = ds[+(el.dataset.busId || 0)] || ds[0]; if (el.style.offsetDistance !== v) el.style.offsetDistance = v; }
+        }
       } catch (e) {}
       this.raf = requestAnimationFrame(frame);
     };
     this.raf = requestAnimationFrame(frame);
-    this.timer = setTimeout(() => this.advance(), 700);
+    this.schedule(700);
     this.watchdog = setInterval(() => this.tick(), 600);
     this.startClock();
     this._onKey = e => { this.volumeKey(e); this.pauseKey(e); };
@@ -147,7 +162,8 @@ export default class GameLogic extends Logic {
     if (typeof window !== 'undefined' && this._onKey) window.removeEventListener('keydown', this._onKey);
     if (typeof document !== 'undefined' && this._onVis) document.removeEventListener('visibilitychange', this._onVis); cancelAnimationFrame(this.raf); clearInterval(this.spawner); this.spawner = null; clearTimeout(this.timer); this.stopT('moveTimer'); this.stopT('boardTimer'); clearTimeout(this.arriveTimer); this.stopT('crashTimer'); clearInterval(this.watchdog); clearInterval(this.clock); }
   // watchdog: never let the level sit with no control and no pending timer
-  tick() {
+  tick() { this.forBuses(() => this.tickBus()); }
+  tickBus() {
     const g = this.state.g;
     if (!g || g.status !== 'play' || this.paused(g)) return;
     if (!this.clock) this.startClock();
@@ -190,7 +206,7 @@ export default class GameLogic extends Logic {
 
 // Подключаем методы из тематических файлов к классу игры.
 // Если два файла объявят метод с одним именем, сразу будет ошибка.
-const PARTS = { bus, traffic, zebra, passengers, tutorial, progress, menus, render, garage, sound, bonus, volume, world };
+const PARTS = { bus, traffic, zebra, passengers, tutorial, progress, menus, render, garage, sound, bonus, volume, world, fleet };
 for (const [part, methods] of Object.entries(PARTS)) {
   for (const [name, desc] of Object.entries(Object.getOwnPropertyDescriptors(methods))) {
     if (Object.prototype.hasOwnProperty.call(GameLogic.prototype, name)) {
