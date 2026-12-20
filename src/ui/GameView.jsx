@@ -11,6 +11,7 @@ import GoButton from './scene/GoButton.jsx';
 import Traffic from './scene/Traffic.jsx';
 import Buses from './scene/Buses.jsx';
 import Bonus from './scene/Bonus.jsx';
+import Weather from './scene/Weather.jsx';
 import Hud from './Hud.jsx';
 import Stage from './stage/Stage.jsx';
 import RotateHint from './stage/RotateHint.jsx';
@@ -41,6 +42,8 @@ export default function GameView({ g }) {
         <Traffic g={g} />
         <Bonus g={g} />
         <Buses g={g} />
+        {/* дождь и снег: над автобусами и машинами, под подсказками, монетой и панелью */}
+        <Weather g={g} />
         <Hud g={g} />
         <PauseScreen g={g} />
         <TitleScreen g={g} />

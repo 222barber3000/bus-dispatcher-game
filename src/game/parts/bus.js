@@ -128,10 +128,11 @@ export default {
       // отрезок начинается ровно там и тогда, где кончился предыдущий — от этого момента и считаем встречи с машинами
       let t0 = Date.now();
       const P = this.leg;
-      // склеиваем только автоматическое продолжение пути: после остановки и нажатия игрока — старт «сейчас»
+      // склеиваем только проезд насквозь (точка без остановки): после остановки, ожидания и нажатия игрока —
+      // старт «сейчас», иначе автобус перескочил бы вперёд на то время, что стоял
       if (P && P.v > 1 && this.autoGo) {
         const pEnd = P.t0 + (P.d1 - P.d0) / P.v * 1000, lag = t0 - pEnd;
-        if (lag >= 0 && lag < 250 && Math.abs(P.d1 - dStart) < 6) t0 = pEnd;
+        if (this.passThrough && lag >= 0 && lag < 250 && Math.abs(P.d1 - dStart) < 6) t0 = pEnd;
       }
       this.pendingCrash = legPx >= 1 ? this.predictCrash(route, dStart, dEnd, this.speed, t0) : null;
       if (this.autoGo && this.pendingCrash) { this.pendingCrash = null; this.autoBlocked = true; return null; }
@@ -157,6 +158,9 @@ export default {
         bus: { node: to, load: g.bus.load, no: g.bus.no }
       }) };
     });
+    // автобус постоял (ждёт машину или другой автобус): следующий отрезок начнётся «сейчас», а не склеится
+    // с концом прошлого, иначе автобус прыгнет вперёд на то время, что стоял
+    if ((this.autoBlocked || this.busWait) && this.leg) this.leg = Object.assign({}, this.leg, { v: 0 });
     if (this.autoBlocked) { this.autoBlocked = false; this.schedule(120); return; }
     // ждём, пока другой автобус освободит дорогу; дальше поедем сами — и, как на автопродолжении,
     // не тронемся наперерез машине
@@ -273,6 +277,7 @@ export default {
       const waiting = !skip && status === 'play' && !fresh && node !== 'OUT' && (!!xf || !!this.STOPS[node]) && !(this.curMap.passNodes || []).includes(node) && !(node === 'j2' && (this.curMap.passJ2 || []).includes(g.route));
       // pass-through points continue instantly so the bus never stutters between legs
       const through = skip || !xf && ((this.curMap.passNodes || []).includes(node) || node === 'F' || node === 'G' || node === 'j1' && !this.STOPS.j1);
+      this.passThrough = status === 'play' && !waiting && !fresh && through;
       if (status === 'play' && !waiting) { this.autoGo = true; this.schedule(fresh ? 420 : through ? 0 : 240); }
       return { g: Object.assign({}, g, extra, { bus: { node, load, no }, moving: false, hold: null, fresh, waiting, waitA, waitB, delivered, status }) };
     });

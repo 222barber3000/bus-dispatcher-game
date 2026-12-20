@@ -1,6 +1,7 @@
 // Фон карты, плитки дороги и декора, стоп-линии, ночной слой.
 import { Fragment } from 'react';
 import { str, each } from '../helpers.js';
+import { tintOf } from './Weather.jsx';
 
 export default function MapLayer({ g }) {
   return (
@@ -22,6 +23,8 @@ export default function MapLayer({ g }) {
       </div>
       {/* ночная карта (map.night): тёмно-синий слой поверх дорог и домов, под машинами и людьми */}
       {g?.nightOn ? <div data-night="1" style={{ position: "absolute", left: "0", top: "0", width: "844px", height: "390px", background: "rgba(24,36,92,.5)", mixBlendMode: "multiply", pointerEvents: "none" }}></div> : null}
+      {/* погода (map.weather): дождь затемняет карту, снег её выбеливает; капли и снежинки — в Weather.jsx */}
+      {tintOf(g?.weather, g?.nightOn) ? <div data-weather-tint="1" style={{ position: "absolute", left: "0", top: "0", width: "844px", height: "390px", pointerEvents: "none", ...tintOf(g?.weather, g?.nightOn) }}></div> : null}
     </>
   );
 }
