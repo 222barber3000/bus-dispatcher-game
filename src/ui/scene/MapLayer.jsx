@@ -1,7 +1,8 @@
-// Фон карты, плитки дороги и декора, стоп-линии, ночной слой.
+// Фон карты, плитки дороги и декора, стоп-линии, ночной слой, ночные огни.
 import { Fragment } from 'react';
 import { str, each } from '../helpers.js';
 import { tintOf } from './Weather.jsx';
+import NightLights from './NightLights.jsx';
 
 export default function MapLayer({ g }) {
   return (
@@ -22,9 +23,11 @@ export default function MapLayer({ g }) {
         <img src="art/stopline-active.png" style={{ position: "absolute", left: "0", top: "-3px", width: "48px", opacity: g?.slB, transition: "opacity .2s" }} />
       </div>
       {/* ночная карта (map.night): тёмно-синий слой поверх дорог и домов, под машинами и людьми */}
-      {g?.nightOn ? <div data-night="1" style={{ position: "absolute", left: "0", top: "0", width: "844px", height: "390px", background: "rgba(24,36,92,.5)", mixBlendMode: "multiply", pointerEvents: "none" }}></div> : null}
+      {g?.nightOn ? <div data-night="1" style={{ position: "absolute", left: "0", top: "0", width: "844px", height: "390px", background: "rgba(18,26,78,.68)", mixBlendMode: "multiply", pointerEvents: "none" }}></div> : null}
       {/* погода (map.weather): дождь затемняет карту, снег её выбеливает; капли и снежинки — в Weather.jsx */}
       {tintOf(g?.weather, g?.nightOn) ? <div data-weather-tint="1" style={{ position: "absolute", left: "0", top: "0", width: "844px", height: "390px", pointerEvents: "none", ...tintOf(g?.weather, g?.nightOn) }}></div> : null}
+      {/* ночью: горящие окна и фонари — поверх темноты и дождя, под машинами и людьми */}
+      <NightLights g={g} />
     </>
   );
 }
