@@ -9,6 +9,7 @@ const KEYS = {
   garage: 'busdisp.garage',
   audio: 'busdisp.audio',
   roads: 'busdisp.roads',
+  install: 'busdisp.install',
 };
 
 function read(key) {
@@ -90,3 +91,7 @@ export function loadRoads() {
   return out;
 }
 export function saveRoads(all) { write(KEYS.roads, JSON.stringify(all)); }
+
+// Подсказка «Добавить на экран Домой»: сколько раз игрок её уже закрыл.
+export function loadInstallClosed() { return Math.max(0, Math.floor(+read(KEYS.install) || 0)); }
+export function saveInstallClosed(n) { write(KEYS.install, String(n)); }
