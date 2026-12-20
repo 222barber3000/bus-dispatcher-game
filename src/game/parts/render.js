@@ -29,12 +29,54 @@ export default {
       return { img: this.paxImg(c), hex: hexOf(c), n, on, dim: on ? 1 : 0.5 };
     });
   },
+  // кнопки одного автобуса: стрелки у въезда, «ВПЕРЁД», развилка, выезды; нажатие — именно этому автобусу
+  busCtl(g, playing) {
+    const id = this.curBus(), act = f => () => { this.useBus(id); f(); };
+    const xf = g.waiting && g.status === 'play' ? this.exitFork(g.bus.node, g.route) : null, xd = xf && playing ? this.exitDangers(g) : {};
+    const XIMG = { S: ['art/btn-down.png', '90deg'], E: ['art/btn-down.png', '90deg'], U: ['art/btn-down.png', '0deg'], D: ['art/btn-up.png', '0deg'] };
+    const exitBtns = xf ? Object.keys(xf.opts).map(k => ({ x: xf.btn[k][0], y: xf.btn[k][1], img: XIMG[k][0], rot: XIMG[k][1],
+      dangerOp: xd[k] ? 1 : 0, tint: xd[k] ? 'hue-rotate(-58deg) saturate(3.2) brightness(.9)' : '', pick: act(() => this.go('x' + k)),
+      ...this.exitDot(xf.opts[k]) })) : [];
+    // стрелка «вверх» и «ВПЕРЁД» на выезде сверху краснеют, пока поворот грозит аварией
+    const dz = playing ? this.dangers(g) : {}, up = !!dz.up, go = !!(dz.merge || dz.go), fk = !!dz.fork, md = !!dz.mid, dn = !!dz.down;
+    const tint = 'hue-rotate(-58deg) saturate(3.2) brightness(.9)';
+    const spot = this.goSpot(g);
+    return {
+      busId: id,
+      exitBtns,
+      goRot: (this.curMap.goRotBy && this.curMap.goRotBy[g.bus.node === 'j2' ? 'j2_' + g.route : g.bus.node]) || this.curMap.goRot || '0deg',
+      slA: g.waiting && g.bus.node === 'j1' ? 1 : 0,
+      slB: g.waiting && g.bus.node === 'j2' ? 1 : 0,
+      waitingUp: g.waiting && g.bus.node === 'j1',
+      upDangerOp: up ? 1 : 0, upTint: up ? tint : '', goDangerOp: go ? 1 : 0, goTint: go ? tint : '',
+      forkDangerOp: fk ? 1 : 0, forkTint: fk ? tint : '',
+      forkSDangerOp: fk || dz.forkS ? 1 : 0, forkSTint: fk || dz.forkS ? 'hue-rotate(-20deg) saturate(3.2) brightness(.85)' : '',
+      forkLDangerOp: fk || dz.forkL ? 1 : 0, forkLTint: fk || dz.forkL ? tint : '',
+      midDangerOp: md ? 1 : 0, midTint: md ? tint : '', downDangerOp: dn ? 1 : 0, downTint: dn ? 'hue-rotate(-20deg) saturate(3.2) brightness(.85)' : '',
+      j2Fork: !!(g.waiting && g.bus.node === 'j2' && this.curMap.forkJ2 && g.route === this.curMap.forkJ2.route),
+      goShow: g.waiting && g.bus.node !== 'j1' && !(g.bus.node === 'j2' && this.curMap.forkJ2 && g.route === this.curMap.forkJ2.route) && !this.exitFork(g.bus.node, g.route),
+      goX: spot[0] - 14, goY: spot[1] - 14,
+      onForkStraight: act(() => this.go('straight')), onForkLeft: act(() => this.go('left')),
+      onUp: act(() => this.go('up')), onDown: act(() => this.go('down')), onMid: act(() => this.go('mid')),
+      onStep: act(() => this.go(null)),
+    };
+  },
   renderVals() {
     if (!this.spawner) this.spawner = setInterval(() => { this.spawnTick(); this.patienceTick(); this.trafficTick(); this.bonusTick(); }, 100);
-    const g = this.state.g, goal = this.goal;
-    const playing = g.status === 'play' && !this.paused(g);
+    const g0 = this.state.g, playing = g0.status === 'play' && !this.paused(g0);
     this.trackPlay(playing);
-    if (playing) this.thawBus(); else if (g.status === 'play') this.freezeBus();
+    if (playing) this.thawBus(); else if (g0.status === 'play') this.freezeBus();
+    // несколько автобусов: панель и подсказки — про главный автобус, а сами автобусы и их кнопки — все
+    const multi = this.fleetN() > 1;
+    if (multi) this.useBus(this.focusBus());
+    const g = this.state.g, goal = this.goal;
+    const perBus = this.forBuses(id => {
+      const b = this.state.g;
+      return { hidden: this.busHidden(), view: Object.assign(this.busView(b), { id }), ctl: this.busCtl(b, playing),
+        board: b.boarding && b.boardId != null ? { stop: b.boarding, id: b.boardId, door: this.doorPt(b), bd: b.boardDelay || 0 } : null };
+    });
+    this._boardNow = multi ? perBus.map(p => p.board).filter(Boolean) : null;
+    const mainCtl = perBus[this.curBus()].ctl;
     const CAR_FILTER = { red: 'none', blue: 'hue-rotate(205deg) saturate(1.1)', green: 'hue-rotate(110deg) saturate(.9)', yellow: 'hue-rotate(45deg) brightness(1.15)' };
     const carList = this.curMap.cars && this.cars && this._carRun === g.runId ? this.cars.map(c => {
       const v = c.axis === 'v', back = (c.x1 || 0) < (c.x0 || 0);
@@ -43,11 +85,6 @@ export default {
         anim: c.active ? (v ? 'carrunY' : 'carrun') + (c.gen % 2) : 'none', dur: ((c.ms || 1000) / 1000).toFixed(2) + 's',
         rot: v ? (back ? '-90deg' : '90deg') : (back ? '180deg' : '0deg'), filter: CAR_FILTER[c.color] || 'none' };
     }) : [];
-    const xf = g.waiting && g.status === 'play' ? this.exitFork(g.bus.node, g.route) : null, xd = xf && playing ? this.exitDangers(g) : {};
-    const XIMG = { S: ['art/btn-down.png', '90deg'], E: ['art/btn-down.png', '90deg'], U: ['art/btn-down.png', '0deg'], D: ['art/btn-up.png', '0deg'] };
-    const exitBtns = xf ? Object.keys(xf.opts).map(k => ({ x: xf.btn[k][0], y: xf.btn[k][1], img: XIMG[k][0], rot: XIMG[k][1],
-      dangerOp: xd[k] ? 1 : 0, tint: xd[k] ? 'hue-rotate(-58deg) saturate(3.2) brightness(.9)' : '', pick: () => this.go('x' + k),
-      ...this.exitDot(xf.opts[k]) })) : [];
     const sr = this.starsOf(g), minTrips = sr.minTrips, trips = sr.trips;
     const fmtTime = t => Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0');
     const bestNow = this.best(g.level || 1);
@@ -56,7 +93,13 @@ export default {
     const tripsTxt = tripsTxtOf(trips);
     const nextCfg = this.level(g.level + 1);
     const nextTxt = nextCfg ? this.goalOf(g.level + 1) + ' пас. за ' + Math.round(nextCfg.seconds / 60) + ' мин.' : '';
-    return { g: {
+    const vals = { g: {
+      ...mainCtl,
+      slA: perBus.some(p => p.ctl.slA) ? 1 : 0, slB: perBus.some(p => p.ctl.slB) ? 1 : 0,
+      // кнопки всех автобусов (на уровне с одним автобусом — только его)
+      ctls: perBus.filter(p => !p.hidden).map(p => p.ctl),
+      buses: perBus.filter(p => !p.hidden).map(p => p.view),
+      busCount: perBus.length,
       delivered: g.delivered, goal, waitA: g.waitA, waitB: g.waitB,
       pct: Math.min(100, Math.round(g.delivered / goal * 100)) + '%',
       queueA: this.queue('a', g.waitA, g.boarding === 'a' ? g.boardN : 0, g.arriving && g.arriving.stop === 'a' ? g.arriving : null, g.takenA),
@@ -83,15 +126,10 @@ export default {
         step: w.active ? 'paxstep' : 'none',
         dur: ((w.dur || (this.curMap.spawn && this.curMap.spawn.walk) || 2600) / 1000) + 's',
         sprite: w.c ? this.paxImg(w.c, w.trait === 'old') : this.paxSprite(w.stop || 'a'), angry: !!(w.active && w.home) })),
-      goRot: (this.curMap.goRotBy && this.curMap.goRotBy[g.bus.node === 'j2' ? 'j2_' + g.route : g.bus.node]) || this.curMap.goRot || '0deg',
       arrowMidX: (this.curMap.arrowMid || [-99, -99])[0], arrowMidY: (this.curMap.arrowMid || [-99, -99])[1],
       midRot: this.curMap.midRot || '-90deg',
       nameCX: (this.curMap.nameC || [-200, -200])[0], nameCY: (this.curMap.nameC || [-200, -200])[1],
       nameCShow: this.curMap.nameC && this.opts.stopNames ? 1 : 0,
-      buses: [this.busView(g)],
-      slA: g.waiting && g.bus.node === 'j1' ? 1 : 0,
-      slB: g.waiting && g.bus.node === 'j2' ? 1 : 0,
-      waitingUp: g.waiting && g.bus.node === 'j1',
       arrowW: this.curMap.arrowW || 26,
       arrowX: this.curMap.arrow[0],
       arrowUpY: this.curMap.arrow[1],
@@ -114,23 +152,12 @@ export default {
       bestLine: g.status === 'win' && bestNow
         ? (g.newRecord ? 'Новый рекорд! ' : '') + 'Лучший результат: ' + tripsTxtOf(bestNow.trips) + ', осталось ' + fmtTime(bestNow.timeLeft)
         : '',
-      exitBtns,
       terminals: this.terminalVals(g),
       // торопыги, которые не дождались автобуса (на экране итогов)
       goneLine: g.status !== 'play' && g.gone ? 'Не дождались и ушли домой: ' + g.gone + ' пас.' : '',
       ...this.bonusVals(g, playing),
       ...this.volumeVals(g),
       ...(() => { const j = g.status === 'play' ? this.jamWarn() : null; return { jamShow: !!j, jamX: j ? Math.round(j[0]) : -99, jamY: j ? Math.round(j[1]) : -99 }; })(),
-      // стрелка «вверх» и «ВПЕРЁД» на выезде сверху краснеют, пока поворот грозит аварией
-      ...(() => {
-        const dz = playing ? this.dangers(g) : {}, up = !!dz.up, go = !!(dz.merge || dz.go), fk = !!dz.fork, md = !!dz.mid, dn = !!dz.down;
-        const tint = 'hue-rotate(-58deg) saturate(3.2) brightness(.9)';
-        return { upDangerOp: up ? 1 : 0, upTint: up ? tint : '', goDangerOp: go ? 1 : 0, goTint: go ? tint : '',
-          forkDangerOp: fk ? 1 : 0, forkTint: fk ? tint : '',
-          forkSDangerOp: fk || dz.forkS ? 1 : 0, forkSTint: fk || dz.forkS ? 'hue-rotate(-20deg) saturate(3.2) brightness(.85)' : '',
-          forkLDangerOp: fk || dz.forkL ? 1 : 0, forkLTint: fk || dz.forkL ? tint : '',
-          midDangerOp: md ? 1 : 0, midTint: md ? tint : '', downDangerOp: dn ? 1 : 0, downTint: dn ? 'hue-rotate(-20deg) saturate(3.2) brightness(.85)' : '' };
-      })(),
       crashShow: !!g.crash, crashX: g.crashAt ? g.crashAt[0] : -99, crashY: g.crashAt ? g.crashAt[1] : -99,
       strollers: ((this.curMap.grid && this.curMap.grid.strollers) || []).map(st => {
         // туда и обратно по той же тропинке, ~35 px/с как на первом уровне
@@ -144,19 +171,14 @@ export default {
       sl2X: this.curMap.sl2[0], sl2Y: this.curMap.sl2[1],
       nameAX: this.curMap.nameA[0], nameAY: this.curMap.nameA[1],
       nameBX: this.curMap.nameB[0], nameBY: this.curMap.nameB[1],
-      j2Fork: !!(g.waiting && g.bus.node === 'j2' && this.curMap.forkJ2 && g.route === this.curMap.forkJ2.route),
-      goShow: g.waiting && g.bus.node !== 'j1' && !(g.bus.node === 'j2' && this.curMap.forkJ2 && g.route === this.curMap.forkJ2.route) && !this.exitFork(g.bus.node, g.route),
       forkSRot: (this.curMap.forkJ2 && this.curMap.forkJ2.sRot) || '0deg', forkLRot: (this.curMap.forkJ2 && this.curMap.forkJ2.lRot) || '90deg',
       arrowDX: this.curMap.arrowDown ? this.curMap.arrowDown[0] : (this.curMap.arrow || [0])[0], downRot: this.curMap.downRot || '0deg',
       forkSX: this.curMap.forkJ2 ? this.curMap.forkJ2.straight[0] : -99, forkSY: this.curMap.forkJ2 ? this.curMap.forkJ2.straight[1] : -99,
       forkLX: this.curMap.forkJ2 ? this.curMap.forkJ2.left[0] : -99, forkLY: this.curMap.forkJ2 ? this.curMap.forkJ2.left[1] : -99,
-      onForkStraight: () => this.go('straight'), onForkLeft: () => this.go('left'),
       nameALabel: this.curMap.nameALabel || 'СЕВЕРНАЯ', nameBLabel: this.curMap.nameBLabel || 'ЮЖНАЯ', nameCLabel: this.curMap.nameCLabel || 'ЦЕНТРАЛЬНАЯ',
       lifeOn: (g.level || 1) === 1,
       ...this.tutorial(g),
       tutX: (this.curMap.tutPos || [422, 58])[1] < 50 ? Math.max(500, (this.curMap.tutPos || [422, 58])[0]) : (this.curMap.tutPos || [422, 58])[0], tutY: (this.curMap.tutPos || [422, 58])[1],
-      goX: this.goSpot(g)[0] - 14,
-      goY: this.goSpot(g)[1] - 14,
       clock: Math.floor(g.timeLeft / 60) + ':' + String(g.timeLeft % 60).padStart(2, '0'),
       clockColor: g.timeLeft <= 15 ? '#c2453f' : g.timeLeft <= 40 ? '#d88a1f' : '#1b241d',
       over: g.status !== 'play' && (!g.crash || !!g.crashCard),
@@ -222,6 +244,7 @@ export default {
       ...(g.garageOpen ? this.garageVals() : {}),
       ...this.worldVals(),
       onCloseSettings: () => this.closeSettings(),
+      onReset: () => this.reset(),
       onResetProgress: () => this.resetProgress(),
       levelPicker: this.ALL_NAMES.map((name, i) => {
         const n = i + 1, cfg = n <= this.LEVELS.length ? this.level(n) : null;
@@ -237,8 +260,9 @@ export default {
           opacity: unlocked ? 1 : 0.5,
           onPick: unlocked ? () => this.startLevel(n) : () => {} };
       }),
-      onUp: () => this.go('up'), onDown: () => this.go('down'), onMid: () => this.go('mid'),
-      onStep: () => this.go(null), onReset: () => this.reset()
+
     } };
+    this._boardNow = null;
+    return vals;
   },
 };

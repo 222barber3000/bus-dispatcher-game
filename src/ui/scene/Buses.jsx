@@ -6,8 +6,8 @@ export default function Buses({ g }) {
   return (
     <>
       {each(g?.buses).map((b, i8) => (
-        <Fragment key={i8}>
-          <div data-bus="1" style={{ position: "absolute", left: "0", top: "0", width: "0", height: "0", offsetPath: `path('${str(b?.path)}')`, offsetRotate: "auto", offsetDistance: b?.dist }}>
+        <Fragment key={b?.id ?? i8}>
+          <div data-bus="1" data-bus-id={b?.id ?? 0} style={{ position: "absolute", left: "0", top: "0", width: "0", height: "0", offsetPath: `path('${str(b?.path)}')`, offsetRotate: "auto", offsetDistance: b?.dist }}>
             <div style={{ position: "absolute", left: "-15px", top: "-7px", width: "30px", height: "14px", background: "rgba(30,45,25,.28)", borderRadius: "7px", filter: "blur(3px)", opacity: b?.shadowOp }}></div>
             <img src={b?.img} data-bus-img="1" style={{ position: "absolute", left: b?.busL ?? "-22px", top: "-8px", width: b?.busW ?? "34px", height: "16.6px", filter: b?.paintFilter, transform: `rotate(${str(b?.tdRot)})` }} />
             {b?.paintOverlay ? (
@@ -15,7 +15,7 @@ export default function Buses({ g }) {
             ) : null}
             <img src={b?.imgOpen} style={{ position: "absolute", left: b?.busL ?? "-22px", top: "-8px", width: b?.busW ?? "34px", height: "17.6px", opacity: b?.doorOpen, filter: b?.paintFilter, transition: "opacity .2s ease", transform: `rotate(${str(b?.tdRot)})` }} />
           </div>
-          <div data-bus="1" style={{ position: "absolute", left: "0", top: "0", width: "0", height: "0", offsetPath: `path('${str(b?.path)}')`, offsetRotate: "0deg", offsetDistance: b?.dist }}>
+          <div data-bus="1" data-bus-id={b?.id ?? 0} style={{ position: "absolute", left: "0", top: "0", width: "0", height: "0", offsetPath: `path('${str(b?.path)}')`, offsetRotate: "0deg", offsetDistance: b?.dist }}>
             <div style={{ position: "absolute", left: "-21px", top: "-34px", width: "42px", height: "16px", opacity: b?.gaugeOp, transition: "opacity .2s", display: "flex", alignItems: "center", justifyContent: "center", gap: "3px", background: "#1b241d", borderRadius: "8px", boxShadow: "0 2px 4px rgba(0,0,0,.35)" }}>
               <div style={{ width: "5px", height: "8px", borderRadius: "2px", background: b?.gaugeFill }}></div>
               <div style={{ font: "800 9px/1 Unbounded", color: "#fff", letterSpacing: "-.02em" }}>

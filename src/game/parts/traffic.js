@@ -45,7 +45,7 @@ export default {
       changed = true;
       this.nextCars[li] = t + l.gap[0] + Math.random() * (l.gap[1] - l.gap[0]);
     });
-    const sig = this.dangerSig(g);
+    const sig = this.forBuses(() => this.dangerSig(this.state.g)).join('|');
     if (sig !== this._nearSig) { this._nearSig = sig; changed = true; }
     if (changed) this.forceUpdate();
   },
@@ -105,13 +105,14 @@ export default {
   },
   // машины не проезжают сквозь автобус и друг друга: догнав стоящего на своей полосе, ждут за ним
   followTick(t) {
-    const GAP = 50, b = this.busPoint(), list = this.cars.filter(c => c.active && c.dir);
+    // все стоящие автобусы на карте (их может быть несколько)
+    const GAP = 50, stands = this.forBuses(() => this.busPoint()).filter(b => b && b.still), list = this.cars.filter(c => c.active && c.dir);
     let changed = false;
     for (const c of list) {
       const i = this.cars.indexOf(c), pos = this.carX(c, t);
       let block = null;
       const ahead = q => { const gap = (q - pos) * c.dir; if (gap > -12 && (block == null || gap < block)) block = gap; };
-      if (b && b.still) { const lat = c.axis === 'v' ? b.p[0] : b.p[1]; if (Math.abs(lat - c.lane) < 9) ahead(c.axis === 'v' ? b.p[1] : b.p[0]); }
+      for (const b of stands) { const lat = c.axis === 'v' ? b.p[0] : b.p[1]; if (Math.abs(lat - c.lane) < 9) ahead(c.axis === 'v' ? b.p[1] : b.p[0]); }
       for (const o of list) if (o !== c && o.held && o.axis === c.axis && o.lane === c.lane) ahead(this.carX(o, t));
       if (block != null && block - GAP < c.speed * 0.3) {
         let want = pos + c.dir * Math.max(0, block - GAP);
@@ -131,18 +132,25 @@ export default {
   carConflict(cand) {
     const act = this.actNow(), now = Date.now(), end = cand.t0 + cand.ms;
     const others = this.cars.filter(c => c.active && c.axis !== cand.axis);
-    const L = this.leg, g = this.state.g;
-    for (let t = act; t < end; t += 40) {
+    // где будет каждый едущий автобус в те же моменты
+    const tracks = this.forBuses(() => {
+      const L = this.leg, g = this.state.g;
+      if (!L || !g.moving) return null;
+      const out = [];
+      for (let t = act; t < end; t += 40) {
+        const rt = now + (t - act), d = L.d0 + L.v * (rt - L.t0) / 1000;
+        out.push(d >= L.d0 && d <= L.d1 ? this.pointAt(L.route, d) : null);
+      }
+      return out;
+    }).filter(Boolean);
+    for (let t = act, k = 0; t < end; t += 40, k++) {
       const p = this.carPos(cand, t);
       for (const e of others) {
         if (t > e.t0 + e.ms) continue;
         const q = this.carPos(e, t);
         if (Math.abs(p[0] - q[0]) < 34 && Math.abs(p[1] - q[1]) < 34) return true;
       }
-      if (L && g.moving) {
-        const rt = now + (t - act), d = L.d0 + L.v * (rt - L.t0) / 1000;
-        if (d >= L.d0 && d <= L.d1) { const b = this.pointAt(L.route, d); if (Math.hypot(b[0] - p[0], b[1] - p[1]) < 44) return true; }
-      }
+      for (const tr of tracks) { const b = tr[k]; if (b && Math.hypot(b[0] - p[0], b[1] - p[1]) < 44) return true; }
     }
     return false;
   },

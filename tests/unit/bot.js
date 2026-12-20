@@ -122,22 +122,27 @@ export function playLevel(n, { seed = 1, props = {}, garage = null } = {}) {
       setInterval(() => { G.spawnTick(); G.patienceTick(); G.trafficTick(); }, 100),
       setInterval(() => G.tick(), 600),
     ];
-    let plan = null, standing = 0;
+    let plan = null;
+    const standing = [];
     const seconds = G.limit(n);
     for (let step = 0; step < (seconds + 5) * 10; step++) {
       vi.advanceTimersByTime(100);
+      if (G.state.g.status !== 'play') break;
+      // на карте может быть несколько автобусов: бот по очереди решает за каждый
+      for (let id = 0; id < G.fleetN(); id++) {
+      G.useBus(id);
       const g = G.state.g;
       if (g.status !== 'play') break;
-      if (process.env.BOT_DEBUG && step % 50 === 0) console.log(step / 10, g.bus.node, g.route, 'wait', g.waiting, 'mov', g.moving, 'load', g.bus.load, G.busCols.join('+'), 'q', g.qA.length, g.qB.length, g.qC.length, plan && plan.picks.join('>'));
-      if (!g.waiting || g.moving || g.boarding) { standing = 0; continue; }
+      if (process.env.BOT_DEBUG && step % 50 === 0) console.log(step / 10, 'bus', id, g.bus.no, g.bus.node, g.dir, g.route, 'wait', g.waiting, 'mov', g.moving, 'load', g.bus.load, G.busCols.join('+'), 'q', g.qA.length, g.qB.length, g.qC.length, plan && plan.picks.join('>'));
+      if (!g.waiting || g.moving || g.boarding) { standing[id] = 0; continue; }
       const node = g.bus.node;
       // у остановки: ехать дальше, когда автобус полный или своих больше нет и никто не подходит
       if (['a', 'b', 'c', 'd'].includes(node) && !G.exitFork(node, g.route)) {
         const st = G.stopOf(node), U = st.toUpperCase();
         const mine = (g['q' + U] || []).filter(p => G.canTake(p.c)).length;
         const coming = g.walkers.filter(w => w.active && !w.home && w.stop === st && G.canTake(w.c)).length;
-        standing++;
-        if (g.bus.load < G.cap && (mine > 0 || (coming > 0 && standing < 15))) continue;
+        standing[id] = (standing[id] || 0) + 1;
+        if (g.bus.load < G.cap && (mine > 0 || (coming > 0 && standing[id] < 15))) continue;
         if (!risky(G, g, 'go')) G.go();
         continue;
       }
@@ -148,13 +153,14 @@ export function playLevel(n, { seed = 1, props = {}, garage = null } = {}) {
       const pick = plan.picks[0] || 'go';
       if (risky(G, g, pick)) continue;
       G.go(pick === 'go' ? undefined : pick);
+      }
     }
     loops.forEach(clearInterval);
     clearInterval(G.clock);
     const g = G.state.g;
-    const res = { status: g.status, timeLeft: g.timeLeft, seconds, trips: Math.max(1, g.bus.no - 1), crash: !!g.crash, gone: g.gone || 0,
+    const res = { status: g.status, timeLeft: g.timeLeft, seconds, trips: G.starsOf(g).trips, crash: !!g.crash, gone: g.gone || 0,
       delivered: g.delivered, goal: G.goal, minTrips: G.starsOf(g).minTrips };
-    G.stopT('moveTimer'); G.stopT('boardTimer'); G.stopT('crashTimer'); clearTimeout(G.timer);
+    G.forBuses(() => { G.stopT('moveTimer'); G.stopT('boardTimer'); G.stopT('crashTimer'); clearTimeout(G.timer); });
     return res;
   } finally {
     vi.clearAllTimers();
