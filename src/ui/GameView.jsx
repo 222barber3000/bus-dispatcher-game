@@ -14,6 +14,7 @@ import Bonus from './scene/Bonus.jsx';
 import Hud from './Hud.jsx';
 import Stage from './stage/Stage.jsx';
 import RotateHint from './stage/RotateHint.jsx';
+import InstallHint from './stage/InstallHint.jsx';
 import TitleScreen from './screens/TitleScreen.jsx';
 import AdminPanel from './screens/AdminPanel.jsx';
 import Settings from './screens/Settings.jsx';
@@ -47,6 +48,8 @@ export default function GameView({ g }) {
         <ResultScreen g={g} />
         <WorldMap g={g} />
         <DriveMode g={g} />
+        {/* «Добавьте игру на экран Домой»: после загрузки, только на телефоне и планшете */}
+        <InstallHint />
       </Stage>
       <RotateHint />
     </>
