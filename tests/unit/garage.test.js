@@ -17,46 +17,74 @@ describe('гараж', () => {
     expect(g.cap).toBe(8); expect(g.speed).toBe(210); expect(g.STEP_MS).toBe(230); expect(g.busLen()).toBe(34);
   });
 
+  // модель автобуса — у каждого автобуса на уровне своя: g.mid
+  const drive = (g, id) => { g.state = { g: { ...g.state.g, mid: id } }; };
+
   it('модель и улучшения меняют автобус', () => {
-    save.saveCoins(5000);
+    save.saveCoins(10000);
     const g = game();
     g.buyModel('long');
+    expect(g.coinsTotal()).toBe(10000 - 1500 - 600);    // модель + место в парке за 2-й автобус
+    drive(g, 'long');
     expect(g.cap).toBe(12); expect(g.speed).toBe(179); expect(g.busLen()).toBe(46);
-    g.buyModel('mini');
+    drive(g, 'mini');
     expect(g.cap).toBe(6); expect(g.speed).toBe(252);
     g.buyUpgrade('doors'); g.buyUpgrade('motor');
     expect(g.STEP_MS).toBe(196); expect(g.speed).toBe(277);
-    expect(g.coinsTotal()).toBe(5000 - 1500 - 500 - 300 - 800);
-    g.pickModel('city');
+    drive(g, 'city');
     expect(g.cap).toBe(8);
   });
 
   it('новые модели: Шаттл и Двухэтажный', () => {
-    save.saveCoins(5000);
+    save.saveCoins(10000);
     const g = game();
-    g.buyModel('van');
+    drive(g, 'van');
     expect(g.cap).toBe(4); expect(g.speed).toBe(284); expect(g.busLen()).toBe(24); expect(g.STEP_MS).toBe(230);
-    g.buyModel('dd');
+    drive(g, 'dd');
     expect(g.cap).toBe(16); expect(g.speed).toBe(168); expect(g.busLen()).toBe(37);
     expect(g.STEP_MS).toBe(288);                    // посадка на 25% дольше
     g.buyUpgrade('doors');
     expect(g.STEP_MS).toBe(244);
-    expect(g.coinsTotal()).toBe(5000 - 300 - 3000 - 300);
   });
 
-  it('витрина открывается на выбранной модели и листается по кругу', () => {
-    save.saveCoins(400);
+  it('парк: можно купить несколько одинаковых, место в парке дорожает, гараж не бесконечный', () => {
+    save.saveCoins(100000);
+    const g = game();
+    expect(g.busPrice('city')).toBe(600);
+    g.buyModel('city');
+    expect(g.garage().buses).toEqual(['city', 'city']);
+    expect(g.busPrice('van')).toBe(300 + 1200);
+    g.buyModel('van'); g.buyModel('van');
+    expect(g.garage().buses).toEqual(['city', 'city', 'van', 'van']);
+    expect(g.coinsTotal()).toBe(100000 - 600 - 1500 - 2300);
+    while (g.garage().buses.length < 10) g.buyModel('mini');
+    const left = g.coinsTotal();
+    g.buyModel('mini');
+    expect(g.garage().buses).toHaveLength(10);
+    expect(g.coinsTotal()).toBe(left);
+  });
+
+  it('витрина открывается на последнем купленном автобусе и листается по кругу', () => {
+    save.saveCoins(1000);
     const g = game();
     g.state = { g: { ...g.state.g } };
     g.setState = fn => { g.state = { ...g.state, ...(typeof fn === 'function' ? fn(g.state) : fn) }; };
     g.openGarage();
-    expect(g.garageVals().garageShow.name).toBe('Городской');
+    let v = g.garageVals();
+    expect(v.garageShow.name).toBe('Городской');
+    expect(v.garageShow.chip).toBe('в парке: 1');
+    expect(v.garageShow.btnLabel).toBe('ЕЩЁ ОДИН · 600');
+    expect(v.garageFleet.title).toBe('В парке 1 автобус');
+    expect(v.garageFleet.hint).toContain('ещё одно место на маршруте');
     g.garageFlip(-1); g.garageFlip(-1);
-    const v = g.garageVals().garageShow;
-    expect(v.name).toBe('Шаттл'); expect(v.btnLabel).toBe('КУПИТЬ · 300'); expect(v.btnCoin).toBe(true);
+    v = g.garageVals().garageShow;
+    expect(v.name).toBe('Шаттл'); expect(v.btnLabel).toBe('КУПИТЬ · 900'); expect(v.btnCoin).toBe(true);
+    expect(v.priceNote).toBe('Цена: 300 за автобус + 600 за место в парке');
     g.garageFlip(-1);
     expect(g.garageVals().garageShow.name).toBe('Двухэтажный');
     expect(g.garageVals().garageShow.btnKind).toBe('off');
+    g.garageFlip(1); g.garageVals().garageShow.onPick();
+    expect(g.garageVals().garageFleet.title).toBe('В парке 2 автобуса');
   });
 
   it('без денег ничего не покупается', () => {
@@ -67,7 +95,11 @@ describe('гараж', () => {
 
   it('испорченное сохранение не ломает гараж', () => {
     localStorage.setItem('busdisp.garage', JSON.stringify({ owned: ['mini', 5], model: 'long', doors: -3, motor: 'x', paints: ['night', null], paint: 'party' }));
-    expect(save.loadGarage(DEFAULT_GARAGE)).toEqual({ owned: ['city', 'mini'], model: 'city', doors: 0, motor: 0, duo: 0, paints: ['std', 'night'], paint: 'std' });
+    // до парка каждая купленная модель становится одним автобусом
+    expect(save.loadGarage(DEFAULT_GARAGE)).toEqual({ owned: ['city', 'mini'], buses: ['city', 'mini'], crew: [], model: 'city', doors: 0, motor: 0, duo: 0, paints: ['std', 'night'], paint: 'std' });
+    localStorage.setItem('busdisp.garage', JSON.stringify({ buses: ['van', 'van', 7], crew: [1, 9, 'x', 1] }));
+    const gar = save.loadGarage(DEFAULT_GARAGE);
+    expect(gar.buses).toEqual(['van', 'van']); expect(gar.owned).toEqual(['city', 'van']); expect(gar.crew).toEqual([1]);
   });
 
   it('покраска: покупка, выбор и только на уровнях без цветового правила', () => {

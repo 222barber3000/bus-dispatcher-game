@@ -5,14 +5,14 @@ export default {
   // игра стоит на паузе: открыто меню или экран поверх уровня, либо игрок ушёл с вкладки (см. awayChange)
   paused(g) {
     g = g || this.state.g;
-    return !!(g.menuOpen || g.titleOpen || g.settingsOpen || g.adminOpen || g.away || g.pauseOpen);
+    return !!(g.menuOpen || g.titleOpen || g.settingsOpen || g.adminOpen || g.away || g.pauseOpen || g.crewOpen);
   },
   // ---- пауза по кнопке «Пауза», клавишам Пробел / P / Esc и при возвращении на вкладку ----
   // пауза ставится только посреди уровня, когда поверх него ничего не открыто
   canPause(g) {
     g = g || this.state.g;
     return !!g && g.status === 'play' && !g.pauseOpen && !g.menuOpen && !g.titleOpen && !g.settingsOpen && !g.adminOpen
-      && !g.garageOpen && !g.worldOpen && !g.driveOpen;
+      && !g.garageOpen && !g.worldOpen && !g.driveOpen && !g.crewOpen;
   },
   openPause() {
     if (!this.canPause()) return;

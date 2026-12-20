@@ -23,6 +23,7 @@ import Garage from './screens/Garage.jsx';
 import LevelMenu from './screens/LevelMenu.jsx';
 import ResultScreen from './screens/ResultScreen.jsx';
 import PauseScreen from './screens/PauseScreen.jsx';
+import CrewScreen from './screens/CrewScreen.jsx';
 import WorldMap from './screens/WorldMap.jsx';
 import DriveMode from './screens/DriveMode.jsx';
 
@@ -46,6 +47,7 @@ export default function GameView({ g }) {
         <Weather g={g} />
         <Hud g={g} />
         <PauseScreen g={g} />
+        <CrewScreen g={g} />
         <TitleScreen g={g} />
         <AdminPanel g={g} />
         <Settings g={g} />
