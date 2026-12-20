@@ -15,7 +15,7 @@ export const BUS_G = ['bus', 'moving', 'waiting', 'boarding', 'boardN', 'boardDe
   'fresh', 'hold', 'moveDur', 'lastStop', 'cargo', 'busCol', 'busCols', 'again', 'arriving'];
 // поля автобуса в самой игре: таймеры, отрезок пути, «без заезда в карман», пауза
 export const BUS_I = ['timer', 'moveTimer', 'boardTimer', 'crashTimer', 'leg', 'noBay', 'autoGo', 'autoBlocked',
-  'pendingCrash', 'pendingHold', 'pendingDur', 'pendingLag', 'busZ', '_due', '_frozen', '_sig', '_stuck', 'busWait', 'blockedBy'];
+  'pendingCrash', 'pendingHold', 'pendingDur', 'pendingLag', 'busZ', '_due', '_frozen', '_sig', '_stuck', 'busWait', 'blockedBy', 'passThrough'];
 
 export default {
   // сколько автобусов на уровне одновременно
