@@ -99,6 +99,9 @@ export default {
       bgUrl: this.curMap.bg ? 'url(' + this.curMap.bg + ')' : 'none',
       grassUrl: this.curMap.grid ? 'url(art/kit/grass.webp)' : 'none',
       nightOn: !!this.curMap.night,
+      // погода (map.weather: 'rain' или 'snow'): слой капель или снежинок над картой, см. ui/scene/Weather.jsx;
+      // на паузе и после конца уровня капли замирают
+      weather: this.curMap.weather || null, weatherRun: playing, weatherKey: g.runId,
       mapTiles: this.curMap.tiles || [],
       cars: carList,
       coins: this.coinsTotal(), coinPopN: g.coinPop ? g.coinPop.n : 0, coinAnim: g.coinPop ? 'coinpop' + (g.coinPop.k % 2) : 'none',

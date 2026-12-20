@@ -2,7 +2,9 @@
 //   city    — гул города, проезжающие машины, воробьи;
 //   night   — тихий гул, сверчки, изредка сова;
 //   village — ветер, птицы, кукушка вдалеке;
-//   mega    — плотный поток машин и далёкая сирена.
+//   mega    — плотный поток машин и далёкая сирена;
+//   rain    — дождь: шелест капель, редкие «кап» и машины по мокрому асфальту (уровни с weather: 'rain');
+//   snow    — снег: глухой город, тихий ветер, редкие машины (уровни с weather: 'snow').
 // Фон — шум с фильтром (bed), поверх него в случайные моменты звучат события (events):
 // [имя, минимальная и максимальная пауза в секундах]. Файл без импортов, его можно вставить и на страницу прослушивания.
 
@@ -13,6 +15,8 @@ export const AMBIENCE = {
   night:   { name: 'Ночь: сверчки и сова', bed: { f: 240, v: 0.06 }, events: [['crickets', 1.5, 3.5], ['car', 10, 20], ['owl', 14, 26]] },
   village: { name: 'Деревня: ветер, птицы, кукушка', bed: { f: 650, v: 0.1, wind: true }, events: [['bird', 2, 5], ['cuckoo', 16, 30]] },
   mega:    { name: 'Мегаполис: поток машин и сирена', bed: { f: 520, v: 0.2 }, events: [['car', 1, 3], ['car', 2, 4], ['siren', 15, 28]] },
+  rain:    { name: 'Дождь: шелест капель и мокрый асфальт', bed: { f: 380, v: 0.08, rain: 0.05 }, events: [['car', 4, 9], ['drip', 0.3, 1.1], ['drip', 0.5, 1.6]] },
+  snow:    { name: 'Снег: тихий ветер, глухие машины', bed: { f: 520, v: 0.06, wind: true }, events: [['car', 7, 14]] },
 };
 
 export function createAmbience(ctx, out, kind) {
@@ -39,7 +43,17 @@ export function createAmbience(ctx, out, kind) {
       const depth = ctx.createGain(); depth.gain.value = A.bed.v * 0.8; lfo.connect(depth).connect(g.gain);
       const fd = ctx.createGain(); fd.gain.value = 250; lfo.connect(fd).connect(f.frequency); lfo.start();
     }
-    bed = { s, lfo };
+    let hiss = null;
+    if (A.bed.rain) {        // дождь: белый шум между 900 и 7000 Гц — шелест капель по асфальту и крышам
+      const wb = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate), d = wb.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      hiss = ctx.createBufferSource(); hiss.buffer = wb; hiss.loop = true;
+      const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 900; hp.Q.value = 0.4;
+      const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 7000; lp.Q.value = 0.4;
+      const hg = ctx.createGain(); hg.gain.value = A.bed.rain;
+      hiss.connect(hp).connect(lp).connect(hg).connect(master); hiss.start();
+    }
+    bed = { s, lfo, hiss };
   }
 
   function tone(t, f0, f1, len, vol, type = 'sine', p = 0, att = 0.01) {
@@ -75,6 +89,8 @@ export function createAmbience(ctx, out, kind) {
     bird(t) { const p = R(-0.8, 0.8); let x = t; for (let k = 0, n = 3 + Math.floor(R(0, 3)); k < n; k++) { const f = R(2200, 3200); tone(x, f, f * R(0.85, 1.25), R(0.08, 0.14), 0.07, 'sine', p); x += R(0.1, 0.18); } },
     // кукушка вдалеке: «ку-ку» два-три раза
     cuckoo(t) { const p = R(-0.6, 0.6); for (let k = 0, n = 2 + Math.floor(R(0, 2)); k < n; k++) { tone(t + k * 0.7, 660, 650, 0.2, 0.07, 'sine', p, 0.02); tone(t + k * 0.7 + 0.24, 525, 515, 0.3, 0.07, 'sine', p, 0.02); } },
+    // капля с крыши или в лужу: короткий «кап» сверху вниз
+    drip(t) { const f = R(1400, 2400); tone(t, f, f * 0.55, R(0.04, 0.07), R(0.025, 0.045), 'sine', R(-0.8, 0.8), 0.002); },
     // сирена далеко: тон плавно ходит вверх-вниз
     siren(t) {
       const len = R(3, 4.5), o = ctx.createOscillator(), lfo = ctx.createOscillator(), depth = ctx.createGain(), g = ctx.createGain(), f = ctx.createBiquadFilter();
@@ -106,7 +122,7 @@ export function createAmbience(ctx, out, kind) {
     // остановить и после затухания отключить
     dispose() {
       this.stop();
-      setTimeout(() => { try { if (bed) { bed.s.stop(); if (bed.lfo) bed.lfo.stop(); } master.disconnect(); } catch (e) {} }, FADE * 1000 + 300);
+      setTimeout(() => { try { if (bed) { bed.s.stop(); if (bed.lfo) bed.lfo.stop(); if (bed.hiss) bed.hiss.stop(); } master.disconnect(); } catch (e) {} }, FADE * 1000 + 300);
     },
     // для проверки громкости: фон и каждое событие по разу, через 3 секунды друг за другом
     preview(t = 0) { if (!bed) startBed(); master.gain.value = 1; A.events.forEach(([name], k) => SOUNDS[name](t + 1 + k * 3)); },

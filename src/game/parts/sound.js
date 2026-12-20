@@ -18,8 +18,9 @@ export default {
     if (this._sndMusic !== music + track) { this._sndMusic = music + track; setMusic(music, track); }
     const place = g.status !== 'play' ? 'result' : (g.titleOpen || g.menuOpen || g.settingsOpen || g.adminOpen || g.garageOpen || g.worldOpen) ? 'menu' : 'level';
     if (place !== this._sndPlace) { this._sndPlace = place; setMusicPlace(place); }
-    // звуки улицы — только пока идёт уровень, у каждого мира свои (worlds.js, ambience)
-    const amb = place === 'level' && !muted && a.sfx > 0 ? worldOf(g.level).ambience : null;
+    // звуки улицы — только пока идёт уровень, у каждого мира свои (worlds.js, ambience);
+    // в дождь и снег (map.weather) вместо них — звуки погоды
+    const amb = place === 'level' && !muted && a.sfx > 0 ? (this.curMap && this.curMap.weather) || worldOf(g.level).ambience : null;
     if (this._sndAmb !== amb) { this._sndAmb = amb; setAmbience(amb); }
 
     const p = this._snd, sig = this._nearSig || '';

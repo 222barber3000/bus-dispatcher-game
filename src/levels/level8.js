@@ -10,6 +10,8 @@ export default {
   seconds: 205,   // время на уровень, секунды
   stops: 3,       // сколько остановок в рейсе (для подсчёта минимума рейсов)
   map: {
+    // погода: снег (только вид и звуки, см. ui/scene/Weather.jsx)
+    weather: 'snow',
     grid: {
       cell: 56, x0: 2, y0: -1,
       rows: [
