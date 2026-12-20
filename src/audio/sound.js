@@ -67,7 +67,7 @@ export const audioRunning = () => !!ctx && ctx.state === 'running';
 // но часть браузеров разрешает (Chrome — на сайтах, где человек уже часто слушал звук).
 export function tryAutoStart() {
   const c = ensure();
-  if (c && c.state !== 'running' && c.resume) c.resume().then(startWanted, () => {});
+  if (c && c.state !== 'running' && c.resume && !document.hidden) c.resume().then(startWanted, () => {});
 }
 function startWanted() {
   if (!ctx || ctx.state !== 'running') return;
@@ -81,8 +81,12 @@ if (typeof window !== 'undefined') {
   const wake = () => { if (!ctx || ctx.state !== 'running') unlock(); };
   for (const ev of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'])
     window.addEventListener(ev, wake, { capture: true, passive: true });
+  // Вкладку скрыли (переключились на другую, свернули браузер, заблокировали телефон) —
+  // весь звук замолкает; вернулись — играет дальше с того же места.
   if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => {
-    if (!document.hidden && ctx && ctx.state !== 'running') ctx.resume().then(startWanted, () => {});
+    if (!ctx) return;
+    if (document.hidden) { if (ctx.state === 'running') ctx.suspend().catch(() => {}); }
+    else if (ctx.state !== 'running') ctx.resume().then(startWanted, () => {});
   });
 }
 
