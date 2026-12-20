@@ -18,6 +18,15 @@ export default {
     this._unl = n;
     save.saveUnlocked(n);
   },
+  // уровень, где игрок остановился: не дальше открытых и не дальше уровней, у которых есть карта
+  savedLevel() {
+    return Math.max(1, Math.min(save.loadLevel(), this.savedUnlocked(), this.LEVELS.length));
+  },
+  saveLevel(n) {
+    if (!(n >= 1) || n === this._lvSaved) return;
+    this._lvSaved = n;
+    save.saveLevel(n);
+  },
   // лучшие результаты по уровням: { [уровень]: { stars, trips, timeLeft } }
   bestAll() {
     if (this._best == null) this._best = save.loadBest();
@@ -39,6 +48,7 @@ export default {
       : { stars: r.count, trips: r.trips, timeLeft: g.timeLeft };
     const record = !prev || r.trips < prev.trips || g.timeLeft > prev.timeLeft;
     this.saveBest(Object.assign({}, this.bestAll(), { [lv]: next }));
+    save.keepSaves();
     const bonus = gained * this.STAR_BONUS;
     if (bonus > 0) this.addCoins(bonus, g.runId + ':stars');
     this.setState(s => s.g.runId !== g.runId ? null : { g: Object.assign({}, s.g, { starBonus: bonus, newRecord: !!prev && record, coinsRun: (s.g.coinsRun || 0) + bonus }) });

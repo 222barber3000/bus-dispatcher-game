@@ -48,7 +48,8 @@ export default class GameLogic extends Logic {
     if (v == null) return 0;
     return typeof v === 'object' ? (v[dir] || 0) : v;
   }
-  state = { g: this.newGame() };
+  // после перезагрузки игра открывается на уровне, где игрок остановился (см. progress.js)
+  state = { g: this.newGame(this.savedLevel()) };
 
   get LEVELS() { return LEVELS; }
   level(lv) { const L = this.LEVELS; return L[Math.min(lv || 1, L.length) - 1]; }
@@ -71,6 +72,7 @@ export default class GameLogic extends Logic {
     this.soundTick(g);
     const lv = g.level || 1, won = g.status === 'win' ? Math.min(lv + 1, this.LEVELS.length) : lv;
     this.saveUnlocked(Math.max(g.unlocked || 1, won));
+    this.saveLevel(won);
   }
   newGame(lv) {
     const level = lv || 1, cfg = this.level(level);
@@ -88,18 +90,28 @@ export default class GameLogic extends Logic {
     return Math.round((this.props.busSpeed ?? 210) * m.speed * motor);
   }
   limit(lv) { return this.props.roundSeconds ?? this.level(lv || (this.state.g ? this.state.g.level : 1)).seconds; }
+  // часы уровня: тикают каждые 250 мс и считают только время игры. Пауза не съедает
+  // и не дарит секунду: недосчитанные миллисекунды ждут продолжения
   startClock() {
     clearInterval(this.clock);
-    this.clock = setInterval(() => {
-      this.setState(s => {
-        const g = s.g;
-        if (g.status !== 'play' || this.paused(g)) return null;
-        const left = g.timeLeft - 1;
-        if (left > 0) return { g: Object.assign({}, g, { timeLeft: left }) };
-        this.stopT('moveTimer'); this.stopT('boardTimer'); clearTimeout(this.timer);
-        return { g: Object.assign({}, g, { timeLeft: 0, status: 'lose', moving: false, boarding: null, boardN: 0 }) };
-      });
-    }, 1000);
+    this.clock = setInterval(() => this.clockTick(), 250);
+  }
+  stopClock() { clearInterval(this.clock); this.clock = null; }
+  clockTick() {
+    const g0 = this.state.g;
+    if (!g0 || g0.status !== 'play' || this.paused(g0)) return;
+    if (this._clkRun !== g0.runId) { this._clkRun = g0.runId; this._clkMs = 0; }
+    this._clkMs += 250;
+    if (this._clkMs < 1000) return;
+    this._clkMs -= 1000;
+    this.setState(s => {
+      const g = s.g;
+      if (g.status !== 'play' || this.paused(g)) return null;
+      const left = g.timeLeft - 1;
+      if (left > 0) return { g: Object.assign({}, g, { timeLeft: left }) };
+      this.stopT('moveTimer'); this.stopT('boardTimer'); clearTimeout(this.timer);
+      return { g: Object.assign({}, g, { timeLeft: 0, status: 'lose', moving: false, boarding: null, boardN: 0 }) };
+    });
   }
   get cap() {
     const c = (this.props.busCapacity ?? 8) + this.busModel().seats;
@@ -126,7 +138,7 @@ export default class GameLogic extends Logic {
     this.timer = setTimeout(() => this.advance(), 700);
     this.watchdog = setInterval(() => this.tick(), 600);
     this.startClock();
-    this._onKey = e => this.volumeKey(e);
+    this._onKey = e => { this.volumeKey(e); this.pauseKey(e); };
     if (typeof window !== 'undefined') window.addEventListener('keydown', this._onKey);
     this._onVis = () => this.awayChange(document.hidden);
     if (typeof document !== 'undefined') document.addEventListener('visibilitychange', this._onVis);

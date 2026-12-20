@@ -7,8 +7,11 @@ export default {
   actNow() { const a = this._act || { acc: 0, since: null }; return a.acc + (a.since != null ? Date.now() - a.since : 0); },
   trackPlay(playing) {
     const a = this._act = this._act || { acc: 0, since: null }, now = Date.now();
-    if (playing && a.since == null) a.since = now;
-    else if (!playing && a.since != null) { a.acc += now - a.since; a.since = null; }
+    if (playing && a.since == null) {
+      // после паузы окна пешеходов на «зебрах» (в обычном времени) сдвигаются на её длину, как и автобус
+      if (a.stopAt != null && this.zWin) { const shift = now - a.stopAt; this.zWin = this.zWin.map(w => Object.assign({}, w, { from: w.from + shift, to: w.to + shift })); }
+      a.since = now; a.stopAt = null;
+    } else if (!playing && a.since != null) { a.acc += now - a.since; a.since = null; a.stopAt = now; }
   },
   carX(c, t) { const p = Math.min(1, Math.max(0, (t - c.t0) / c.ms)); return c.x0 + (c.x1 - c.x0) * p; },
   // положение машины: по горизонтальной улице x меняется, по вертикальной — y

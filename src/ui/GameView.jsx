@@ -21,6 +21,7 @@ import Settings from './screens/Settings.jsx';
 import Garage from './screens/Garage.jsx';
 import LevelMenu from './screens/LevelMenu.jsx';
 import ResultScreen from './screens/ResultScreen.jsx';
+import PauseScreen from './screens/PauseScreen.jsx';
 import WorldMap from './screens/WorldMap.jsx';
 import DriveMode from './screens/DriveMode.jsx';
 
@@ -28,7 +29,7 @@ export default function GameView({ g }) {
   return (
     <>
       {/* сцена 844×390, вписанная в любой экран (см. stage/Stage.jsx) */}
-      <Stage sceneStyle={{ background: "linear-gradient(#cfe0c6 0%,#c2d4a8 100%)" }}>
+      <Stage sceneClass={g?.frozen ? 'scene-frozen' : ''} sceneStyle={{ background: "linear-gradient(#cfe0c6 0%,#c2d4a8 100%)" }}>
         <MapLayer g={g} />
         <Stops g={g} />
         <Terminals g={g} />
@@ -40,6 +41,7 @@ export default function GameView({ g }) {
         <Bonus g={g} />
         <Buses g={g} />
         <Hud g={g} />
+        <PauseScreen g={g} />
         <TitleScreen g={g} />
         <AdminPanel g={g} />
         <Settings g={g} />

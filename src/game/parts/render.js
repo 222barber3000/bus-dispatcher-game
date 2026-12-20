@@ -120,6 +120,7 @@ export default {
       goneLine: g.status !== 'play' && g.gone ? 'Не дождались и ушли домой: ' + g.gone + ' пас.' : '',
       ...this.bonusVals(g, playing),
       ...this.volumeVals(g),
+      ...this.pauseVals(g),
       ...(() => { const j = g.status === 'play' ? this.jamWarn() : null; return { jamShow: !!j, jamX: j ? Math.round(j[0]) : -99, jamY: j ? Math.round(j[1]) : -99 }; })(),
       // стрелка «вверх» и «ВПЕРЁД» на выезде сверху краснеют, пока поворот грозит аварией
       ...(() => {
@@ -154,7 +155,9 @@ export default {
       nameALabel: this.curMap.nameALabel || 'СЕВЕРНАЯ', nameBLabel: this.curMap.nameBLabel || 'ЮЖНАЯ', nameCLabel: this.curMap.nameCLabel || 'ЦЕНТРАЛЬНАЯ',
       lifeOn: (g.level || 1) === 1,
       ...this.tutorial(g),
-      tutX: (this.curMap.tutPos || [422, 58])[1] < 50 ? Math.max(500, (this.curMap.tutPos || [422, 58])[0]) : (this.curMap.tutPos || [422, 58])[0], tutY: (this.curMap.tutPos || [422, 58])[1],
+      // подсказка сверху стоит между панелью уровня и кнопками справа (звук, пауза, уровни, меню)
+      tutX: (this.curMap.tutPos || [422, 58])[1] < 50 ? 464 : (this.curMap.tutPos || [422, 58])[0], tutY: (this.curMap.tutPos || [422, 58])[1],
+      tutW: (this.curMap.tutPos || [422, 58])[1] < 50 ? 268 : 340,
       goX: this.goSpot(g)[0] - 14,
       goY: this.goSpot(g)[1] - 14,
       clock: Math.floor(g.timeLeft / 60) + ':' + String(g.timeLeft % 60).padStart(2, '0'),

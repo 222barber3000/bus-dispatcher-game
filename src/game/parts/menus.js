@@ -5,7 +5,56 @@ export default {
   // игра стоит на паузе: открыто меню или экран поверх уровня, либо игрок ушёл с вкладки (см. awayChange)
   paused(g) {
     g = g || this.state.g;
-    return !!(g.menuOpen || g.titleOpen || g.settingsOpen || g.adminOpen || g.away);
+    return !!(g.menuOpen || g.titleOpen || g.settingsOpen || g.adminOpen || g.away || g.pauseOpen);
+  },
+  // ---- пауза по кнопке «Пауза», клавишам Пробел / P / Esc и при возвращении на вкладку ----
+  // пауза ставится только посреди уровня, когда поверх него ничего не открыто
+  canPause(g) {
+    g = g || this.state.g;
+    return !!g && g.status === 'play' && !g.pauseOpen && !g.menuOpen && !g.titleOpen && !g.settingsOpen && !g.adminOpen
+      && !g.garageOpen && !g.worldOpen && !g.driveOpen;
+  },
+  openPause() {
+    if (!this.canPause()) return;
+    this.stopClock(); clearTimeout(this.timer); this.timer = null;
+    this.setState(s => ({ g: Object.assign({}, s.g, { pauseOpen: true, volOpen: null }) }));
+  },
+  closePause() {
+    const g = this.state.g;
+    if (!g || !g.pauseOpen) return;
+    this.setState(s => ({ g: Object.assign({}, s.g, { pauseOpen: false }) }), () => { if (!this.paused()) this.resume(); });
+  },
+  // «Заново» на паузе: тот же уровень с начала
+  restartLevel() {
+    const g = this.state.g;
+    if (!g) return;
+    this.startLevel(g.level || 1);
+  },
+  // что показывает карточка «Пауза» и кнопка паузы на панели
+  pauseVals(g) {
+    const fmt = t => Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0');
+    const cover = g.titleOpen || g.garageOpen || g.worldOpen || g.driveOpen;
+    return {
+      pauseOpen: !!g.pauseOpen && g.status === 'play',
+      // на паузе замирают все анимации сцены: шаги людей, машины, монета, жители
+      frozen: g.status === 'play' && this.paused(g) && !cover,
+      pauseLine: 'Отвезено ' + g.delivered + ' из ' + this.goal + ' пас. · осталось ' + fmt(g.timeLeft),
+      onPause: () => this.openPause(),
+      onResume: () => this.closePause(),
+      onRestart: () => this.restartLevel(),
+    };
+  },
+  pauseKey(e) {
+    if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+    const t = e.target && e.target.tagName;
+    if (t === 'INPUT' || t === 'TEXTAREA' || t === 'SELECT') return;
+    const k = e.code, g = this.state.g;
+    if (!g) return;
+    if (g.pauseOpen) {
+      if (k === 'Space' || k === 'KeyP' || k === 'Escape' || k === 'Enter') { e.preventDefault(); this.closePause(); }
+      return;
+    }
+    if ((k === 'Space' || k === 'KeyP' || k === 'Escape') && this.canPause(g)) { e.preventDefault(); this.openPause(); }
   },
   // автопауза: свернул вкладку или приложение — время, автобус и машины стоят; вернулся — игра идёт дальше
   awayChange(hidden) {
@@ -13,12 +62,14 @@ export default {
     if (!g) return;
     if (hidden) {
       if (!this.opts.autopause || g.away) return;
-      clearInterval(this.clock); clearTimeout(this.timer); this.timer = null;
-      this.setState(s => ({ g: Object.assign({}, s.g, { away: true }) }));
+      this.stopClock(); clearTimeout(this.timer); this.timer = null;
+      // посреди уровня после возвращения ждёт карточка «Пауза»: игра продолжится по нажатию, а не сразу
+      const card = this.canPause(g);
+      this.setState(s => ({ g: Object.assign({}, s.g, { away: true }, card ? { pauseOpen: true, volOpen: null } : {}) }));
       return;
     }
     if (!g.away) return;
-    this.setState(s => ({ g: Object.assign({}, s.g, { away: false }) }), () => this.resume());
+    this.setState(s => ({ g: Object.assign({}, s.g, { away: false }) }), () => { if (!this.paused()) this.resume(); });
   },
   // продолжить уровень после паузы
   resume() {
@@ -37,7 +88,7 @@ export default {
   },
   openAdmin() {
     if (!this.devMode()) return;
-    clearInterval(this.clock);
+    this.stopClock();
     clearTimeout(this.timer); this.timer = null;
     this.setState(s => ({ g: Object.assign({}, s.g, { adminOpen: true, titleOpen: false, menuOpen: false, settingsOpen: false, fromTitleA: !!s.g.titleOpen }) }));
   },
@@ -48,7 +99,7 @@ export default {
     this.resume();
   },
   openSettings() {
-    clearInterval(this.clock); clearTimeout(this.timer); this.timer = null;
+    this.stopClock(); clearTimeout(this.timer); this.timer = null;
     this.setState(s => ({ g: Object.assign({}, s.g, { settingsOpen: true, fromTitleS: !!s.g.titleOpen, titleOpen: false, menuOpen: false }) }));
   },
   closeSettings() {
@@ -58,7 +109,7 @@ export default {
     this.resume();
   },
   resetProgress() {
-    clearInterval(this.clock);
+    this.stopClock();
     clearTimeout(this.timer); this.timer = null;
     this.saveBest({});
     const g = this.newGame(1);
@@ -68,7 +119,7 @@ export default {
     this.setState({ g });
   },
   openMenu() {
-    clearInterval(this.clock); clearTimeout(this.timer); this.timer = null;
+    this.stopClock(); clearTimeout(this.timer); this.timer = null;
     // remember whether we came from the title screen so ✕ returns there
     this.setState(s => ({ g: Object.assign({}, s.g, { menuOpen: true, fromTitle: !!s.g.titleOpen, titleOpen: false }) }));
   },
@@ -94,7 +145,7 @@ export default {
     this.schedule(700);
   },
   exitToTitle() {
-    clearInterval(this.clock);
+    this.stopClock();
     this.stopT('boardTimer'); this.boardTimer = null;
     this.stopT('moveTimer'); this.moveTimer = null;
     clearTimeout(this.arriveTimer); this.stopT('crashTimer');

@@ -37,3 +37,6 @@
 .btn-off:active { transform:none; box-shadow:0 var(--d) 0 var(--edge); }
 .btn-dark-off { --face:#1f2a22; --hover:#1f2a22; --edge:#111813; --line:#1f2a22; --ink:#5f7367; cursor:default; }
 .btn-dark-off:active { transform:none; box-shadow:0 var(--d) 0 var(--edge); }
+
+/* пауза: все анимации на сцене уровня замирают там, где были (см. pauseVals в parts/menus.js) */
+.scene-frozen *, .scene-frozen *::before, .scene-frozen *::after { animation-play-state: paused !important; }

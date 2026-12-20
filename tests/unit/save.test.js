@@ -34,6 +34,14 @@ describe('сохранения', () => {
     expect(save.loadOpts({ bigFont: false, stopLines: true })).toEqual({ bigFont: true, stopLines: true });
   });
 
+  it('уровень, где остановился игрок, запоминается', () => {
+    expect(save.loadLevel()).toBe(1);
+    save.saveLevel(7);
+    expect(save.loadLevel()).toBe(7);
+    localStorage.setItem('busdisp.level', 'oops');
+    expect(save.loadLevel()).toBe(1);
+  });
+
   it('подсказки запоминаются', () => {
     expect(save.isTipSeen('jam')).toBe(false);
     save.markTipSeen('jam');
