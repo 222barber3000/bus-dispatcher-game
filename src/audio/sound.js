@@ -61,6 +61,14 @@ export function unlock() {
     if (p && p.then) p.then(startWanted, () => {}); else startWanted();
   } else startWanted();
 }
+// Играет ли уже звук. Прелоадер по этому решает, ждать ли касания перед стартом игры.
+export const audioRunning = () => !!ctx && ctx.state === 'running';
+// Попытка включить звук без касания. Обычно браузер откажет до первого жеста,
+// но часть браузеров разрешает (Chrome — на сайтах, где человек уже часто слушал звук).
+export function tryAutoStart() {
+  const c = ensure();
+  if (c && c.state !== 'running' && c.resume && !document.hidden) c.resume().then(startWanted, () => {});
+}
 function startWanted() {
   if (!ctx || ctx.state !== 'running') return;
   if (musicWanted) startGenMusic();
@@ -73,8 +81,12 @@ if (typeof window !== 'undefined') {
   const wake = () => { if (!ctx || ctx.state !== 'running') unlock(); };
   for (const ev of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'])
     window.addEventListener(ev, wake, { capture: true, passive: true });
+  // Вкладку скрыли (переключились на другую, свернули браузер, заблокировали телефон) —
+  // весь звук замолкает; вернулись — играет дальше с того же места.
   if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => {
-    if (!document.hidden && ctx && ctx.state !== 'running') ctx.resume().then(startWanted, () => {});
+    if (!ctx) return;
+    if (document.hidden) { if (ctx.state === 'running') ctx.suspend().catch(() => {}); }
+    else if (ctx.state !== 'running') ctx.resume().then(startWanted, () => {});
   });
 }
 
