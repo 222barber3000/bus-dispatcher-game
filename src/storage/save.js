@@ -62,6 +62,13 @@ export function loadGarage(defaults) {
   const out = { ...defaults, owned: [...defaults.owned] };
   if (Array.isArray(saved.owned)) out.owned = [...new Set([...defaults.owned, ...saved.owned.filter(x => typeof x === 'string')])];
   if (typeof saved.model === 'string' && out.owned.includes(saved.model)) out.model = saved.model;
+  // парк: до появления парка каждая купленная модель — один автобус
+  if (defaults.buses) {
+    const list = Array.isArray(saved.buses) ? saved.buses.filter(x => typeof x === 'string') : out.owned;
+    out.buses = list.length ? list : [...defaults.buses];
+    out.owned = [...new Set([...out.owned, ...out.buses])];
+    out.crew = Array.isArray(saved.crew) ? [...new Set(saved.crew.filter(i => Number.isInteger(i) && i >= 0 && i < out.buses.length))] : [];
+  }
   if (defaults.paints) {
     out.paints = [...defaults.paints];
     if (Array.isArray(saved.paints)) out.paints = [...new Set([...defaults.paints, ...saved.paints.filter(x => typeof x === 'string')])];

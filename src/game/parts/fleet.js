@@ -1,4 +1,6 @@
-// Несколько автобусов на карте одновременно (в описании уровня — buses: 2).
+// Несколько автобусов на карте одновременно: едут купленные в гараже автобусы (каждый своей модели),
+// но не больше, чем разрешает уровень (buses в описании уровня). Если куплено больше, перед
+// уровнем игрок выбирает, каких взять (окно «Автобусы на рейс», crewOpen).
 // Методы подключаются к GameLogic (см. GameLogic.js), внутри них this — это игра.
 //
 // Остальные правила написаны для одного автобуса: его поля лежат прямо в g (bus, moving,
@@ -9,28 +11,92 @@
 // Пока автобус один, g.fleet из одной записи и ничего не переключается.
 
 import { isColorLevel, busColorsOf } from '../colors.js';
+import { modelOf } from '../garage.js';
+import { play } from '../../audio/sound.js';
+
+export const MAX_BUSES = 4;
 
 // поля автобуса в g
-export const BUS_G = ['bus', 'moving', 'waiting', 'boarding', 'boardN', 'boardDelay', 'boardId', 'dir', 'route',
+export const BUS_G = ['mid', 'bus', 'moving', 'waiting', 'boarding', 'boardN', 'boardDelay', 'boardId', 'dir', 'route',
   'fresh', 'hold', 'moveDur', 'lastStop', 'cargo', 'busCol', 'busCols', 'again', 'arriving'];
 // поля автобуса в самой игре: таймеры, отрезок пути, «без заезда в карман», пауза
 export const BUS_I = ['timer', 'moveTimer', 'boardTimer', 'crashTimer', 'leg', 'noBay', 'autoGo', 'autoBlocked',
   'pendingCrash', 'pendingHold', 'pendingDur', 'pendingLag', 'busZ', '_due', '_frozen', '_sig', '_stuck', 'busWait', 'blockedBy', 'passThrough'];
 
 export default {
-  // сколько автобусов на уровне одновременно
-  busCount(lv) {
-    if (this.forceBuses) return this.forceBuses;
-    const n = this.props.buses ?? this.level(lv).buses;
-    return Math.max(1, Math.min(3, n || 1));
+  // сколько автобусов можно взять на уровень
+  busLimit(lv) { return Math.max(1, Math.min(MAX_BUSES, this.level(lv).buses || 1)); },
+  // номера автобусов парка (garage.buses), которые поедут на уровне: последний выбор игрока,
+  // дополненный по порядку покупки, но не больше лимита уровня
+  crewFor(lv) {
+    const gar = this.garage(), n = gar.buses.length, lim = this.busLimit(lv);
+    // только что выбрано в окне «Автобусы на рейс»: ровно эти (можно меньше лимита)
+    if (this._crewPicked) return this._crewPicked.filter(i => i < n).slice(0, lim);
+    const out = (gar.crew || []).filter(i => i < n).slice(0, lim);
+    for (let i = 0; i < n && out.length < lim; i++) if (!out.includes(i)) out.push(i);
+    return out;
+  },
+  // модели автобусов уровня по порядку выезда
+  crewModels(lv) {
+    const gar = this.garage();
+    if (this.forceBuses || this.props.buses != null) {
+      const n = Math.max(1, Math.min(MAX_BUSES, this.forceBuses || this.props.buses || 1));
+      return Array.from({ length: n }, () => gar.model);
+    }
+    return this.crewFor(lv).map(i => gar.buses[i]);
+  },
+  busCount(lv) { return this.crewModels(lv).length; },
+  // окно выбора автобусов нужно, если в парке больше автобусов, чем можно взять на уровень
+  needCrewPick(lv) {
+    return !this._crewPicked && !this.forceBuses && this.props.buses == null && this.garage().buses.length > this.busLimit(lv);
+  },
+  // ---- окно «Автобусы на рейс» ----
+  crewToggle(i) {
+    const g = this.state.g, sel = (g.crewSel || []).slice(), lim = this.busLimit(g.level), at = sel.indexOf(i);
+    if (at >= 0) {
+      if (sel.length < 2) { play('danger'); return; }
+      sel.splice(at, 1);
+    } else {
+      // все места заняты — новый автобус встаёт вместо последнего выбранного
+      if (sel.length >= lim) sel.pop();
+      sel.push(i);
+    }
+    play('click');
+    this.setState(s => ({ g: Object.assign({}, s.g, { crewSel: sel }) }));
+  },
+  crewGo() {
+    const g = this.state.g, sel = g.crewSel || [];
+    if (!sel.length) return;
+    play('click');
+    const gar = this.garage(), rest = (gar.crew || []).filter(i => !sel.includes(i));
+    this.setGarage(Object.assign({}, gar, { crew: [...sel, ...rest] }));
+    this._crewPicked = sel;
+    try { this.startLevel(g.level || 1); } finally { this._crewPicked = null; }
+  },
+  crewVals(g) {
+    if (!g.crewOpen) return { crewOpen: false };
+    const gar = this.garage(), lim = this.busLimit(g.level), sel = g.crewSel || [], base = this.props.busCapacity ?? 8;
+    const word = n => (n === 1 ? 'автобус' : n < 5 ? 'автобуса' : 'автобусов');
+    return {
+      crewOpen: true,
+      crewLine: 'На этом уровне едут до ' + lim + ' ' + (lim === 1 ? 'автобуса' : 'автобусов') + ' сразу, а в парке их ' + gar.buses.length + '. Каких берём?',
+      crewCount: 'Выбрано ' + sel.length + ' из ' + lim,
+      crewGoLabel: 'ПОЕХАЛИ · ' + sel.length + ' ' + word(sel.length),
+      crewList: gar.buses.map((id, i) => {
+        const m = modelOf(id), at = sel.indexOf(i);
+        return { name: m.name, img: m.side, w: Math.round(64 * m.sideW) + 'px', seats: (base + m.seats) + ' ' + ((base + m.seats) % 10 >= 2 && (base + m.seats) % 10 <= 4 && ((base + m.seats) < 12 || (base + m.seats) > 14) ? 'места' : 'мест'),
+          on: at >= 0, no: at >= 0 ? at + 1 : 0, onToggle: () => this.crewToggle(i) };
+      }),
+      onCrewGo: () => this.crewGo(),
+    };
   },
   // автобусы нового уровня: первый — прямо в g, остальные ждут в тоннеле по очереди
   fleetInit(level, g) {
-    const n = this.busCount(level), fleet = [{ g: {}, inst: {} }];
+    const models = this.crewModels(level), n = models.length, fleet = [{ g: {}, inst: {} }];
     let nextCol = g.nextCol;
     const m = this.map(level), cols = isColorLevel(m) ? busColorsOf(m) : null;
     for (let i = 1; i < n; i++) {
-      const b = { bus: { node: 'IN', load: 0, no: i + 1 }, moving: false, waiting: false, boarding: null, boardN: 0, boardDelay: 0,
+      const b = { mid: models[i], bus: { node: 'IN', load: 0, no: i + 1 }, moving: false, waiting: false, boarding: null, boardN: 0, boardDelay: 0,
         boardId: null, dir: 'up', route: 'up', fresh: true, hold: null, moveDur: 0, lastStop: null, cargo: {}, busCol: null, busCols: null, again: false, arriving: undefined };
       if (cols) {
         b.busCol = nextCol;
@@ -39,7 +105,8 @@ export default {
       }
       fleet.push({ g: b, inst: {} });
     }
-    return { fleet, cur: 0, lastNo: n, trips: 0, nextCol };
+    const pick = this.needCrewPick(level);
+    return { mid: models[0], fleet, cur: 0, lastNo: n, trips: 0, nextCol, crewOpen: pick, crewSel: pick ? this.crewFor(level) : null };
   },
   fleetN() { const g = this.state && this.state.g; return g && g.fleet ? g.fleet.length : 1; },
   curBus() { const g = this.state && this.state.g; return g && g.cur ? g.cur : 0; },

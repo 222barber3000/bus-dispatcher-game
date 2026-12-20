@@ -1,9 +1,11 @@
 // Гараж: покупка и выбор модели автобуса, улучшения. Открывается с заставки.
 // Методы подключаются к GameLogic (см. GameLogic.js), внутри них this — это игра.
 import * as save from '../../storage/save.js';
-import { MODELS, UPGRADES, PAINTS, MULTI, DEFAULT_GARAGE, BASE_LEN, modelOf, paintOf, multiCount } from '../garage.js';
+import { MODELS, UPGRADES, PAINTS, MULTI, DEFAULT_GARAGE, BASE_LEN, FLEET_MAX, modelOf, paintOf, multiCount, fleetFee } from '../garage.js';
 import { stripesOf } from '../colors.js';
 import { play } from '../../audio/sound.js';
+
+const plural = (n, a, b, c) => { const m10 = n % 10, m100 = n % 100; return m10 === 1 && m100 !== 11 ? a : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? b : c; };
 
 export default {
   garage() {
@@ -15,7 +17,13 @@ export default {
     save.saveGarage(next);
     this.forceUpdate();
   },
-  busModel() { return modelOf(this.garage().model); },
+  // модель автобуса, который сейчас «за рулём» (у каждого автобуса на уровне своя, см. fleet.js)
+  busModel() {
+    const g = this.state && this.state.g;
+    return modelOf(g && g.mid ? g.mid : this.garage().model);
+  },
+  // цена ещё одного автобуса модели id: модель + место в парке
+  busPrice(id) { return modelOf(id).price + fleetFee(this.garage().buses.length); },
   // длина кузова на карте в пикселях
   busLen() { return Math.round(BASE_LEN * this.busModel().len); },
   // объёмная картинка выбранного автобуса сбоку (как на витрине гаража) с его покраской:
@@ -31,17 +39,13 @@ export default {
     save.saveCoins(this._coins);
     return true;
   },
+  // купить автобус (можно ещё один такой же): он сразу встаёт первым в список на следующий уровень
   buyModel(id) {
     const gar = this.garage(), m = modelOf(id);
-    if (gar.owned.includes(id) || !this.spendCoins(m.price)) { play('danger'); return; }
+    if (m.id !== id || gar.buses.length >= FLEET_MAX || !this.spendCoins(this.busPrice(id))) { play('danger'); return; }
     play('buy');
-    this.setGarage(Object.assign({}, gar, { owned: [...gar.owned, id], model: id }));
-  },
-  pickModel(id) {
-    const gar = this.garage();
-    if (!gar.owned.includes(id) || gar.model === id) return;
-    play('click');
-    this.setGarage(Object.assign({}, gar, { model: id }));
+    const buses = [...gar.buses, id], crew = [buses.length - 1, ...gar.crew];
+    this.setGarage(Object.assign({}, gar, { buses, crew, owned: gar.owned.includes(id) ? gar.owned : [...gar.owned, id], model: id }));
   },
   buyUpgrade(id) {
     const gar = this.garage(), u = [...UPGRADES, MULTI].find(x => x.id === id), lvl = gar[id] || 0;
@@ -114,9 +118,18 @@ export default {
           btnKind: max ? 'green' : afford ? 'yellow' : 'off',
           onBuy: max ? () => {} : () => this.buyUpgrade(MULTI.id) };
       })(),
+      // парк: все купленные автобусы и подсказка, что каждый — ещё одно место на маршруте
+      garageFleet: (() => {
+        const n = gar.buses.length;
+        return { title: 'В парке ' + n + ' ' + plural(n, 'автобус', 'автобуса', 'автобусов'),
+          hint: n < 2 ? 'Купи ещё автобус — и на уровне поедут два сразу: каждый новый даёт ещё одно место на маршруте.'
+            : 'Каждый автобус — ещё одно место на маршруте: на уровне они едут одновременно (сколько можно — написано у уровня).',
+          pics: gar.buses.map(id => { const x = modelOf(id); return { img: x.side, w: Math.round(40 * x.sideW) + 'px', name: x.name }; }) };
+      })(),
       garageShow: (() => {
         const i = Math.min(MODELS.length - 1, Math.max(0, this.state.g.garageIdx || 0)), m = MODELS[i], city = modelOf('city');
-        const owned = gar.owned.includes(m.id), active = gar.model === m.id, afford = coins >= m.price;
+        const have = gar.buses.filter(x => x === m.id).length, total = gar.buses.length, full = total >= FLEET_MAX;
+        const price = this.busPrice(m.id), afford = coins >= price, fee = fleetFee(total);
         const seats = base + m.seats, cmp = (a, b) => (a > b ? 'up' : a < b ? 'dn' : '');
         const clamp = x => Math.max(1, Math.min(5, Math.round(x)));
         const paint = paintOf(gar.paint);
@@ -124,8 +137,9 @@ export default {
           idx: i, dir: this.state.g.garageDir || 0, key: m.id,
           name: m.name, about: m.about, img: m.side, imgW: Math.round(231 * m.sideW) + 'px',
           paintFilter: paint.filter,
-          chip: m.price === 0 ? 'стартовый' : m.isNew ? 'новинка' : owned ? 'в гараже' : '',
-          chipNew: !!m.isNew,
+          chip: have ? 'в парке: ' + have : m.price === 0 ? 'стартовый' : m.isNew ? 'новинка' : '',
+          chipNew: !have && !!m.isNew, chipHave: have > 0,
+          priceNote: full ? 'В гараже помещается ' + FLEET_MAX + ' автобусов' : 'Цена: ' + (m.price ? m.price + ' за автобус + ' : '') + fee + ' за место в парке',
           dots: MODELS.map((x, j) => j === i),
           stats: [
             { name: 'Места', n: clamp(seats / 16 * 5), cls: cmp(seats, base + city.seats), val: String(seats) },
@@ -133,10 +147,10 @@ export default {
             { name: 'Манёвренность', n: clamp((1.6 - m.len) / 0.9 * 5), cls: cmp(city.len, m.len), val: '×' + String(m.len).replace('.', ',') },
             { name: 'Посадка', n: (m.board || 1) < 1 ? 2 : 3, cls: cmp(m.board || 1, 1), val: (m.board || 1) === 1 ? 'обычная' : '−' + Math.round((1 / m.board - 1) * 100) + '%' },
           ],
-          btnLabel: active ? 'ВЫБРАН' : owned ? 'ВЫБРАТЬ' : (afford ? 'КУПИТЬ · ' : 'НУЖНО ') + m.price,
-          btnCoin: !owned,
-          btnKind: active ? 'green' : owned ? 'light' : afford ? 'yellow' : 'off',
-          onPick: owned ? () => this.pickModel(m.id) : () => this.buyModel(m.id),
+          btnLabel: full ? 'ГАРАЖ ПОЛОН' : (afford ? (have ? 'ЕЩЁ ОДИН · ' : 'КУПИТЬ · ') : 'НУЖНО ') + price,
+          btnCoin: !full,
+          btnKind: full || !afford ? 'off' : 'yellow',
+          onPick: full ? () => {} : () => this.buyModel(m.id),
           onPrev: () => this.garageFlip(-1), onNext: () => this.garageFlip(1),
         };
       })(),

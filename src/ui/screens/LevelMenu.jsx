@@ -52,6 +52,11 @@ export default function LevelMenu({ g }) {
                     <div style={{ font: "700 8px/1 Onest", color: "#8b8677" }}>
                       {show(lv?.goalLabel)}
                     </div>
+                    {lv?.busesLabel && !lv?.locked ? (
+                      <div data-level-buses={lv?.n} style={{ font: "700 8px/1 Onest", color: "#3f6f4c" }}>
+                        {show(lv.busesLabel)}
+                      </div>
+                    ) : null}
                     {lv?.starsN ? (
                       <div style={{ display: "flex" }}>
                         <Stars n={lv.starsN} size={12} gap={1} />

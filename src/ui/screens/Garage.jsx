@@ -11,7 +11,7 @@ export default function Garage({ g }) {
   if (!g?.garageOpen) return null;
   return (
     <div data-garage="1" style={{ position: "absolute", inset: "0", zIndex: "12", background: "#f7f3e8", padding: "12px 18px", boxSizing: "border-box", display: "flex", flexDirection: "column", gap: "10px" }}>
-      {g?.garageTab === 'models' ? <Showcase s={g?.garageShow} /> : null}
+      {g?.garageTab === 'models' ? <Showcase s={g?.garageShow} f={g?.garageFleet} /> : null}
       <div style={{ position: "relative", zIndex: "3", display: "flex", alignItems: "center", gap: "10px" }}>
         <div className="btn btn-light btn-sm" onClick={g?.onCloseGarage} style={{ width: "34px", height: "34px", borderRadius: "11px", font: "800 13px/1 Onest" }} aria-label="Назад">
           <BackIcon size={16} />
@@ -27,7 +27,7 @@ export default function Garage({ g }) {
           <CoinIcon size={16} /> {show(g?.coins)}
         </div>
       </div>
-      {g?.garageTab !== 'models' ? <div style={{ font: "600 9.6px/1 Onest", color: "#a8a294" }}>Выбранная модель и улучшения работают на всех уровнях</div> : null}
+      {g?.garageTab !== 'models' ? <div style={{ font: "600 9.6px/1 Onest", color: "#a8a294" }}>Улучшения работают на всех автобусах парка и на всех уровнях</div> : null}
       {g?.garageTab === 'upgrades' ? (
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px" }}>
         {each(g?.garageUpgrades).map((u, i) => (
@@ -85,7 +85,7 @@ function MultiCard({ m }) {
 }
 
 // Витрина: автобус на платформе, стрелки и свайп, ниже характеристики и кнопка.
-function Showcase({ s }) {
+function Showcase({ s, f }) {
   const sx = useRef(null);
   useEffect(() => {
     if (!s) return undefined;
@@ -107,8 +107,9 @@ function Showcase({ s }) {
         <div className="gar-beam"></div><div className="gar-lamp"></div>
         <div className="gar-name" data-garage-name="1">
           {show(s.name)}
-          {s.chip ? <div><span className={"gar-chip" + (s.chipNew ? " new" : "")}>{show(s.chip)}</span></div> : null}
+          {s.chip ? <div><span className={"gar-chip" + (s.chipNew ? " new" : "") + (s.chipHave ? " have" : "")}>{show(s.chip)}</span></div> : null}
         </div>
+        {f ? <Fleet f={f} /> : null}
         <div className="gar-dots">{each(s.dots).map((on, i) => <i key={i} className={on ? "on" : ""}></i>)}</div>
         <div className="gar-plat"></div>
         <div key={s.key} className={"gar-bus" + (s.dir ? " gar-in-" + s.dir : "")}>
@@ -129,9 +130,23 @@ function Showcase({ s }) {
         </div>
         <div className="gar-buy">
           <div className="gar-about">{show(s.about)}</div>
+          <div className="gar-price" data-garage-price="1">{show(s.priceNote)}</div>
           <div className={"btn btn-" + s.btnKind} data-garage-buy="1" onClick={s.onPick} style={{ height: "38px", borderRadius: "11px", font: "800 12px/1 Onest" }}>{show(s.btnLabel)}{s.btnCoin ? <CoinIcon size={15} /> : null}</div>
         </div>
       </div>
     </>
+  );
+}
+
+// Парк: все купленные автобусы. Каждый — ещё одно место на маршруте (на уровне едут одновременно).
+function Fleet({ f }) {
+  return (
+    <div className="gar-fleet" data-garage-fleet="1" onPointerDown={e => e.stopPropagation()}>
+      <div className="gar-fleet-t">{show(f.title)}</div>
+      <div className="gar-fleet-pics">
+        {each(f.pics).map((p, i) => <img key={i} src={p.img} alt={p.name} title={p.name} draggable="false" style={{ width: p.w }} />)}
+      </div>
+      <div className="gar-fleet-h">{show(f.hint)}</div>
+    </div>
   );
 }

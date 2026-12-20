@@ -60,6 +60,17 @@ export const PAINTS = [
 ];
 export function paintOf(id) { return PAINTS.find(p => p.id === id) || PAINTS[0]; }
 
-export const DEFAULT_GARAGE = { owned: ['city'], model: 'city', doors: 0, motor: 0, duo: 0, paints: ['std'], paint: 'std' };
+// Парк: сколько автобусов куплено, столько их и может ехать по уровню одновременно
+// (но не больше, чем разрешает уровень, — buses в описании уровня). Можно покупать несколько
+// одинаковых. Цена автобуса = цена модели + место в парке: FLEET_FEE[k] — за (k+2)-й автобус,
+// дальше — последнее число. FLEET_MAX — сколько всего автобусов помещается в гараж.
+export const FLEET_FEE = [600, 1200, 2000, 3000];
+export const FLEET_MAX = 10;
+export function fleetFee(have) { return FLEET_FEE[Math.min(Math.max(0, have - 1), FLEET_FEE.length - 1)]; }
+
+// buses — все купленные автобусы по порядку покупки (модели могут повторяться);
+// crew — номера автобусов из buses, которых игрок последний раз взял на уровень;
+// owned — купленные модели (без повторов), model — последняя купленная (её видно на карте мира).
+export const DEFAULT_GARAGE = { owned: ['city'], buses: ['city'], crew: [], model: 'city', doors: 0, motor: 0, duo: 0, paints: ['std'], paint: 'std' };
 
 export function modelOf(id) { return MODELS.find(m => m.id === id) || MODELS.find(m => m.id === 'city'); }

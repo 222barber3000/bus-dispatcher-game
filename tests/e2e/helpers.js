@@ -22,7 +22,7 @@ export const MAX_OFF_ROAD = 0.15;
 export const MAX_CURB_GAP = 12;
 
 /** Открыть игру: все уровни открыты, ошибки страницы собираются в список. */
-export async function openGame(page, { unlocked = LEVELS.length, opts } = {}) {
+export async function openGame(page, { unlocked = LEVELS.length, opts, garage } = {}) {
   const errors = [];
   page.on('pageerror', e => errors.push('JS: ' + e.message));
   page.on('console', m => { if (m.type() === 'error' && !m.text().startsWith('Failed to load resource')) errors.push('console: ' + m.text()); });
@@ -33,10 +33,12 @@ export async function openGame(page, { unlocked = LEVELS.length, opts } = {}) {
     const name = new URL(r.request().url()).pathname.replace(/^\/s\//, '').replaceAll('/', '_');
     try { return r.fulfill({ contentType: 'font/woff2', body: readFileSync(new URL(name, FONTS)) }); } catch (e) { return r.abort(); }
   });
-  await page.addInitScript(([u, o]) => {
+  await page.addInitScript(([u, o, gar]) => {
     localStorage.setItem('busdisp.unlocked', String(u));
     if (o) localStorage.setItem('busdisp.opts', JSON.stringify(o));
-  }, [unlocked, opts || null]);
+    // гараж (купленные автобусы): только при первой загрузке, чтобы перезагрузка страницы не стирала покупки
+    if (gar && !sessionStorage.getItem('e2e.garage')) { localStorage.setItem('busdisp.garage', JSON.stringify(gar)); sessionStorage.setItem('e2e.garage', '1'); }
+  }, [unlocked, opts || null, garage || null]);
   await page.goto('/');
   await page.getByText('ИГРАТЬ', { exact: true }).waitFor({ timeout: 30_000 });
   await page.waitForFunction(() => !!window.__game);
@@ -54,7 +56,7 @@ export async function startLevel(page, n, { buses = 0 } = {}) {
   await page.evaluate(b => { window.__game.forceBuses = b || 0; }, buses);
   await page.getByText('ИГРАТЬ', { exact: true }).click();
   await page.getByText(LEVELS[n - 1].name, { exact: true }).first().click();
-  await expect(page.getByText(`УРОВЕНЬ ${n}`)).toBeVisible();
+  await expect(page.getByText(`УРОВЕНЬ ${n}`, { exact: true })).toBeVisible();
   await page.waitForFunction(lv => window.__game.state.g.level === lv && !window.__game.state.g.titleOpen, n);
 }
 
