@@ -61,6 +61,14 @@ export function unlock() {
     if (p && p.then) p.then(startWanted, () => {}); else startWanted();
   } else startWanted();
 }
+// Играет ли уже звук. Прелоадер по этому решает, ждать ли касания перед стартом игры.
+export const audioRunning = () => !!ctx && ctx.state === 'running';
+// Попытка включить звук без касания. Обычно браузер откажет до первого жеста,
+// но часть браузеров разрешает (Chrome — на сайтах, где человек уже часто слушал звук).
+export function tryAutoStart() {
+  const c = ensure();
+  if (c && c.state !== 'running' && c.resume) c.resume().then(startWanted, () => {});
+}
 function startWanted() {
   if (!ctx || ctx.state !== 'running') return;
   if (musicWanted) startGenMusic();

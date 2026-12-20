@@ -1,12 +1,18 @@
 // Главный прелоадер: дорога работает полосой загрузки, автобус с заставки едет по ней в такт скачанным байтам.
 // На дороге остановки с названиями уровней: зажигаются, когда автобус их проезжает.
 // Когда всё скачано, автобус уезжает за край экрана, и прелоадер плавно исчезает над игрой.
+// Браузер не даёт играть звук, пока человек ни разу не нажал на страницу. Поэтому, если звук
+// ещё не разбужен, автобус ждёт на финише с надписью «Нажми, чтобы поехать»: это касание
+// будит звук (src/audio/sound.js) и разворачивает игру на весь экран, и музыка заставки
+// начинается сразу, как только прелоадер уходит. Если человек уже нажимал во время загрузки
+// или браузер сам разрешил звук, ждать не нужно.
 import { useEffect, useRef, useState } from 'react';
 import assets from 'virtual:asset-manifest';
 import { LEVELS } from '../levels/index.js';
 import { preloadAssets, fontsReady } from './preload.js';
 import './preloader.css';
 import Stage from '../ui/stage/Stage.jsx';
+import { audioRunning, tryAutoStart } from '../audio/sound.js';
 // Тот же автобус, что на заставке игры (public/art/hero-bus.png), уменьшенный до 16 КБ:
 // он приходит вместе с кодом прелоадера и виден сразу, ещё до загрузки остального.
 import busImg from '../art/hero-bus-small.webp';
@@ -38,15 +44,20 @@ const mb = b => (b / 1048576).toLocaleString('ru-RU', { minimumFractionDigits: 1
 
 // extra: дополнительные шаги загрузки, например код самой игры: [{ weight, promise }].
 export default function Preloader({ extra = [], onReady, onGone }) {
-  const [view, setView] = useState({ p: 0, off: 0, moving: false, fading: false });
+  const [view, setView] = useState({ p: 0, off: 0, moving: false, fading: false, waiting: false });
   const [info, setInfo] = useState({ loaded: 0, total: 1, files: 0, totalFiles: assets.length + 1 + extra.length });
   const target = useRef(0);
   const done = useRef(false);
+  // нажимали ли на прелоадер: после касания едем, даже если браузер так и не дал звук
+  const tapped = useRef(false);
+  // автотесты (navigator.webdriver) не ждут касания
+  const noWait = typeof navigator !== 'undefined' && !!navigator.webdriver;
   const cb = useRef({ onReady, onGone });
   cb.current = { onReady, onGone };
 
   // реальная загрузка
   useEffect(() => {
+    tryAutoStart();
     preloadAssets(assets, {
       extra: [{ weight: FONT_WEIGHT, promise: fontsReady() }, ...extra],
       onProgress: s => { target.current = s.ratio; setInfo(s); },
@@ -64,7 +75,8 @@ export default function Preloader({ extra = [], onReady, onGone }) {
       const gap = target.current - p;
       if (gap > 0) p += Math.min(gap, Math.max(gap * 4, 0.06) * dt, dt / MIN_TIME);
       let moving = gap > 0.002;
-      if (done.current && p >= 0.999) {
+      const waiting = done.current && p >= 0.999 && off === 0 && !noWait && !tapped.current && !audioRunning();
+      if (done.current && p >= 0.999 && !waiting) {
         p = 1;
         // всё загружено: автобус разгоняется и уезжает
         speed = Math.min(speed + 2600 * dt, 1400);
@@ -76,20 +88,21 @@ export default function Preloader({ extra = [], onReady, onGone }) {
           setTimeout(() => { alive = false; cb.current.onGone && cb.current.onGone(); }, 480);
         }
       }
-      setView({ p, off, moving, fading });
+      setView({ p, off, moving, fading, waiting });
       if (alive) raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
     return () => { alive = false; cancelAnimationFrame(raf); };
   }, []);
 
-  const { p, off, moving, fading } = view;
+  const { p, off, moving, fading, waiting } = view;
   const front = TRACK_X + p * TRACK_W;
   const angle = ((p * TRACK_W + off) / WHEEL_R) * (180 / Math.PI);
   const pct = Math.round(p * 100);
 
   return (
-    <div className={'pl-overlay' + (fading ? ' pl-fade' : '')}>
+    // звук будит общий слушатель нажатий в sound.js; здесь только отмечаем, что касание было
+    <div className={'pl-overlay' + (fading ? ' pl-fade' : '') + (waiting ? ' pl-waiting' : '')} onClick={() => { tapped.current = true; }} onKeyDown={() => { tapped.current = true; }}>
       {/* та же вписанная в экран сцена, что у игры (ui/stage/Stage.jsx), чтобы прелоадер стоял ровно на месте игры */}
       <Stage>
         <div className="pl-screen" role="progressbar" aria-label="Загрузка игры" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}>
@@ -128,6 +141,7 @@ export default function Preloader({ extra = [], onReady, onGone }) {
             <span>{phrase(p)}…</span>
             <span>{info.files} из {info.totalFiles} файлов · {mb(info.loaded)} из {mb(info.total)} МБ</span>
           </div>
+          {waiting && <button type="button" className="pl-go" autoFocus>▶ Нажми, чтобы поехать</button>}
         </div>
       </Stage>
     </div>
