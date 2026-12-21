@@ -3,7 +3,7 @@
 // в конце этого файла. Внутри любого метода this — это игра, поэтому методы
 // из разных файлов вызывают друг друга как раньше: this.advance(), this.queue() и т.д.
 import Logic from '../engine/Logic.js';
-import { LEVELS, MAPS, ALL_NAMES } from '../levels/index.js';
+import { LEVELS, MAPS, ALL_NAMES, levelAt } from '../levels/index.js';
 import { buildGridMap } from './gridMap.js';
 import bus from './parts/bus.js';
 import traffic from './parts/traffic.js';
@@ -27,7 +27,7 @@ import { DOORS_STEP, MOTOR_BOOST } from './garage.js';
 export default class GameLogic extends Logic {
   get MAPS() { return MAPS; }
   map(lv) {
-    const n = Math.min(lv || 1, LEVELS.length), m = this.MAPS[n] || this.MAPS[1];
+    const n = Math.max(1, lv || 1), m = levelAt(n).map;
     return m.grid ? this.gridMap(n, m) : m;
   }
   // Карта из сетки строится один раз на уровень (см. gridMap.js)
@@ -56,7 +56,8 @@ export default class GameLogic extends Logic {
   state = { g: this.newGame(this.savedLevel()) };
 
   get LEVELS() { return LEVELS; }
-  level(lv) { const L = this.LEVELS; return L[Math.min(lv || 1, L.length) - 1]; }
+  // уровень по номеру: 1–10 нарисованы вручную, дальше — бесконечные (src/levels/generate.js)
+  level(lv) { return levelAt(lv || 1); }
   ALL_NAMES = ALL_NAMES;
   OPTIONS = [
     { key: 'stopLines', name: 'Метки стоп-линий', hint: 'подсвечивать разметку на перекрёстках' },
@@ -77,7 +78,7 @@ export default class GameLogic extends Logic {
     // Зал славы: итоги уровня (после recordWin — звёзды уже записаны)
     if (g.status === 'win' || g.status === 'lose') this.trophyRunEnd(g);
     this.soundTick(g);
-    const lv = g.level || 1, won = g.status === 'win' ? Math.min(lv + 1, this.LEVELS.length) : lv;
+    const lv = g.level || 1, won = g.status === 'win' ? lv + 1 : lv;
     this.saveUnlocked(Math.max(g.unlocked || 1, won));
     this.saveLevel(won);
   }
@@ -196,7 +197,7 @@ export default class GameLogic extends Logic {
     clearTimeout(this.timer);
     // win advances to the next level, a loss replays the current one
     const cur = this.state.g;
-    const next = cur && cur.status === 'win' ? Math.min(cur.level + 1, this.LEVELS.length) : (cur ? cur.level : 1);
+    const next = cur && cur.status === 'win' ? cur.level + 1 : (cur ? cur.level : 1);
     if (cur && cur.status === 'win') cur.unlocked = Math.max(cur.unlocked || 1, next);
     // land at the tunnel mouth with no transition, then start driving
     this.setState({ g: this.newGame(next) });

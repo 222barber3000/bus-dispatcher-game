@@ -22,6 +22,16 @@ export default function LevelMenu({ g }) {
                 </div>
               </div>
               <div style={{ flex: "1" }}></div>
+              {g?.menuPrev || g?.menuNext ? (
+                <div data-menu-pages="1" title={g?.menuPageLabel} style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+                  <div className={"btn btn-light btn-sm"} data-menu-prev="1" onClick={g?.menuPrev ? g?.onMenuPrev : undefined} aria-label="Предыдущие маршруты" style={{ width: "34px", height: "34px", borderRadius: "11px", opacity: g?.menuPrev ? 1 : 0.35, cursor: g?.menuPrev ? "pointer" : "default" }}>
+                    <BackIcon size={16} />
+                  </div>
+                  <div className={"btn btn-light btn-sm"} data-menu-next="1" onClick={g?.menuNext ? g?.onMenuNext : undefined} aria-label="Следующие маршруты" style={{ width: "34px", height: "34px", borderRadius: "11px", opacity: g?.menuNext ? 1 : 0.35, cursor: g?.menuNext ? "pointer" : "default" }}>
+                    <span style={{ display: "inline-flex", transform: "scaleX(-1)" }}><BackIcon size={16} /></span>
+                  </div>
+                </div>
+              ) : null}
               <div style={{ display: "flex", alignItems: "center", gap: "6px", background: "#fff", border: "2px solid #e4dfd0", borderRadius: "999px", padding: "6px 12px", font: "800 9.6px/1 Onest", color: "#8b8677" }}>
                 {show(g?.progressLabel)}
               </div>

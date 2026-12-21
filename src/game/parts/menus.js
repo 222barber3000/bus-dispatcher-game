@@ -1,5 +1,6 @@
 // Экраны и меню: заставка, выбор уровня, настройки, панель разработчика.
 // Методы подключаются к GameLogic (см. GameLogic.js), внутри них this — это игра.
+import { PER_WORLD } from '../worlds.js';
 
 export default {
   // игра стоит на паузе: открыто меню или экран поверх уровня, либо игрок ушёл с вкладки (см. awayChange)
@@ -121,7 +122,16 @@ export default {
   openMenu() {
     this.stopClock(); clearTimeout(this.timer); this.timer = null;
     // remember whether we came from the title screen so ✕ returns there
-    this.setState(s => ({ g: Object.assign({}, s.g, { menuOpen: true, fromTitle: !!s.g.titleOpen, titleOpen: false }) }));
+    this.setState(s => ({ g: Object.assign({}, s.g, { menuOpen: true, fromTitle: !!s.g.titleOpen, titleOpen: false, menuPage: this.pageOf(s.g.level) }) }));
+  },
+  // уровни бесконечные, в меню — по 10 на странице (страница = мир; после последнего мира страницы идут дальше)
+  pageOf(lv) { return Math.floor(((lv || 1) - 1) / PER_WORLD); },
+  // последняя страница, которую можно открыть: там, где самый дальний открытый уровень
+  lastPage() { const g = this.state.g; return this.pageOf(Math.max(g.unlocked || 1, g.level || 1)); },
+  menuPageBy(d) {
+    const g = this.state.g, p = Math.max(0, Math.min(this.lastPage(), (g.menuPage ?? this.pageOf(g.level)) + d));
+    if (p === g.menuPage) return;
+    this.setState(s => ({ g: Object.assign({}, s.g, { menuPage: p }) }));
   },
   closeMenu() {
     const back = !!this.state.g.fromTitle;
@@ -152,7 +162,7 @@ export default {
     clearTimeout(this.timer); this.timer = null;
     const cur = this.state.g;
     const g = this.newGame(cur.level || 1);
-    g.unlocked = Math.max(cur.unlocked || 1, cur.status === 'win' ? Math.min((cur.level || 1) + 1, this.LEVELS.length) : (cur.level || 1));
+    g.unlocked = Math.max(cur.unlocked || 1, cur.status === 'win' ? (cur.level || 1) + 1 : (cur.level || 1));
     g.titleOpen = true;
     g.menuOpen = false;
     this.setState({ g });

@@ -10,18 +10,19 @@ export default {
     return save.loadOpts({ stopLines: true, stopNames: true, loadBadge: true, autopause: true, bigFont: false, busShadow: true, colorMarks: false, chipMusic: true, chipSfx: false });
   },
   savedUnlocked() {
-    if (this._unl == null) this._unl = save.loadUnlocked();
+    // открыт и уровень после самого дальнего пройденного (раньше после 10-го уровня дальше не было)
+    if (this._unl == null) this._unl = Math.max(save.loadUnlocked(), 1 + Math.max(0, ...Object.keys(this.bestAll()).map(Number).filter(n => n > 0)));
     return this._unl;
   },
   saveUnlocked(n) {
-    n = Math.max(1, Math.min(n, this.LEVELS.length));   // открыть можно только уровни, у которых есть карта
+    n = Math.max(1, Math.floor(n) || 1);   // уровни бесконечные: открыть можно любой следующий
     if (n === this.savedUnlocked()) return;
     this._unl = n;
     save.saveUnlocked(n);
   },
-  // уровень, где игрок остановился: не дальше открытых и не дальше уровней, у которых есть карта
+  // уровень, где игрок остановился: не дальше открытых
   savedLevel() {
-    return Math.max(1, Math.min(save.loadLevel(), this.savedUnlocked(), this.LEVELS.length));
+    return Math.max(1, Math.min(save.loadLevel(), this.savedUnlocked()));
   },
   saveLevel(n) {
     if (!(n >= 1) || n === this._lvSaved) return;

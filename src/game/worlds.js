@@ -3,8 +3,10 @@
 // музыка и звуки.
 //
 // Уровни нумеруются сквозь все миры: мир 1 — уровни 1–10, мир 2 — 11–20 и так далее.
-// Готов первый мир «Город»: все 10 уровней построены (см. docs/levels.md).
-// Остальные миры — заготовки (soon: true): у них есть тема и место на карте, уровней ещё нет.
+// Первый мир «Город» нарисован вручную (см. docs/levels.md). Уровни остальных миров игра собирает сама
+// (src/levels/generate.js): на картах Города, но со своими цветами, погодой, ночью и сложностью.
+// Последний мир бесконечный: после 40-го уровня маршруты идут дальше без конца.
+// soon: true — мир без уровней (показывается «скоро»); сейчас таких нет.
 //
 // Как добавить мир: допишите его в WORLDS (порядок = порядок открытия), укажите тему и звук.
 // music.menu и music.levels — имена треков из src/audio/music.js (TRACKS);
@@ -17,15 +19,15 @@ export const WORLDS = [
     theme: { accent: '#3f9b5c', icon: 'art/kit/house_red.webp' }, at: [125, 210],
     music: { menu: 'depot', levels: ['morning', 'rush', 'evening'], every: 3 }, ambience: 'city',
     horns: ['hornCar', 'hornBeep', 'hornTruck', 'hornAngry'] },
-  { id: 'night', name: 'Ночной город', menuTitle: 'Ночные маршруты', about: 'Фонари, ночные рейсы и пустые улицы', soon: true,
+  { id: 'night', name: 'Ночной город', menuTitle: 'Ночные маршруты', about: 'Фонари, ночные рейсы и пустые улицы',
     theme: { accent: '#3d5a9e', icon: 'art/kit/house_blue.webp', filter: 'brightness(.7) saturate(1.3) hue-rotate(15deg)' }, at: [335, 115],
     music: { menu: 'nightDepot', levels: ['midnight', 'neon'], every: 5 }, ambience: 'night',
     horns: ['hornCar', 'hornMoped'] },
-  { id: 'village', name: 'Деревня', menuTitle: 'Деревенские маршруты', about: 'Просёлки, мосты и остановки у полей', soon: true,
+  { id: 'village', name: 'Деревня', menuTitle: 'Деревенские маршруты', about: 'Просёлки, мосты и остановки у полей',
     theme: { accent: '#c98f1c', icon: 'art/kit/house_green.webp' }, at: [545, 210],
     music: { menu: 'farm', levels: ['fields', 'harvest'], every: 5 }, ambience: 'village',
     horns: ['hornTractor', 'hornTruck', 'hornBeep'] },
-  { id: 'mega', name: 'Мегаполис', menuTitle: 'Маршруты мегаполиса', about: 'Пробки, развязки и толпы пассажиров', soon: true,
+  { id: 'mega', name: 'Мегаполис', menuTitle: 'Маршруты мегаполиса', about: 'Пробки, развязки и толпы пассажиров',
     theme: { accent: '#9b5de5', icon: 'art/kit/house_shop.webp' }, at: [740, 115],
     music: { menu: 'tower', levels: ['metro', 'skyline'], every: 5 }, ambience: 'mega',
     horns: ['hornAngry', 'hornTaxi', 'hornCar', 'hornTruck'] },
