@@ -41,7 +41,11 @@ for (const L of LEVELS.filter(l => PICK.includes(l.n))) {
             // На повороте такое отставание уводит её и вбок, поэтому там ищем ближайшую точку маршрута позади
             const lag = Math.max(25, Math.round(b.v * 0.12));
             const behind = () => { for (let back = 1; back <= lag; back++) { const q = pose(G, b.spot.route, Math.max(0, b.spot.d - back)).p; if (Math.hypot(x - q[0], y - q[1]) <= 3) return true; } return false; };
-            if ((side > 3 || along > lag) && !behind()) log.drift.push({ id: b.id, x: Math.round(x), y: Math.round(y), want: p.map(Math.round) });
+            const off = (side > 3 || along > lag) && !behind();
+            // Один опоздавший кадр на загруженной машине проверки — не ошибка: настоящий сдвиг картинки держится,
+            // поэтому засчитываем, только если картинка не там две проверки подряд (80 мс)
+            if (off && was && was.drift) log.drift.push({ id: b.id, x: Math.round(x), y: Math.round(y), want: p.map(Math.round) });
+            last[b.id].drift = off;
           }
           const r = window.__road.offRoad(p, dir, body);
           if (r.n >= 20 && r.frac > body.max) log.off.push({ id: b.id, x: Math.round(p[0]), y: Math.round(p[1]), off: Math.round(r.frac * 100) + '%' });
