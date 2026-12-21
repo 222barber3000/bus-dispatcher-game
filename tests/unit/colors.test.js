@@ -80,7 +80,7 @@ describe('цвета: уровни', () => {
   it('на цветном уровне игра знает, сколько людей каждого цвета ждёт, и выбирает цвет автобуса из них', () => {
     const g = game();
     const st = g.newGame(3);
-    expect(st.leftCol).toEqual({ yellow: 30, red: 30 });
+    expect(st.leftCol).toEqual({ yellow: 24, red: 24 });
     expect(['yellow', 'red']).toContain(st.busCol);
     const s4 = g.newGame(4);
     expect(s4.leftCol).toEqual({ red: 15, yellow: 15, blue: 15 });
@@ -92,7 +92,7 @@ describe('цвета: уровни', () => {
     const trips = lv => g.starsOf({ level: lv, bus: { no: 1 }, status: 'play' }).minTrips;
     expect(trips(1)).toBe(2);
     expect(trips(2)).toBe(4);
-    expect(trips(3)).toBe(10);
+    expect(trips(3)).toBe(6);
     expect(trips(4)).toBe(6);
   });
 

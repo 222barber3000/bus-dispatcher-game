@@ -38,7 +38,7 @@ describe('автобусы из гаража на уровне', () => {
 
   it('одинаковые автобусы тоже едут вместе', () => {
     const g = game({ buses: ['long', 'long', 'long'] });
-    g.startLevel(5);
+    g.startLevel(6);
     expect(models(g)).toEqual(['long', 'long', 'long']);
   });
 
@@ -62,7 +62,7 @@ describe('автобусы из гаража на уровне', () => {
     expect(g.paused()).toBe(false);
     expect(models(g)).toEqual(['long']);
     expect(g.garage().crew[0]).toBe(3);
-    g.startLevel(8);                                // уровень 8: до 4 — выбранный первым, дальше по порядку
+    g.startLevel(9);                                // уровень 9: до 4 — выбранный первым, дальше по порядку
     expect(g.state.g.crewSel).toEqual([3, 0, 1, 2]);
     expect(g.crewVals(g.state.g).crewLine).toContain('до 4');
   });
