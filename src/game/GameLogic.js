@@ -20,6 +20,8 @@ import volume from './parts/volume.js';
 import world from './parts/world.js';
 import fleet from './parts/fleet.js';
 import trophies from './parts/trophies.js';
+import autopilot from './parts/autopilot.js';
+import superMode from './parts/super.js';
 import { DOORS_STEP, MOTOR_BOOST } from './garage.js';
 
 export default class GameLogic extends Logic {
@@ -84,7 +86,7 @@ export default class GameLogic extends Logic {
     const g = { level, unlocked: Math.max(level, this.state && this.state.g ? (this.state.g.unlocked || 1) : this.savedUnlocked()), menuOpen: false, titleOpen: !(this.state && this.state.g), turn: 1, delivered: 0, timeLeft: this.limit(level), dir: 'up', waitA: this.map(level).spawn ? 0 : crowd, waitB: this.map(level).spawn ? 0 : crowd, waitC: (cfg.stops === 3 && !this.map(level).spawn ? crowd : 0),
       qA: [], qB: [], qC: [], pid: 1, boardId: null, coinsRun: 0, coinPop: null, ...this.initColors(level, crowd),
       pendA: crowd, pendB: crowd, pendC: crowd, spawnedA: 0, spawnedB: 0, spawnedC: 0, flyA: 0, flyB: 0, flyC: 0, runId: Math.random(), walkers: [0,1,2,3,4,5,6,7,8,9].map(() => ({ active: false, gen: 0 })), takenA: 0, takenB: 0, takenC: 0, route: 'up',
-      bus: { node: 'IN', load: 0, no: 1 }, moving: false, waiting: false, fresh: true, status: 'play', used: 0, risky: 0, bonus: null, bonusShown: 0, bonusGot: 0, bonusFly: null, bonusPuff: null };
+      bus: { node: 'IN', load: 0, no: 1 }, moving: false, waiting: false, fresh: true, status: 'play', used: 0, risky: 0, bonus: null, bonusShown: 0, bonusGot: 0, bonusFly: null, bonusPuff: null, superCharge: 0, superRun: 0, superUsed: 0 };
     // несколько автобусов на уровне: остальные ждут в тоннеле (см. parts/fleet.js)
     return Object.assign(g, this.fleetInit(level, g));
   }
@@ -210,7 +212,7 @@ export default class GameLogic extends Logic {
 
 // Подключаем методы из тематических файлов к классу игры.
 // Если два файла объявят метод с одним именем, сразу будет ошибка.
-const PARTS = { bus, traffic, zebra, passengers, tutorial, progress, menus, render, garage, sound, bonus, volume, world, fleet, trophies };
+const PARTS = { bus, traffic, zebra, passengers, tutorial, progress, menus, render, garage, sound, bonus, volume, world, fleet, trophies, autopilot, super: superMode };
 for (const [part, methods] of Object.entries(PARTS)) {
   for (const [name, desc] of Object.entries(Object.getOwnPropertyDescriptors(methods))) {
     if (Object.prototype.hasOwnProperty.call(GameLogic.prototype, name)) {

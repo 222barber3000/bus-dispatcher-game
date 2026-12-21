@@ -11,8 +11,14 @@ export default function Tutorial({ g }) {
             <div style={{ flex: "none", width: "22px", height: "22px", borderRadius: "50%", background: g?.tutBadge, display: "flex", alignItems: "center", justifyContent: "center", font: "800 11px/1 Unbounded", color: "#22190a", transition: "background .2s" }}>
               <StepIcon step={g?.tutStep} />
             </div>
-            <div style={{ font: "600 11.5px/1.35 Onest", color: "#1b241d", textWrap: "pretty" }}>
-              {show(g?.tutText)}
+            <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: "3px" }}>
+              <div style={{ font: "600 11.5px/1.35 Onest", color: "#1b241d", textWrap: "pretty" }}>
+                {show(g?.tutText)}
+              </div>
+              {/* «Скрыть»: простая кнопка без оформления, только подчёркнутый текст */}
+              <button type="button" data-tut-hide="1" onClick={e => { e.stopPropagation(); g?.onTutHide?.(); }} style={{ background: "none", border: "none", padding: "0", margin: "0", font: "600 10.5px/1.3 Onest", color: "#5e6a61", textDecoration: "underline", textUnderlineOffset: "2px", cursor: "pointer" }}>
+                Скрыть
+              </button>
             </div>
           </div>
         </>

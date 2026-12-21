@@ -84,3 +84,13 @@ to{transform:translate(-50%,0);opacity:1}}
 @keyframes bonus-fly-y{0%{transform:translateY(0) scale(1);opacity:1}90%{opacity:1}100%{transform:translateY(var(--dy)) scale(.5);opacity:0}}
 @keyframes bonus-shrink{to{transform:scale(0);opacity:0}}
 @keyframes bonus-cloud{0%{transform:scale(.3);opacity:0}40%{opacity:1}100%{transform:scale(1.6);opacity:0}}
+
+/* супер-режим: круглая кнопка с кольцом-шкалой внизу по центру (ui/scene/SuperButton.jsx) */
+.super-ready{animation:super-pulse .9s ease-in-out infinite alternate}
+.super-glow{position:absolute;inset:-10px;border-radius:50%;background:radial-gradient(circle,rgba(255,200,60,.8),rgba(255,160,40,0) 70%);animation:super-glow 1.2s ease-in-out infinite;pointer-events:none}
+.super-ring{stroke-dashoffset:0;animation-name:super-ring;animation-timing-function:linear;animation-fill-mode:forwards}
+.super-in{animation:super-in .35s ease-out both}
+@keyframes super-pulse{from{transform:scale(1)}to{transform:scale(1.1)}}
+@keyframes super-glow{0%,100%{opacity:.55;transform:scale(.95)}50%{opacity:1;transform:scale(1.12)}}
+@keyframes super-ring{from{stroke-dashoffset:0}to{stroke-dashoffset:var(--len)}}
+@keyframes super-in{0%{transform:scale(.6)}70%{transform:scale(1.15)}100%{transform:scale(1)}}

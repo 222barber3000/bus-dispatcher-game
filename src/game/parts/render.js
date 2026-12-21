@@ -74,7 +74,7 @@ export default {
     return { litWindows, lamps };
   },
   renderVals() {
-    if (!this.spawner) this.spawner = setInterval(() => { this.spawnTick(); this.patienceTick(); this.trafficTick(); this.bonusTick(); }, 100);
+    if (!this.spawner) this.spawner = setInterval(() => { this.spawnTick(); this.patienceTick(); this.trafficTick(); this.bonusTick(); this.superTick(); }, 100);
     const g0 = this.state.g, playing = g0.status === 'play' && !this.paused(g0);
     this.trackPlay(playing);
     if (playing) this.thawBus(); else if (g0.status === 'play') this.freezeBus();
@@ -109,7 +109,8 @@ export default {
       ...mainCtl,
       slA: perBus.some(p => p.ctl.slA) ? 1 : 0, slB: perBus.some(p => p.ctl.slB) ? 1 : 0,
       // кнопки всех автобусов (на уровне с одним автобусом — только его)
-      ctls: perBus.filter(p => !p.hidden).map(p => p.ctl),
+      // в супер-режиме автобусы едут сами: кнопок маршрутов нет
+      ctls: this.superOn(g) ? [] : perBus.filter(p => !p.hidden).map(p => p.ctl),
       buses: perBus.filter(p => !p.hidden).map(p => p.view),
       busCount: perBus.length,
       delivered: g.delivered, goal, waitA: g.waitA, waitB: g.waitB,
@@ -172,6 +173,7 @@ export default {
       // торопыги, которые не дождались автобуса (на экране итогов)
       goneLine: g.status !== 'play' && g.gone ? 'Не дождались и ушли домой: ' + g.gone + ' пас.' : '',
       ...this.bonusVals(g, playing),
+      ...this.superVals(g, playing),
       ...this.volumeVals(g),
       ...this.pauseVals(g),
       ...(() => { const j = g.status === 'play' ? this.jamWarn() : null; return { jamShow: !!j, jamX: j ? Math.round(j[0]) : -99, jamY: j ? Math.round(j[1]) : -99 }; })(),
