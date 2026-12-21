@@ -1,0 +1,83 @@
+// Супер-режим: шкала копится за отвезённых пассажиров, кнопка включает автопилот на SUPER.duration мс.
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import GameLogic from '../../src/game/GameLogic.js';
+import { DEFAULT_PROPS } from '../../src/game/constants.js';
+import { SUPER, superNeed } from '../../src/game/super.js';
+
+beforeEach(() => { const d = {}; globalThis.localStorage = { getItem: k => (k in d ? d[k] : null), setItem: (k, v) => { d[k] = String(v); } }; });
+afterEach(() => { vi.clearAllTimers(); vi.useRealTimers(); });
+
+// игра без экрана: setState применяется сразу
+function game(level) {
+  const G = new GameLogic({ ...DEFAULT_PROPS });
+  G.forceUpdate = () => {};
+  G.__host = {
+    setLogicState(u, cb) { const p = typeof u === 'function' ? u(G.state) : u; if (p) G.state = { ...G.state, ...p }; if (cb) cb(); },
+    forceUpdate() {},
+  };
+  const g = G.newGame(level); g.titleOpen = false; G.state = { g };
+  return G;
+}
+const deliver = (G, n) => { G.state = { g: { ...G.state.g, delivered: G.state.g.delivered + n } }; G.superTick(); };
+
+describe('супер-режим', () => {
+  it('шкала копится за отвезённых пассажиров и не переполняется', () => {
+    const G = game(3), need = superNeed(G.goal);
+    G.superTick();
+    expect(G.superVals(G.state.g, true).superReady).toBe(false);
+    deliver(G, need - 1);
+    expect(G.state.g.superCharge).toBe(need - 1);
+    deliver(G, 5);
+    expect(G.state.g.superCharge).toBe(need);
+    expect(G.superVals(G.state.g, true).superReady).toBe(true);
+  });
+
+  it('на 1-м уровне шкалы нет', () => {
+    const G = game(1);
+    deliver(G, 20);
+    expect(G.state.g.superCharge).toBe(0);
+    expect(G.superVals(G.state.g, true).superShow).toBe(false);
+  });
+
+  it('кнопка работает только с полной шкалой и не на паузе', () => {
+    const G = game(3), need = superNeed(G.goal);
+    G.superTick(); deliver(G, need - 1);
+    G.superStart();
+    expect(G.state.g.superRun).toBe(0);
+    deliver(G, 1);
+    G.state.g.pauseOpen = true; G.superStart();
+    expect(G.state.g.superRun).toBe(0);
+    G.state.g.pauseOpen = false; G.superStart();
+    expect(G.state.g.superRun).toBe(1);
+    expect(G.state.g.superCharge).toBe(0);
+  });
+
+  it('автопилот сам выбирает маршрут, прячет кнопки и выключается через заданное время', () => {
+    vi.useFakeTimers({ now: 1_000_000 });
+    const G = game(3);
+    G.startClock(); G.schedule(700);
+    const loop = setInterval(() => { G.spawnTick(); G.patienceTick(); G.trafficTick(); G.superTick(); }, 100);
+    const ticker = setInterval(() => G.tick(), 600);
+    // ждём, пока автобус встанет у первой развилки и будет ждать игрока
+    for (let i = 0; i < 100 && !(G.state.g.waiting && G.state.g.bus.node === 'j1'); i++) vi.advanceTimersByTime(100);
+    expect(G.state.g.bus.node).toBe('j1');
+    G.state.g.superCharge = superNeed(G.goal);
+    G.superStart();
+    expect(G.renderVals().g.ctls).toEqual([]);
+    vi.advanceTimersByTime(500);
+    expect(G.state.g.waiting).toBe(false);     // поехал без нажатий игрока
+    vi.advanceTimersByTime(SUPER.duration);
+    expect(G.state.g.superRun).toBe(0);
+    expect(G.state.g.crash).toBeFalsy();
+    clearInterval(loop); clearInterval(ticker); clearInterval(G.clock); clearInterval(G.spawner);
+    G.forBuses(() => { G.stopT('moveTimer'); G.stopT('boardTimer'); clearTimeout(G.timer); });
+  });
+
+  it('пока работает автопилот, шкала не копится', () => {
+    const G = game(3);
+    G.superTick();
+    G.state.g.superCharge = superNeed(G.goal); G.superStart();
+    deliver(G, 3);
+    expect(G.state.g.superCharge).toBe(0);
+  });
+});

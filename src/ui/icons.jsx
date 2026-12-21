@@ -122,6 +122,8 @@ export function Stars({ n = 0, of = 3, size = 16, gap = 2 }) {
 }
 
 // значки подсказок обучения
+// молния — «супер-режим»
+export const BoltIcon = p => (<Svg {...p}><path d="M13.5 3 5.5 13.5h6L10.5 21l8-10.5h-6z" {...line} strokeWidth={2} fill={AMBER} /></Svg>);
 export const CheckIcon = p => (<Svg {...p}><path d="m5.5 12.5 4.2 4.2 8.8-9" {...line} strokeWidth={2.8} /></Svg>);
 export const ArrowIcon = p => (<Svg {...p}><path d="M5 12h13M13 6.5l5.5 5.5-5.5 5.5" {...line} strokeWidth={2.6} /></Svg>);
 export const AlertIcon = p => (<Svg {...p}><path d="M12 5.5v8" {...line} strokeWidth={3} /><path d="M12 18.4h.01" {...line} strokeWidth={3.4} /></Svg>);
