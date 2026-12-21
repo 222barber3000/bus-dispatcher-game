@@ -19,6 +19,7 @@ import bonus from './parts/bonus.js';
 import volume from './parts/volume.js';
 import world from './parts/world.js';
 import fleet from './parts/fleet.js';
+import trophies from './parts/trophies.js';
 import { DOORS_STEP, MOTOR_BOOST } from './garage.js';
 
 export default class GameLogic extends Logic {
@@ -70,6 +71,8 @@ export default class GameLogic extends Logic {
   componentDidUpdate() {
     const g = this.state.g; if (!g) return;
     if (g.status === 'win') this.recordWin(g);
+    // Зал славы: итоги уровня (после recordWin — звёзды уже записаны)
+    if (g.status === 'win' || g.status === 'lose') this.trophyRunEnd(g);
     this.soundTick(g);
     const lv = g.level || 1, won = g.status === 'win' ? Math.min(lv + 1, this.LEVELS.length) : lv;
     this.saveUnlocked(Math.max(g.unlocked || 1, won));
@@ -153,6 +156,7 @@ export default class GameLogic extends Logic {
     this.schedule(700);
     this.watchdog = setInterval(() => this.tick(), 600);
     this.startClock();
+    this.trophies();   // Зал славы: засчитать уже сделанное (тихо) до первого кадра с кнопкой
     this._onKey = e => { this.volumeKey(e); this.pauseKey(e); };
     if (typeof window !== 'undefined') window.addEventListener('keydown', this._onKey);
     this._onVis = () => this.awayChange(document.hidden);
@@ -160,7 +164,7 @@ export default class GameLogic extends Logic {
   }
   componentWillUnmount() {
     if (typeof window !== 'undefined' && this._onKey) window.removeEventListener('keydown', this._onKey);
-    if (typeof document !== 'undefined' && this._onVis) document.removeEventListener('visibilitychange', this._onVis); cancelAnimationFrame(this.raf); clearInterval(this.spawner); this.spawner = null; clearTimeout(this.timer); this.stopT('moveTimer'); this.stopT('boardTimer'); clearTimeout(this.arriveTimer); this.stopT('crashTimer'); clearInterval(this.watchdog); clearInterval(this.clock); }
+    if (typeof document !== 'undefined' && this._onVis) document.removeEventListener('visibilitychange', this._onVis); cancelAnimationFrame(this.raf); clearInterval(this.spawner); this.spawner = null; clearTimeout(this.timer); this.stopT('moveTimer'); this.stopT('boardTimer'); clearTimeout(this.arriveTimer); this.stopT('crashTimer'); clearInterval(this.watchdog); clearInterval(this.clock); clearTimeout(this._toastTimer); }
   // watchdog: never let the level sit with no control and no pending timer
   tick() { this.forBuses(() => this.tickBus()); }
   tickBus() {
@@ -206,7 +210,7 @@ export default class GameLogic extends Logic {
 
 // Подключаем методы из тематических файлов к классу игры.
 // Если два файла объявят метод с одним именем, сразу будет ошибка.
-const PARTS = { bus, traffic, zebra, passengers, tutorial, progress, menus, render, garage, sound, bonus, volume, world, fleet };
+const PARTS = { bus, traffic, zebra, passengers, tutorial, progress, menus, render, garage, sound, bonus, volume, world, fleet, trophies };
 for (const [part, methods] of Object.entries(PARTS)) {
   for (const [name, desc] of Object.entries(Object.getOwnPropertyDescriptors(methods))) {
     if (Object.prototype.hasOwnProperty.call(GameLogic.prototype, name)) {

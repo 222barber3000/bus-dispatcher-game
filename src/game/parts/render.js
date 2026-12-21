@@ -263,6 +263,7 @@ export default {
       ...(g.garageOpen ? this.garageVals() : {}),
       ...this.worldVals(),
       ...this.crewVals(g),
+      ...this.trophyVals(g),
       onCloseSettings: () => this.closeSettings(),
       onReset: () => this.reset(),
       onResetProgress: () => this.resetProgress(),

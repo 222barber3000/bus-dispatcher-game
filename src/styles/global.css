@@ -68,6 +68,8 @@ to{transform:translate(-50%,0);opacity:1}}
 .bonus-fly-y{animation:bonus-fly-y .6s cubic-bezier(.5,-1.2,.8,.6) both}
 .bonus-puff-coin{animation:bonus-shrink .3s ease-in both}
 .bonus-puff-cloud{position:absolute;left:-14px;top:-14px;width:28px;height:28px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.9),rgba(255,255,255,0) 70%);animation:bonus-cloud .45s ease-out both}
+@keyframes trophyin{0%{transform:translateX(-230px);opacity:0}9%{transform:translateX(6px);opacity:1}13%{transform:translateX(0)}88%{transform:translateX(0);opacity:1}100%{transform:translateX(-230px);opacity:0}}
+.hall-scroll{scrollbar-width:thin;scrollbar-color:#d9d5c8 transparent}
 @keyframes bonus-pop{0%{transform:scale(0)}70%{transform:scale(1.2)}100%{transform:scale(1)}}
 @keyframes bonus-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
 @keyframes bonus-spin{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.18)}}

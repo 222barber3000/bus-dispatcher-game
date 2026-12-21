@@ -75,9 +75,12 @@ describe('миры', () => {
     g.state = { g: g.newGame(1) };
     g.startDrive(ROADS[0].id);
     expect(g.state.g.driveTest).toBe(false);
+    g.trophies();   // Зал славы засчитывает пройденный 10-й уровень заранее
     const before = g.coinsTotal();
     g.driveDone({ hits: 1, coins: 10 });
-    expect(g.coinsTotal()).toBe(before + 40);
+    // 30 за доезд + 10 за монетки + 50 за достижение «Дальняя дорога» из Зала славы
+    expect(g.coinsTotal()).toBe(before + 40 + 50);
+    expect(g.trophies().got.road).toBeGreaterThan(0);
     expect(g.roads()[ROADS[0].id].stars).toBe(2);
     expect(g.worldVals().worldNext.btn).toBe('ЕЩЁ РАЗ');
   });

@@ -16,6 +16,7 @@ export default {
     this._garage = next;
     save.saveGarage(next);
     this.forceUpdate();
+    if (this._trophies) this.trophyCheck();   // Зал славы: покупки в гараже
   },
   // модель автобуса, который сейчас «за рулём» (у каждого автобуса на уровне своя, см. fleet.js)
   busModel() {
@@ -56,7 +57,7 @@ export default {
   // гараж рисуется поверх заставки, заставка остаётся открытой (игра на паузе)
   buyPaint(id) {
     const gar = this.garage(), p = paintOf(id);
-    if (gar.paints.includes(id) || !this.spendCoins(p.price)) { play('danger'); return; }
+    if (p.id !== id || p.trophy || gar.paints.includes(id) || !this.spendCoins(p.price)) { play('danger'); return; }
     play('buy');
     this.setGarage(Object.assign({}, gar, { paints: [...gar.paints, id], paint: id }));
   },
@@ -97,7 +98,8 @@ export default {
     return {
       garageTabs: [['models', 'Модели'], ['upgrades', 'Улучшения'], ['paints', 'Покраска']].map(([id, name]) => ({ name, on: tab === id, onPick: () => this.setGarageTab(id) })),
       garageTab: tab,
-      garagePaints: PAINTS.map(p => {
+      // покраска-награда (Платина) видна, только когда получена в Зале славы
+      garagePaints: PAINTS.filter(p => !p.trophy || gar.paints.includes(p.id)).map(p => {
         const owned = gar.paints.includes(p.id), active = gar.paint === p.id, afford = coins >= p.price;
         return { name: p.name, img: 'art/bus-td.png', filter: p.filter, overlay: p.overlay || 'none',
           btnLabel: active ? 'ВЫБРАНА' : owned ? 'ВЫБРАТЬ' : p.price,
