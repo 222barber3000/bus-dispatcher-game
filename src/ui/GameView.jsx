@@ -11,6 +11,7 @@ import GoButton from './scene/GoButton.jsx';
 import Traffic from './scene/Traffic.jsx';
 import Buses from './scene/Buses.jsx';
 import Bonus from './scene/Bonus.jsx';
+import SuperButton from './scene/SuperButton.jsx';
 import Weather from './scene/Weather.jsx';
 import Hud from './Hud.jsx';
 import Stage from './stage/Stage.jsx';
@@ -45,6 +46,8 @@ export default function GameView({ g }) {
         <Buses g={g} />
         {/* дождь и снег: над автобусами и машинами, под подсказками, монетой и панелью */}
         <Weather g={g} />
+        {/* супер-режим: шкала и кнопка внизу по центру */}
+        <SuperButton g={g} />
         <Hud g={g} />
         <PauseScreen g={g} />
         <CrewScreen g={g} />
