@@ -16,9 +16,11 @@ test('кнопка «Пауза»: замирает всё, «Продолжит
   await page.waitForFunction(() => window.__game.state.g.moving && window.__game.visDist() > 60, null, { timeout: 15_000 });
   await tap(page, page.locator('[data-pause]'));
   await expect(page.getByText('Пауза', { exact: true })).toBeVisible();
+  // короткие переходы (подсветка, затухание, до 0,4 с), начатые в момент нажатия, успевают доиграть;
+  // бесконечные анимации (шаг пешеходов, мигание) должны встать сразу и так и стоять
+  await expect.poll(async () => (await snapshot(page)).running, { message: 'на паузе ни одна анимация на сцене не идёт', timeout: 1500 }).toBe(0);
   const a = await snapshot(page);
   expect(a.pauseOpen).toBe(true);
-  expect(a.running, 'на паузе ни одна анимация на сцене не идёт').toBe(0);
   await page.waitForTimeout(3000);
   const b = await snapshot(page);
   expect(b.timeLeft, 'время стоит').toBe(a.timeLeft);
