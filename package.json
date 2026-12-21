@@ -12,6 +12,7 @@
     "e2e:update": "playwright test visual --update-snapshots",
     "e2e:docker": "docker run --rm -e CI=1 -v \"$PWD\":/work -w /work mcr.microsoft.com/playwright:v1.63.0-noble npx playwright test visual --update-snapshots",
     "test": "vitest run",
+    "flaky": "node tools/flaky-tests.mjs",
     "preloader-demo": "vite --config .preview/vite.config.js"
   },
   "dependencies": {

@@ -1,0 +1,31 @@
+# Статистика нестабильных браузерных тестов по последним запускам «Проверки».
+# Запуск вручную: Actions → «Статистика тестов» → Run workflow. Отчёт — на странице запуска (Summary).
+name: Статистика тестов
+
+on:
+  workflow_dispatch:
+    inputs:
+      runs:
+        description: Сколько последних проверок смотреть
+        default: '150'
+  schedule:
+    - cron: '0 6 * * 1'   # по понедельникам утром
+
+permissions:
+  contents: read
+  actions: read
+  checks: read
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Собрать статистику
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node tools/flaky-tests.mjs --runs "${{ inputs.runs || 150 }}" --out "$GITHUB_STEP_SUMMARY"
