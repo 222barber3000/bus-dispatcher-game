@@ -34,6 +34,7 @@
 <div class="vol">
   <label>Эффекты <input id="vsfx" type="range" min="0" max="1" step="0.05" value="0.9"></label>
   <button class="play" id="random">🎲 Случайная посадка</button>
+  <label><input id="chip" type="checkbox"> Звуки 8-бит (как раньше)</label>
 </div>
 <div id="note"></div>
 <table id="list"></table>
@@ -43,7 +44,8 @@
   import { TRACKS } from '/src/audio/music.js';
   import { AMBIENCE } from '/src/audio/ambience.js';
   import { WORLDS } from '/src/game/worlds.js';
-  import { setMusic, setMusicPlace, setAmbience } from '/src/audio/sound.js';
+  import { setMusic, setMusicPlace, setAmbience, setSfxStyle } from '/src/audio/sound.js';
+  document.getElementById('chip').addEventListener('change', e => setSfxStyle(e.target.checked ? 'chip' : 'soft'));
   const wt = document.getElementById('worlds');
   const btn = (text, fn) => { const b = document.createElement('button'); b.className = 'play'; b.textContent = text; b.style.margin = '2px 4px 2px 0'; b.addEventListener('click', () => { unlock(); setTimeout(fn, 30); }); return b; };
   for (const w of WORLDS) {
