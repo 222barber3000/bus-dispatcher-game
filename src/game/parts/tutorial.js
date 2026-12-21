@@ -6,8 +6,23 @@ import { patienceLeft } from '../traits.js';
 export default {
   // подсказка на экране: сначала подсказки уровня, а когда их нет — про пожилых и торопыг
   tutorial(g) {
-    const t = this.tutorialLevel(g);
-    return t.tutShow ? t : this.traitTip(g, t);
+    const l = this.tutorialLevel(g), t = l.tutShow ? l : this.traitTip(g, l);
+    if (!t.tutShow) return t;
+    // игрок нажал «Скрыть»: эта подсказка больше не показывается до конца заезда (кольцо у «ВПЕРЁД» остаётся)
+    if (this.tutHidden(g).has(t.tutText)) return Object.assign({}, t, { tutShow: false });
+    const once = l.tutShow ? this._tipActive : this._traitTip;
+    return Object.assign({}, t, { onTutHide: () => this.hideTip(t.tutText, once) });
+  },
+  // скрытые игроком подсказки: свои на каждый заезд уровня
+  tutHidden(g) {
+    if (!this._tutHidden || this._tutHidden.run !== g.runId) this._tutHidden = { run: g.runId, set: new Set() };
+    return this._tutHidden.set;
+  },
+  hideTip(text, once) {
+    this.tutHidden(this.state.g).add(text);
+    // разовая подсказка (о новом на уровне, о пожилых, о цветах) считается увиденной и больше не придёт
+    if (once) this.markTip(once);
+    this.setState(s => ({ g: Object.assign({}, s.g) }));
   },
   // пожилые и торопыги: каждая подсказка один раз, при первой встрече (на любом уровне)
   traitTip(g, off) {
