@@ -19,6 +19,12 @@
 .gar-chip { display:inline-block; margin-top:6px; font:800 9px/1 Onest; background:#1b241d; color:#fff; border-radius:6px; padding:4px 7px; }
 .gar-chip.new { background:#d6342c; }
 .gar-chip.have { background:#3f9b5c; }
+.gar-chip.lock { background:#6b675c; display:inline-flex; align-items:center; gap:4px; }
+/* закрытая модель: силуэт автобуса и замок поверх */
+.gar-locked img { filter:grayscale(1) brightness(.55) contrast(.9) opacity(.75); }
+.gar-lock { position:absolute; left:50%; top:50%; transform:translate(-50%,-58%); display:flex; flex-direction:column; align-items:center; gap:5px; pointer-events:none; }
+.gar-lock-ic { width:54px; height:54px; border-radius:50%; background:#1b241d; color:#ffd765; display:flex; align-items:center; justify-content:center; box-shadow:0 0 0 4px rgba(255,255,255,.85),0 6px 14px rgba(0,0,0,.3); }
+.gar-lock-t { font:800 10px/1 Onest; color:#fff; background:rgba(27,36,29,.88); border-radius:7px; padding:5px 8px; white-space:nowrap; }
 .gar-fleet { position:absolute; right:78px; top:86px; width:196px; z-index:2; background:rgba(255,255,255,.86); border:2px solid #e4dfd0; border-radius:12px; padding:7px 9px; box-sizing:border-box; display:flex; flex-direction:column; gap:5px; }
 .gar-fleet-t { font:800 10px/1 Unbounded; color:#1b241d; }
 .gar-fleet-pics { display:flex; flex-wrap:wrap; align-items:flex-end; gap:3px 4px; min-height:14px; }

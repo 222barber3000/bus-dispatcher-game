@@ -9,7 +9,7 @@ function fakeStorage() {
   const data = {};
   return { getItem: k => (k in data ? data[k] : null), setItem: (k, v) => { data[k] = String(v); }, data };
 }
-beforeEach(() => { globalThis.localStorage = fakeStorage(); });
+beforeEach(() => { globalThis.localStorage = fakeStorage(); localStorage.setItem('busdisp.unlocked', '10'); });
 const game = garage => {
   if (garage) localStorage.setItem('busdisp.garage', JSON.stringify(garage));
   const g = new GameLogic({ ...DEFAULT_PROPS });

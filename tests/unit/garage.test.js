@@ -1,14 +1,14 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import GameLogic from '../../src/game/GameLogic.js';
 import { DEFAULT_PROPS } from '../../src/game/constants.js';
-import { DEFAULT_GARAGE } from '../../src/game/garage.js';
+import { DEFAULT_GARAGE, MODELS, modelLocked, modelsOpenedBy } from '../../src/game/garage.js';
 import * as save from '../../src/storage/save.js';
 
 function fakeStorage() {
   const data = {};
   return { getItem: k => (k in data ? data[k] : null), setItem: (k, v) => { data[k] = String(v); }, data };
 }
-beforeEach(() => { globalThis.localStorage = fakeStorage(); });
+beforeEach(() => { globalThis.localStorage = fakeStorage(); save.saveUnlocked(10); });   // все модели открыты (замки — отдельный тест)
 const game = () => { const g = new GameLogic({ ...DEFAULT_PROPS }); g.forceUpdate = () => {}; return g; };
 
 describe('гараж', () => {
@@ -150,5 +150,42 @@ describe('гараж', () => {
     g.state.g = { ...g.state.g, cargo: { [side]: 2 } };
     expect(g.canTake(side)).toBe(false);          // места полосы заняты
     expect(g.canTake(main)).toBe(true);           // основной цвет садится на любое место
+  });
+});
+
+describe('замки на моделях', () => {
+  it('модель закрыта, пока не пройден её уровень, и купить её нельзя', () => {
+    save.saveUnlocked(2);                 // пройден только уровень 1
+    save.saveCoins(100000);
+    const g = game();
+    g.buyModel('van');
+    expect(g.garage().buses).toEqual(['city']);
+    expect(g.coinsTotal()).toBe(100000);
+    g.openGarage(); g.garageFlip(-1); g.garageFlip(-1);
+    const v = g.garageVals().garageShow;
+    expect(v.name).toBe('Шаттл');
+    expect(v.locked).toBe(true);
+    expect(v.btnLabel).toBe('УРОВЕНЬ 2');
+    expect(v.btnKind).toBe('off');
+    expect(v.lockText).toBe('Пройди уровень 2');
+    expect(v.priceNote).toMatch(/^Откроется после уровня 2 «.+»/);
+  });
+
+  it('после прохождения уровня модель открыта', () => {
+    save.saveUnlocked(3);                 // пройдены уровни 1 и 2
+    save.saveCoins(100000);
+    const g = game();
+    g.buyModel('van');
+    expect(g.garage().buses).toEqual(['city', 'van']);
+    g.buyModel('mini');                   // Мини ждёт уровень 3
+    expect(g.garage().buses).toEqual(['city', 'van']);
+  });
+
+  it('у каждой платной модели свой уровень, Городской открыт сразу', () => {
+    for (const m of MODELS) {
+      if (m.price === 0) expect(modelLocked(m, 1)).toBe(false);
+      else { expect(modelLocked(m, m.unlock)).toBe(true); expect(modelLocked(m, m.unlock + 1)).toBe(false); }
+    }
+    expect(modelsOpenedBy(2).map(m => m.id)).toEqual(['van']);
   });
 });

@@ -1,6 +1,6 @@
 // Итоги уровня: победа или поражение, звёзды, рекорд.
 import { show, each } from '../helpers.js';
-import { Stars, StarIcon, CoinIcon, HomeIcon } from '../icons.jsx';
+import { Stars, StarIcon, CoinIcon, HomeIcon, LockIcon } from '../icons.jsx';
 
 export default function ResultScreen({ g }) {
   return (
@@ -37,6 +37,20 @@ export default function ResultScreen({ g }) {
               {g?.bonusLine ? (
                 <div style={{ font: "700 9.6px/1.3 Onest", color: "#b07d14", textAlign: "center" }}>
                   {show(g?.bonusLine)}
+                </div>
+              ) : null}
+              {g?.newBus ? (
+                <div data-new-bus="1" style={{ alignSelf: "stretch", display: "flex", alignItems: "center", gap: "10px", background: "#fff4d8", border: "2px solid #ecc97a", borderRadius: "14px", padding: "6px 10px" }}>
+                  <div style={{ position: "relative", flex: "none", width: "64px", display: "flex", justifyContent: "center" }}>
+                    <img src={g.newBus.img} alt="" draggable="false" style={{ width: g.newBus.w, maxWidth: "64px", display: "block" }} />
+                    <div style={{ position: "absolute", right: "-4px", top: "-10px", width: "22px", height: "22px", borderRadius: "50%", background: "#3f9b5c", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 0 0 2px #fff" }}>
+                      <LockIcon size={13} open />
+                    </div>
+                  </div>
+                  <div style={{ display: "flex", flexDirection: "column", gap: "3px" }}>
+                    <div style={{ font: "800 11px/1.1 Unbounded", color: "#1b241d" }}>{show(g.newBus.title)}</div>
+                    <div style={{ font: "600 9px/1.35 Onest", color: "#6b675c" }}>{show(g.newBus.text)}</div>
+                  </div>
                 </div>
               ) : null}
               {g?.goneLine ? (
