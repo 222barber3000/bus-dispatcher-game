@@ -24,7 +24,7 @@ describe('миры', () => {
     expect(levelInWorld(14)).toBe(4);
     expect(worldIndexOf(999)).toBe(WORLDS.length - 1);
     expect(ALL_NAMES).toHaveLength(PER_WORLD);   // все маршруты первого мира
-    expect(WORLDS[0].soon).toBeFalsy();
+    expect(WORLDS.every(w => !w.soon)).toBe(true);   // уровни всех миров есть: после Города их собирает генератор
   });
 
   it('у каждого мира свои треки и гудки, и они существуют', () => {
@@ -82,6 +82,8 @@ describe('миры', () => {
     expect(g.coinsTotal()).toBe(before + 40 + 50);
     expect(g.trophies().got.road).toBeGreaterThan(0);
     expect(g.roads()[ROADS[0].id].stars).toBe(2);
-    expect(g.worldVals().worldNext.btn).toBe('ЕЩЁ РАЗ');
+    // следующая дорога — из Ночного города: пока мир не пройден, по ней только тест-драйв
+    expect(g.worldVals().worldRoads[0].done).toBe(true);
+    expect(g.worldVals().worldNext).toMatchObject({ id: ROADS[1].id, btn: 'ТЕСТ-ДРАЙВ' });
   });
 });

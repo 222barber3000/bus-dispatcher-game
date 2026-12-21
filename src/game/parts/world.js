@@ -48,16 +48,16 @@ export default {
     return {
       worldOpen: !!g.worldOpen,
       busPic: this.busPic(),
-      menuTitle: WORLDS[here].menuTitle,
       driveOpen: !!g.driveOpen,
       driveSeed: g.driveSeed || 1,
       driveTest: !!g.driveTest,
       ...(() => { const r = ROADS.find(x => x.id === g.driveRoad) || ROADS[0]; return { driveFrom: WORLDS[r.from].name, driveTo: WORLDS[r.to].name }; })(),
       worlds: WORLDS.map((w, i) => {
-        const [a, b] = levelsOf(i), done = Object.keys(best).filter(n => +n >= a && +n <= b).length;
+        const endless = i === WORLDS.length - 1, [a, b0] = levelsOf(i), b = endless ? Infinity : b0;
+        const done = Object.keys(best).filter(n => +n >= a && +n <= b).length;
         return { name: w.name, about: w.about, x: w.at[0], y: w.at[1], color: w.theme.accent, icon: w.theme.icon, filter: w.theme.filter || 'none',
           soon: !!w.soon, here: i === here,
-          sub: w.soon ? 'уровни ' + a + '–' + b + ' · скоро' : done + ' из ' + (b - a + 1) + ' маршрутов' };
+          sub: w.soon ? 'уровни ' + a + '–' + b0 + ' · скоро' : endless ? 'с ' + a + '-го · без конца · пройдено ' + done : done + ' из ' + (b - a + 1) + ' маршрутов' };
       }),
       worldRoads: ROADS.map(r => {
         const best1 = roads[r.id];

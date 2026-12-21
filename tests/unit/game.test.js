@@ -72,9 +72,16 @@ describe('GameLogic', () => {
     expect(g.state.g.away).toBeFalsy();
   });
 
-  it('нельзя открыть больше уровней, чем есть карт', () => {
+  it('уровни бесконечные: после 10-го открывается 11-й', () => {
     const g = game();
-    g.saveUnlocked(10);
-    expect(g.savedUnlocked()).toBe(LEVELS.length);
+    g.saveUnlocked(11);
+    expect(g.savedUnlocked()).toBe(11);
+  });
+
+  it('кто прошёл 10-й уровень до бесконечных уровней, тому открыт 11-й', () => {
+    const data = { 'busdisp.unlocked': '10' };
+    globalThis.localStorage = { getItem: k => (k in data ? data[k] : null), setItem: (k, v) => { data[k] = String(v); } };
+    localStorage.setItem('busdisp.best', JSON.stringify({ 10: { stars: 2, trips: 9, timeLeft: 5 } }));
+    expect(game().savedUnlocked()).toBe(11);
   });
 });

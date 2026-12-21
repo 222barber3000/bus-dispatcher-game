@@ -1,6 +1,7 @@
 // Подготовка значений для экрана (GameView): всё, что нужно нарисовать в текущий момент.
 // Методы подключаются к GameLogic (см. GameLogic.js), внутри них this — это игра.
 import { STAMPS } from '../gridMap.js';
+import { PER_WORLD, WORLDS } from '../worlds.js';
 import { stopPlan, hexOf, terminalsOf, terminalOfRoute, PALETTE, stripesOf, busColorsOf } from '../colors.js';
 
 export default {
@@ -214,18 +215,16 @@ export default {
       taskLabel: 'УРОВЕНЬ ' + g.level,
       overTitle: g.status === 'win' ? 'Все на работе!' : g.crash ? 'Авария!' : 'Время вышло!',
       overBtn: g.status === 'win'
-        ? (g.level < this.LEVELS.length ? 'УРОВЕНЬ ' + (g.level + 1) : 'ЕЩЁ РАЗ')
+        ? 'УРОВЕНЬ ' + (g.level + 1)
         : 'ЕЩЁ РАЗ',
       overText: g.status === 'win'
-        ? (g.level < this.LEVELS.length
-            ? 'Отвезено ' + g.delivered + ' пас. за ' + tripsTxt + ' (минимум ' + minTrips + '). Открыт уровень ' + (g.level + 1) + ' — ' + nextCfg.name.toLowerCase() + ': ' + nextTxt
-            : 'Отвезено ' + g.delivered + ' пас. за ' + tripsTxt + ' (минимум ' + minTrips + '). Все маршруты пройдены!')
+        ? 'Отвезено ' + g.delivered + ' пас. за ' + tripsTxt + ' (минимум ' + minTrips + '). Открыт уровень ' + (g.level + 1) + ' — ' + nextCfg.name.toLowerCase() + ': ' + nextTxt
         : g.crash && g.crashKind === 'jam' ? 'Машины столкнулись на перекрёстке: очередь за автобусом выросла до перекрёстка. Не держи автобус на улице слишком долго.'
         : g.crash ? 'Автобус повернул наперерез машине. Поворачивай, только когда встречная полоса свободна.'
         : 'Отвезено ' + g.delivered + ' из ' + goal + '. Не задерживай автобус на стоп-линиях — выбирай остановку заранее.',
       menuOpen: !!g.menuOpen,
       titleOpen: !!g.titleOpen,
-      progressLabel: Math.min(Math.max(g.unlocked || 1, g.level), this.LEVELS.length) + ' / ' + this.ALL_NAMES.length + ' маршрутов',
+      progressLabel: 'Открыто: ' + Math.max(g.unlocked || 1, g.level),
       onPlay: () => this.play(),
       onMenu: () => this.openMenu(),
       onCloseMenu: () => this.closeMenu(),
@@ -247,9 +246,9 @@ export default {
       unlockedCount: Math.max(g.unlocked || 1, g.level),
       mapCount: Object.keys(this.MAPS).length,
       capInfo: this.cap + ' мест',
-      adminLevels: this.ALL_NAMES.map((name, i) => {
-        const n = i + 1, hasMap = !!this.MAPS[n], open = n <= Math.max(g.unlocked || 1, g.level);
-        const cfg = n <= this.LEVELS.length ? this.level(n) : null;
+      adminLevels: this.pageLevels(g.adminPage ?? this.pageOf(g.level)).map(n => {
+        const hasMap = true, open = n <= Math.max(g.unlocked || 1, g.level);
+        const cfg = this.level(n), name = cfg.name;
         return { n, name,
           rules: cfg ? this.goalOf(n) + ' пас · ' + cfg.seconds + ' с' : 'правил нет',
           stateLabel: n === g.level ? 'ИДЁТ' : open ? 'OPEN' : 'LOCK',
@@ -262,7 +261,7 @@ export default {
       adminShow: this.devMode(),
       onAdmin: () => this.openAdmin(),
       onCloseAdmin: () => this.closeAdmin(),
-      onUnlockAll: () => this.setUnlocked(10),
+      onUnlockAll: () => this.setUnlocked(Math.max(40, (this.pageOf(Math.max(g.unlocked || 1, g.level)) + 2) * 10)),
       onLockAll: () => this.setUnlocked(1),
       onSettings: () => this.openSettings(),
       garageOpen: !!g.garageOpen,
@@ -275,9 +274,10 @@ export default {
       onCloseSettings: () => this.closeSettings(),
       onReset: () => this.reset(),
       onResetProgress: () => this.resetProgress(),
-      levelPicker: this.ALL_NAMES.map((name, i) => {
-        const n = i + 1, cfg = n <= this.LEVELS.length ? this.level(n) : null;
-        const unlocked = !!cfg && n <= Math.max(g.unlocked || 1, g.level);
+      ...this.menuPageVals(g),
+      levelPicker: this.pageLevels(g.menuPage ?? this.pageOf(g.level)).map(n => {
+        const cfg = this.level(n), name = cfg.name;
+        const unlocked = n <= Math.max(g.unlocked || 1, g.level);
         const bst = cfg ? this.best(n) : null;
         return { n, name,
           starsN: bst ? bst.stars : 0,
@@ -294,5 +294,19 @@ export default {
     } };
     this._boardNow = null;
     return vals;
+  },
+  // номера уровней на странице меню: по 10
+  pageLevels(page) { return Array.from({ length: PER_WORLD }, (_, i) => page * PER_WORLD + i + 1); },
+  // заголовок и стрелки страниц в меню маршрутов
+  menuPageVals(g) {
+    const page = g.menuPage ?? this.pageOf(g.level), wi = Math.min(page, WORLDS.length - 1), last = this.lastPage();
+    const endless = page >= WORLDS.length;
+    return {
+      menuTitle: WORLDS[wi].menuTitle + (endless ? ' · ' + (page * PER_WORLD + 1) + '–' + (page + 1) * PER_WORLD : ''),
+      menuPageLabel: 'Маршруты ' + (page * PER_WORLD + 1) + '–' + (page + 1) * PER_WORLD,
+      menuPrev: page > 0, menuNext: page < last,
+      onMenuPrev: () => this.menuPageBy(-1),
+      onMenuNext: () => this.menuPageBy(1),
+    };
   },
 };
