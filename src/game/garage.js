@@ -57,6 +57,9 @@ export const PAINTS = [
     overlay: 'linear-gradient(to bottom,transparent 46%,rgba(120,230,255,.95) 46% 54%,transparent 54%)' + BODY },
   { id: 'party', name: 'Праздничный', price: 600, filter: 'hue-rotate(-42deg) saturate(1.35)',
     overlay: 'repeating-linear-gradient(90deg,#ffe86e 0 9%,#6ee1ff 9% 18%,#ff8fd0 18% 27%,#9dff7a 27% 36%) 16% 50%/66% 30% no-repeat' },
+  // не продаётся: награда за платину в Зале славы (см. trophies.js); в гараже видна, только когда получена
+  { id: 'platinum', name: 'Платина', price: 0, trophy: true, filter: 'grayscale(1) brightness(1.28) contrast(1.05)',
+    overlay: 'linear-gradient(to bottom,transparent 38%,rgba(159,214,230,.95) 38% 46%,rgba(255,255,255,.95) 46% 54%,rgba(159,214,230,.95) 54% 62%,transparent 62%)' + BODY },
 ];
 export function paintOf(id) { return PAINTS.find(p => p.id === id) || PAINTS[0]; }
 

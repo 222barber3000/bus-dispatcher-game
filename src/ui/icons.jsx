@@ -80,6 +80,37 @@ export const BusIcon = p => (
   </Svg>
 );
 
+// кубок с жёлтой чашей — «Зал славы»
+export const TrophyIcon = p => (
+  <Svg {...p}>
+    <path d="M7.5 4h9v5.2a4.5 4.5 0 0 1-9 0z" {...line} fill={AMBER} />
+    <path d="M7.5 6H4.8v1.4a3 3 0 0 0 2.9 3M16.5 6h2.7v1.4a3 3 0 0 1-2.9 3" {...thin} strokeWidth={2} />
+    <path d="M12 13.7v3.6M8.3 20.3h7.4M9.6 17.3h4.8" {...line} />
+  </Svg>
+);
+
+// медаль достижения: круг цвета медали (colors = [основной, край, блик]) и кубок внутри;
+// locked — серая, secret — со знаком вопроса
+export function Medal({ colors, size = 34, locked, secret, platinum }) {
+  const [c, edge, hi] = locked ? ['#e9e5da', '#cfc9b9', '#f7f4ec'] : colors;
+  const ink = locked ? '#b4ad9c' : edge;
+  return (
+    <svg width={size} height={size} viewBox="0 0 40 40" aria-hidden="true" style={{ flex: 'none', display: 'block', overflow: 'visible' }}>
+      {platinum && !locked ? <path d="M20 1.5 24 6l6-.6.6 6 4.4 4-3.4 4.6 3.4 4.6-4.4 4-.6 6-6-.6-4 4.5-4-4.5-6 .6-.6-6L5 24.6l3.4-4.6L5 15.4l4.4-4 .6-6 6 .6z" fill={hi} stroke={edge} strokeWidth="1.4" strokeLinejoin="round" /> : null}
+      <circle cx="20" cy="20" r="14.5" fill={c} stroke={edge} strokeWidth="2.4" />
+      <circle cx="20" cy="20" r="10.6" fill="none" stroke={hi} strokeWidth="1.3" opacity=".85" />
+      {secret ? (
+        <path d="M16.6 16.2a3.5 3.5 0 1 1 5 3.2c-1 .5-1.6 1.2-1.6 2.3M20 26h.01" fill="none" stroke={ink} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+      ) : (
+        <g fill="none" stroke={ink} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M15.6 12.6h8.8v4.4a4.4 4.4 0 0 1-8.8 0z" fill={hi} />
+          <path d="M15.6 14h-2.2v1a2.6 2.6 0 0 0 2.5 2.6M24.4 14h2.2v1a2.6 2.6 0 0 1-2.5 2.6M20 21.4v3M16.8 27.3h6.4M17.9 24.4h4.2" />
+        </g>
+      )}
+    </svg>
+  );
+}
+
 // замок
 export const LockIcon = p => (
   <Svg {...p}>

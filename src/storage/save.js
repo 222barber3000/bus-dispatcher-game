@@ -11,6 +11,7 @@ const KEYS = {
   roads: 'busdisp.roads',
   install: 'busdisp.install',
   level: 'busdisp.level',
+  trophies: 'busdisp.trophies',
 };
 
 function read(key) {
@@ -103,6 +104,17 @@ export function loadRoads() {
   return out;
 }
 export function saveRoads(all) { write(KEYS.roads, JSON.stringify(all)); }
+
+// Зал славы: { got: { [id]: время получения }, seen: [id, ...] — уже показаны в Зале славы,
+// stats: счётчики (см. TROPHY_STATS в game/trophies.js) }. Неизвестные и испорченные значения отбрасываются.
+export function loadTrophies(statDefaults) {
+  const saved = readJSON(KEYS.trophies, {}), got = {}, stats = { ...statDefaults };
+  for (const [k, v] of Object.entries(saved.got || {})) if (Number.isFinite(v)) got[k] = v;
+  for (const k of Object.keys(stats)) if (Number.isFinite((saved.stats || {})[k])) stats[k] = Math.max(0, Math.floor(saved.stats[k]));
+  const seen = Array.isArray(saved.seen) ? saved.seen.filter(x => typeof x === 'string' && got[x]) : [];
+  return { got, seen, stats };
+}
+export function saveTrophies(t) { write(KEYS.trophies, JSON.stringify({ got: t.got, seen: t.seen, stats: t.stats })); }
 
 // Подсказка «Добавить на экран Домой»: сколько раз игрок её уже закрыл.
 export function loadInstallClosed() { return Math.max(0, Math.floor(+read(KEYS.install) || 0)); }

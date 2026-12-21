@@ -1,6 +1,6 @@
 // Заставка с автобусом и кнопками «Играть», «Гараж», «Настройки».
 import { show } from '../helpers.js';
-import { BusIcon, GearIcon } from '../icons.jsx';
+import { BusIcon, GearIcon, TrophyIcon } from '../icons.jsx';
 import VolumeControl from '../VolumeControl.jsx';
 import HeroBus from './HeroBus.jsx';
 import FullscreenButton from '../stage/FullscreenButton.jsx';
@@ -24,7 +24,7 @@ export default function TitleScreen({ g }) {
               <div style={{ font: "600 12px/1.45 Onest", color: "#6b675c", maxWidth: "330px" }}>
                 Ты диспетчер автопарка. На стоп-линии выбери стрелкой, куда свернёт микроавтобус, забери пассажиров и увези их в туннель.
               </div>
-              <div style={{ display: "flex", flexDirection: "column", gap: "9px", width: "262px", marginTop: "4px" }}>
+              <div style={{ display: "flex", flexDirection: "column", gap: "9px", width: "350px", marginTop: "4px" }}>
                 <div className="btn btn-primary" onClick={g?.onPlay} style={{ "--d": "5px", height: "50px", borderRadius: "16px", font: "800 16.8px/1 Unbounded" }}>
                   ИГРАТЬ
                 </div>
@@ -32,6 +32,15 @@ export default function TitleScreen({ g }) {
                   <div className="btn btn-cream" onClick={g?.onGarage} style={{ flex: "1", height: "40px", borderRadius: "13px", font: "800 10.4px/1 Onest" }}>
                     <BusIcon size={17} />
                     ГАРАЖ
+                  </div>
+                  <div className="btn btn-cream" data-hall-btn="1" onClick={g?.onHall} style={{ flex: "1.1", height: "40px", borderRadius: "13px", font: "800 10.4px/1 Onest", position: "relative" }}>
+                    <TrophyIcon size={17} />
+                    ЗАЛ СЛАВЫ
+                    {g?.hallNew ? (
+                      <div style={{ position: "absolute", top: "-7px", right: "-5px", minWidth: "18px", height: "18px", padding: "0 5px", boxSizing: "border-box", borderRadius: "999px", background: "#e8524a", color: "#fff", font: "800 9.6px/18px Onest", textAlign: "center", boxShadow: "0 2px 4px rgba(0,0,0,.2)" }}>
+                        {g.hallNew}
+                      </div>
+                    ) : null}
                   </div>
                   <div className="btn btn-light" onClick={g?.onSettings} style={{ flex: "1", height: "40px", borderRadius: "13px", font: "800 10.4px/1 Onest" }}>
                     <GearIcon size={17} />
