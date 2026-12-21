@@ -2,11 +2,12 @@
 // Методы подключаются к GameLogic (см. GameLogic.js), внутри них this — это игра.
 import * as save from '../../storage/save.js';
 import { minTripsOf, STOP_KEYS } from '../colors.js';
+import { modelsOpenedBy } from '../garage.js';
 
 export default {
   // настройки и открытые уровни хранятся в этом браузере, как монеты и подсказки
   loadOpts() {
-    return save.loadOpts({ stopLines: true, stopNames: true, loadBadge: true, autopause: true, bigFont: false, busShadow: true, colorMarks: false, chipMusic: true });
+    return save.loadOpts({ stopLines: true, stopNames: true, loadBadge: true, autopause: true, bigFont: false, busShadow: true, colorMarks: false, chipMusic: true, chipSfx: false });
   },
   savedUnlocked() {
     // открыт и уровень после самого дальнего пройденного (раньше после 10-го уровня дальше не было)
@@ -50,9 +51,11 @@ export default {
     const record = !prev || r.trips < prev.trips || g.timeLeft > prev.timeLeft;
     this.saveBest(Object.assign({}, this.bestAll(), { [lv]: next }));
     save.keepSaves();
+    // уровень пройден впервые — открываются автобусы, которые ждали этот уровень (замок в гараже)
+    const opened = this.savedUnlocked() <= lv ? modelsOpenedBy(lv).map(m => m.id) : [];
     const bonus = gained * this.STAR_BONUS;
     if (bonus > 0) this.addCoins(bonus, g.runId + ':stars');
-    this.setState(s => s.g.runId !== g.runId ? null : { g: Object.assign({}, s.g, { starBonus: bonus, newRecord: !!prev && record, coinsRun: (s.g.coinsRun || 0) + bonus }) });
+    this.setState(s => s.g.runId !== g.runId ? null : { g: Object.assign({}, s.g, { starBonus: bonus, newRecord: !!prev && record, newBuses: opened, coinsRun: (s.g.coinsRun || 0) + bonus }) });
   },
   // три звезды — три цели: 1) все отвезены; 2) рейсов не больше минимума + 1;
   // 3) ни одного поворота на красную стрелку и осталось не меньше 20% времени

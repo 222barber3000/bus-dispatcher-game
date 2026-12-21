@@ -1,7 +1,7 @@
 // Гараж: покупка и выбор модели автобуса, улучшения. Открывается с заставки.
 // Методы подключаются к GameLogic (см. GameLogic.js), внутри них this — это игра.
 import * as save from '../../storage/save.js';
-import { MODELS, UPGRADES, PAINTS, MULTI, DEFAULT_GARAGE, BASE_LEN, FLEET_MAX, modelOf, paintOf, multiCount, fleetFee } from '../garage.js';
+import { MODELS, UPGRADES, PAINTS, MULTI, DEFAULT_GARAGE, BASE_LEN, FLEET_MAX, modelOf, paintOf, multiCount, fleetFee, modelLocked } from '../garage.js';
 import { stripesOf } from '../colors.js';
 import { play } from '../../audio/sound.js';
 
@@ -33,6 +33,8 @@ export default {
     const m = this.busModel(), paint = paintOf(this.garage().paint);
     return { img: m.side, w: m.sideW, filter: paint.filter };
   },
+  // модель ещё за замком: нужный уровень не пройден
+  modelLocked(m) { return modelLocked(m, this.savedUnlocked()); },
   // списать монеты; false, если не хватает
   spendCoins(n) {
     if (this.coinsTotal() < n) return false;
@@ -43,7 +45,7 @@ export default {
   // купить автобус (можно ещё один такой же): он сразу встаёт первым в список на следующий уровень
   buyModel(id) {
     const gar = this.garage(), m = modelOf(id);
-    if (m.id !== id || gar.buses.length >= FLEET_MAX || !this.spendCoins(this.busPrice(id))) { play('danger'); return; }
+    if (m.id !== id || this.modelLocked(m) || gar.buses.length >= FLEET_MAX || !this.spendCoins(this.busPrice(id))) { play('danger'); return; }
     play('buy');
     const buses = [...gar.buses, id], crew = [buses.length - 1, ...gar.crew];
     this.setGarage(Object.assign({}, gar, { buses, crew, owned: gar.owned.includes(id) ? gar.owned : [...gar.owned, id], model: id }));
@@ -135,13 +137,18 @@ export default {
         const seats = base + m.seats, cmp = (a, b) => (a > b ? 'up' : a < b ? 'dn' : '');
         const clamp = x => Math.max(1, Math.min(5, Math.round(x)));
         const paint = paintOf(gar.paint);
+        // замок: модель можно купить только после прохождения уровня m.unlock
+        const locked = this.modelLocked(m), lockLv = locked ? this.level(m.unlock) : null;
         return {
+          locked,
+          lockText: locked ? 'Пройди уровень ' + m.unlock : '',
           idx: i, dir: this.state.g.garageDir || 0, key: m.id,
           name: m.name, about: m.about, img: m.side, imgW: Math.round(231 * m.sideW) + 'px',
           paintFilter: paint.filter,
-          chip: have ? 'в парке: ' + have : m.price === 0 ? 'стартовый' : m.isNew ? 'новинка' : '',
-          chipNew: !have && !!m.isNew, chipHave: have > 0,
-          priceNote: full ? 'В гараже помещается ' + FLEET_MAX + ' автобусов' : 'Цена: ' + (m.price ? m.price + ' за автобус + ' : '') + fee + ' за место в парке',
+          chip: locked ? 'закрыт' : have ? 'в парке: ' + have : m.price === 0 ? 'стартовый' : m.isNew ? 'новинка' : '',
+          chipNew: !locked && !have && !!m.isNew, chipHave: !locked && have > 0, chipLock: locked,
+          priceNote: locked ? 'Откроется после уровня ' + m.unlock + (lockLv && lockLv.name ? ' «' + lockLv.name + '»' : '')
+            : full ? 'В гараже помещается ' + FLEET_MAX + ' автобусов' : 'Цена: ' + (m.price ? m.price + ' за автобус + ' : '') + fee + ' за место в парке',
           dots: MODELS.map((x, j) => j === i),
           stats: [
             { name: 'Места', n: clamp(seats / 16 * 5), cls: cmp(seats, base + city.seats), val: String(seats) },
@@ -149,10 +156,10 @@ export default {
             { name: 'Манёвренность', n: clamp((1.6 - m.len) / 0.9 * 5), cls: cmp(city.len, m.len), val: '×' + String(m.len).replace('.', ',') },
             { name: 'Посадка', n: (m.board || 1) < 1 ? 2 : 3, cls: cmp(m.board || 1, 1), val: (m.board || 1) === 1 ? 'обычная' : '−' + Math.round((1 / m.board - 1) * 100) + '%' },
           ],
-          btnLabel: full ? 'ГАРАЖ ПОЛОН' : (afford ? (have ? 'ЕЩЁ ОДИН · ' : 'КУПИТЬ · ') : 'НУЖНО ') + price,
-          btnCoin: !full,
-          btnKind: full || !afford ? 'off' : 'yellow',
-          onPick: full ? () => {} : () => this.buyModel(m.id),
+          btnLabel: locked ? 'УРОВЕНЬ ' + m.unlock : full ? 'ГАРАЖ ПОЛОН' : (afford ? (have ? 'ЕЩЁ ОДИН · ' : 'КУПИТЬ · ') : 'НУЖНО ') + price,
+          btnCoin: !full && !locked, btnLock: locked,
+          btnKind: locked || full || !afford ? 'off' : 'yellow',
+          onPick: locked ? () => play('danger') : full ? () => {} : () => this.buyModel(m.id),
           onPrev: () => this.garageFlip(-1), onNext: () => this.garageFlip(1),
         };
       })(),

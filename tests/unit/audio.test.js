@@ -56,3 +56,23 @@ describe('звуки улицы', () => {
     });
   }
 });
+
+describe('игровые звуки', async () => {
+  const { SFX, JINGLES, SFX_CHIP, JINGLES_CHIP } = await import('../../src/audio/sfx.js');
+  const { buildTone } = await import('../../src/audio/tones.js');
+  const { ZZFX } = await import('../../src/audio/zzfx.js');
+  it('в мягком и 8-бит наборах одни и те же звуки', () => {
+    expect(Object.keys(SFX).sort()).toEqual(Object.keys(SFX_CHIP).sort());
+    expect(Object.keys(JINGLES).sort()).toEqual(Object.keys(JINGLES_CHIP).sort());
+  });
+  for (const [key, s] of Object.entries({ ...SFX, ...JINGLES })) {
+    it(`мягкий «${s.name}» собирается без ошибок и не громче 1`, () => {
+      for (const [t, p] of s.notes) {
+        expect(t >= 0).toBe(true);
+        const b = Array.isArray(p) ? ZZFX.buildSamples(...p) : buildTone(p, 8000);
+        expect(b.length).toBeGreaterThan(0);
+        for (const x of b) expect(Number.isFinite(x) && Math.abs(x) <= 1).toBe(true);
+      }
+    });
+  }
+});

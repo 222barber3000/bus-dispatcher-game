@@ -5,7 +5,8 @@
 // Браузер не даёт играть звук до первого нажатия, поэтому контекст создаётся
 // и «будится» по нажатию (unlock вызывается сам, подробности — у функции unlock).
 import { ZZFX } from './zzfx.js';
-import { SFX, JINGLES } from './sfx.js';
+import { SFX, JINGLES, SFX_CHIP, JINGLES_CHIP } from './sfx.js';
+import { buildTone } from './tones.js';
 import { createMusic } from './music.js';
 import { createAmbience } from './ambience.js';
 
@@ -94,21 +95,27 @@ if (typeof window !== 'undefined') {
 export function setVolumes(v) { Object.assign(settings, v); applyVolumes(0.15); }
 export function getVolumes() { return Object.assign({}, settings); }
 
+// набор эффектов: 'soft' — мягкие (по умолчанию), 'chip' — 8-бит (настройка «Звуки 8-бит»)
+let sfxStyle = 'soft';
+export function setSfxStyle(style) { sfxStyle = style === 'chip' ? 'chip' : 'soft'; }
+
 // звук по имени из sfx.js (несколько голосов). shift — сдвиг всех нот в полутонах.
 export function play(name, opt = {}) {
-  const s = SFX[name] || JINGLES[name];
+  const s = sfxStyle === 'chip' ? SFX_CHIP[name] || JINGLES_CHIP[name] : SFX[name] || JINGLES[name];
   if (s) for (const [t, p] of s.notes) playNote(p, (opt.delay || 0) + t, opt.shift || 0);
 }
 export const playJingle = name => play(name);
 
-// одна нота по параметрам ZzFX
+// одна нота: параметры ZzFX (массив) или мягкая нота { k, f, len, v } из tones.js
 export function playNote(params, delay = 0, shift = 0) {
   const c = ensure(); if (!c || c.state !== 'running') return;
-  const p = shift ? params.map((x, i) => (i === 2 ? x * 2 ** (shift / 12) : x)) : params;
+  const soft = !Array.isArray(params);
+  const p = !shift ? params : soft ? Object.assign({}, params, { f: params.f * 2 ** (shift / 12) })
+    : params.map((x, i) => (i === 2 ? x * 2 ** (shift / 12) : x));
   const key = JSON.stringify(p);
   let buf = buffers.get(key);
   if (!buf) {
-    const samples = ZZFX.buildSamples(...p);
+    const samples = soft ? buildTone(p, ZZFX.sampleRate) : ZZFX.buildSamples(...p);
     buf = c.createBuffer(1, samples.length, ZZFX.sampleRate);
     buf.getChannelData(0).set(samples);
     buffers.set(key, buf);
