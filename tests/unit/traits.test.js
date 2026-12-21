@@ -51,12 +51,12 @@ describe('характеры пассажиров: правила', () => {
 });
 
 describe('характеры пассажиров: уровни', () => {
-  it('1-й уровень без характеров; пожилые со 2-го; торопыги — на 4-м', () => {
+  it('1-й уровень без характеров; пожилые со 2-го; торопыги — с 5-го', () => {
     const t = LEVELS.map(l => l.map.traits || {});
     expect(hasTraits(LEVELS[0].map)).toBe(false);
     expect(t[1].old).toBeGreaterThan(0);
-    expect(t.slice(0, 3).every(x => !x.hurry)).toBe(true);
-    expect(t[3].hurry).toBeGreaterThan(0);
+    expect(t.slice(0, 4).every(x => !x.hurry)).toBe(true);
+    expect(t[4].hurry).toBeGreaterThan(0);
   });
 
   it('с характерами очереди по одному человеку, цвет уровня 2 не меняется', () => {

@@ -82,15 +82,16 @@ export default {
         ['tree_pine', 815, 100], ['shrubs2', 815, 240], ['tree_dark', 812, 300], ['pine2', 815, 365]
       ]
     },
-    // четыре цвета: зелёный — новый. У каждой остановки по два цвета.
-    colors: { a: ['red', 'green'], c: ['yellow', 'blue'], b: ['blue', 'green'] },
+    // четыре цвета: зелёный — новый. Чтобы к нему привыкнуть, зелёные ждут только у Библиотеки
+    // (и только они), рядом с зелёной конечной; у Общежития и Корпуса — по два старых цвета.
+    colors: { a: ['green'], c: ['yellow', 'blue'], b: ['red', 'blue'] },
     terminals: [
       { id: 'north', colors: ['green'], routes: ['upN', 'midN', 'downN'], sign: [575, 24], arrow: 'up' },
       { id: 'top', colors: ['red'], routes: ['upU', 'midU', 'downU'], sign: [811, 60], arrow: 'up' },
       { id: 'right', colors: ['yellow'], routes: ['up', 'mid', 'down'], sign: [811, 150], arrow: 'right' },
       { id: 'bottom', colors: ['blue'], routes: ['upD', 'midD', 'downD'], sign: [811, 330], arrow: 'down' },
     ],
-    traits: { old: 0.15, hurry: 0.3, patience: 28 },
+    traits: { old: 0.15, hurry: 0.25, patience: 30 },
     busColors: ['red', 'yellow', 'blue', 'green'],
     smartDanger: true,
     cars: [
@@ -117,7 +118,7 @@ export default {
     },
     tutPos: [422, 6],
     // подсказка о новом на уровне: один раз, на первой развилке у въезда
-    tip: 'Новое: зелёный цвет! Зелёная конечная — первый поворот наверх, у библиотеки. Остальные — дальше, за перекрёстком.',
+    tip: 'Новое: зелёный цвет! Зелёные ждут у Библиотеки, а их конечная — первый поворот наверх. Остальные — дальше, за перекрёстком.',
     hideStopLines: true,
     sl1: [0, -99], sl2: [0, -99],
     nameA: [227, 149], nameB: [227, 373], nameC: [227, 261],

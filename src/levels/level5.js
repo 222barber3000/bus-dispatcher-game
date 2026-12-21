@@ -86,7 +86,7 @@ export default {
       { id: 'bottom', colors: ['blue'], routes: ['upD', 'midD', 'downD'], sign: [811, 330], arrow: 'down' },
     ],
     // пожилые и торопыги чуть чаще, чем на Рынке
-    traits: { old: 0.15, hurry: 0.25, patience: 30 },
+    traits: { old: 0.15, hurry: 0.15, patience: 36 },
     busColors: ['red', 'yellow', 'blue'],
     smartDanger: true,
     // машины: по средней улице навстречу (через мост) и по улице за мостом в обе стороны

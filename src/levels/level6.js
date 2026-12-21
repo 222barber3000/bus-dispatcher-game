@@ -89,7 +89,7 @@ export default {
       { id: 'top', colors: ['red'], routes: ['downLeft'], sign: [811, 256], arrow: 'up' },
       { id: 'bottom', colors: ['blue'], routes: ['midD', 'downD', 'leftD'], sign: [811, 360], arrow: 'down' },
     ],
-    traits: { old: 0.15, hurry: 0.3, patience: 28 },
+    traits: { old: 0.15, hurry: 0.2, patience: 32 },
     busColors: ['red', 'yellow', 'blue'],
     smartDanger: true,
     noUp: true,

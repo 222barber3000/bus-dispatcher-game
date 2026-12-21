@@ -26,7 +26,7 @@ describe('GameLogic', () => {
     expect(g.cap).toBe(8);
     expect(g.goalOf(1)).toBe(16);
     expect(g.goalOf(2)).toBe(30);
-    expect(g.goalOf(3)).toBe(60);
+    expect(g.goalOf(3)).toBe(48);
     expect(g.goalOf(4)).toBe(45);
   });
 

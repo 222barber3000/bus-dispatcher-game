@@ -84,7 +84,7 @@ export default {
       { id: 'right', colors: ['yellow'], routes: ['up', 'mid', 'down'], sign: [811, 150], arrow: 'right' },
       { id: 'south', colors: ['blue'], routes: ['downS'], sign: [640, 368], arrow: 'down' },
     ],
-    traits: { old: 0.15, hurry: 0.35, patience: 26 },
+    traits: { old: 0.15, hurry: 0.3, patience: 28 },
     busColors: ['green', 'red', 'yellow', 'blue'],
     smartDanger: true,
     cars: [
