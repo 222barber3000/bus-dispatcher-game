@@ -7,6 +7,12 @@ on:
   push:
     branches: [main]
 
+# actions и checks — только чтение: статистика нестабильных тестов смотрит прошлые запуски
+permissions:
+  contents: read
+  actions: read
+  checks: read
+
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -37,7 +43,17 @@ jobs:
 
       # автобус на дороге и в кармане, нажатия (пауза, монета, стрелки), скриншоты против эталонов
       - name: Браузерные автотесты (npm run e2e)
+        id: e2e
         run: npm run e2e
+
+      # если тесты упали: история этих тестов по прошлым запускам — падали ли они там, где код не менялся.
+      # Отчёт на странице запуска (Summary). На результат проверки не влияет.
+      - name: Статистика упавших тестов
+        if: failure() && steps.e2e.outcome == 'failure'
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node tools/flaky-tests.mjs --runs 80 --current test-results/e2e-results.json --out "$GITHUB_STEP_SUMMARY"
 
       # отчёт: test-results/e2e-report/index.html; при расхождении скриншотов там эталон, сейчас и разница
       - name: Скриншоты и отчёт автотестов

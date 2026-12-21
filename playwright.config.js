@@ -15,7 +15,8 @@ export default defineConfig({
   workers: process.env.CI ? 2 : undefined,
   retries: 0,
   reporter: process.env.CI
-    ? [['github'], ['list'], ['html', { open: 'never', outputFolder: 'test-results/e2e-report' }]]
+    // json — для статистики нестабильных тестов (tools/flaky-tests.mjs)
+    ? [['github'], ['list'], ['html', { open: 'never', outputFolder: 'test-results/e2e-report' }], ['json', { outputFile: 'test-results/e2e-results.json' }]]
     : [['list'], ['html', { open: 'never', outputFolder: 'test-results/e2e-report' }]],
   expect: {
     // небольшая разница сглаживания шрифтов между компьютерами допустима, сдвиг или новая картинка — нет
