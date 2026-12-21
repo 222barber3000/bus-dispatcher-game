@@ -66,6 +66,7 @@ export default class GameLogic extends Logic {
     { key: 'bigFont', name: 'Крупный интерфейс', hint: 'увеличить панель задачи и время' },
     { key: 'busShadow', name: 'Тень автобуса', hint: 'мягкая тень под кузовом' },
     { key: 'chipMusic', name: 'Музыка 8-бит', hint: 'как на приставках 90-х; выключено — мягкая мелодия' },
+    { key: 'chipSfx', name: 'Звуки 8-бит', hint: 'писк и бип, как раньше; выключено — мягкие уютные звуки' },
     { key: 'colorMarks', name: 'Значки цветов', hint: 'фигура на пассажирах и автобусах — для дальтоников' }
   ];
   opts = this.loadOpts();

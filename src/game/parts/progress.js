@@ -6,7 +6,7 @@ import { minTripsOf, STOP_KEYS } from '../colors.js';
 export default {
   // настройки и открытые уровни хранятся в этом браузере, как монеты и подсказки
   loadOpts() {
-    return save.loadOpts({ stopLines: true, stopNames: true, loadBadge: true, autopause: true, bigFont: false, busShadow: true, colorMarks: false, chipMusic: true });
+    return save.loadOpts({ stopLines: true, stopNames: true, loadBadge: true, autopause: true, bigFont: false, busShadow: true, colorMarks: false, chipMusic: true, chipSfx: false });
   },
   savedUnlocked() {
     if (this._unl == null) this._unl = save.loadUnlocked();
