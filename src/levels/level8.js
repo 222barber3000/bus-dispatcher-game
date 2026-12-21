@@ -8,7 +8,7 @@ export default {
   name: 'Кольцо',
   crowd: 17,      // пассажиров на остановке
   seconds: 205,   // время на уровень, секунды
-  buses: 4,      // сколько автобусов из гаража можно взять на уровень (едут одновременно)
+  buses: 3,      // сколько автобусов из гаража можно взять на уровень (едут одновременно)
   stops: 3,       // сколько остановок в рейсе (для подсчёта минимума рейсов)
   map: {
     // погода: снег (только вид и звуки, см. ui/scene/Weather.jsx)
@@ -84,7 +84,7 @@ export default {
       { id: 'right', colors: ['yellow'], routes: ['up', 'mid', 'down'], sign: [811, 150], arrow: 'right' },
       { id: 'south', colors: ['blue'], routes: ['downS'], sign: [640, 368], arrow: 'down' },
     ],
-    traits: { old: 0.15, hurry: 0.35, patience: 26 },
+    traits: { old: 0.15, hurry: 0.3, patience: 28 },
     busColors: ['green', 'red', 'yellow', 'blue'],
     smartDanger: true,
     cars: [

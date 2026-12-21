@@ -5,14 +5,14 @@ export default {
   // игра стоит на паузе: открыто меню или экран поверх уровня, либо игрок ушёл с вкладки (см. awayChange)
   paused(g) {
     g = g || this.state.g;
-    return !!(g.menuOpen || g.titleOpen || g.settingsOpen || g.adminOpen || g.away || g.pauseOpen || g.crewOpen);
+    return !!(g.menuOpen || g.titleOpen || g.settingsOpen || g.adminOpen || g.away || g.pauseOpen || g.crewOpen || g.hallOpen);
   },
   // ---- пауза по кнопке «Пауза», клавишам Пробел / P / Esc и при возвращении на вкладку ----
   // пауза ставится только посреди уровня, когда поверх него ничего не открыто
   canPause(g) {
     g = g || this.state.g;
     return !!g && g.status === 'play' && !g.pauseOpen && !g.menuOpen && !g.titleOpen && !g.settingsOpen && !g.adminOpen
-      && !g.garageOpen && !g.worldOpen && !g.driveOpen && !g.crewOpen;
+      && !g.garageOpen && !g.worldOpen && !g.driveOpen && !g.crewOpen && !g.hallOpen;
   },
   openPause() {
     if (!this.canPause()) return;
@@ -33,7 +33,7 @@ export default {
   // что показывает карточка «Пауза» и кнопка паузы на панели
   pauseVals(g) {
     const fmt = t => Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0');
-    const cover = g.titleOpen || g.garageOpen || g.worldOpen || g.driveOpen;
+    const cover = g.titleOpen || g.garageOpen || g.worldOpen || g.driveOpen || g.hallOpen;
     return {
       pauseOpen: !!g.pauseOpen && g.status === 'play',
       // на паузе замирают все анимации сцены: шаги людей, машины, монета, жители

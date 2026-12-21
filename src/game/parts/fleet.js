@@ -157,11 +157,32 @@ export default {
     const all = this.busStates().map(s => s.g), me = all[this.curBus()];
     return this.inTunnelQueue(me, all);
   },
-  // главный автобус для экрана (панель, подсказки, цвета на табличках): тот, что ждёт игрока дольше всех,
-  // иначе — первый из выехавших
+  // запомнить, с какого момента каждый автобус ждёт игрока (по номеру автобуса): кто раньше встал, тот и первый
+  noteWaits() {
+    const at = this._waitAt || (this._waitAt = {}), seen = {};
+    let tick = this._waitTick || 0;
+    for (const s of this.busStates()) {
+      const no = s.g.bus.no;
+      if (!s.g.waiting) continue;
+      seen[no] = true;
+      if (at[no] == null) at[no] = ++tick;
+    }
+    for (const no of Object.keys(at)) if (!seen[no]) delete at[no];
+    this._waitTick = tick;
+  },
+  // игрок нажал на ждущий автобус: его кнопки показываются сразу, он встаёт первым в очередь решений
+  pickBus(no) {
+    const at = this._waitAt || (this._waitAt = {});
+    if (at[no] == null) return;
+    at[no] = Math.min(...Object.values(at)) - 1;
+    this.setState(s => ({ g: Object.assign({}, s.g) }));
+  },
+  // главный автобус для экрана (панель, подсказки, цвета на табличках, кнопки): тот, что ждёт игрока
+  // дольше всех, иначе — первый из выехавших
   focusBus() {
-    const st = this.busStates();
-    const wait = st.filter(s => s.g.waiting).sort((a, b) => a.g.bus.no - b.g.bus.no);
+    const st = this.busStates(), at = this._waitAt || {}, since = s => at[s.g.bus.no] ?? Infinity;
+    const queued = st.map(s => s.g);
+    const wait = st.filter(s => s.g.waiting && !this.inTunnelQueue(s.g, queued)).sort((a, b) => since(a) - since(b) || a.g.bus.no - b.g.bus.no);
     if (wait.length) return wait[0].id;
     const all = st.map(s => s.g);
     const out = st.filter(s => !this.inTunnelQueue(s.g, all)).sort((a, b) => a.g.bus.no - b.g.bus.no);

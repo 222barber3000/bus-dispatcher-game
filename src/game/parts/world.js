@@ -37,6 +37,7 @@ export default {
     if (!prev || stars > prev.stars || stars === prev.stars && res.hits < prev.hits) all[id] = { stars, hits: res.hits };
     this._roads = all; save.saveRoads(all);
     this.forceUpdate();
+    this.trophyCheck();   // Зал славы: дорога между мирами
     return { stars, coins: res.coins + DRIVE.finishCoins };
   },
   worldVals() {

@@ -6,6 +6,9 @@ import { MUSIC_PLAN } from '../../audio/music.js';
 import { worldOf, worldTrack } from '../worlds.js';
 import { BOARD_STEPS } from '../../audio/sfx.js';
 
+// как часто (мс) могут звучать повторяющиеся звуки: посадка, стрелка, ушедший торопыга,
+// сигнал красной стрелки и гудки в пробке. Чтобы не надоедали, когда на карте несколько автобусов
+export const SOUND_GAP = { board: 120, arrow: 400, gone: 1500, danger: 5000, honk: 8000 };
 
 export default {
   soundTick(g) {
@@ -37,21 +40,31 @@ export default {
     if (g.status !== 'play') return;
 
     if (this._snd.k !== p.k && g.coinPop) play('coinTrip');
+    // частые звуки не чаще, чем раз в gap мс: с несколькими автобусами они иначе сыплются друг на друга
+    const often = (name, gap, opts) => {
+      const now = Date.now(), last = this._sndLast || (this._sndLast = {});
+      if (now - (last[name] || 0) < gap) return;
+      last[name] = now;
+      play(name, opts);
+    };
     buses.forEach((b, i) => {
       const was = p.buses && p.buses[i];
       if (!was) return;
       if (b.no === was.no && b.load > was.load) {
         if (b.load >= this.cap) play('busFull');
-        else play('board', { shift: BOARD_STEPS[Math.min(b.load - 1, BOARD_STEPS.length - 1)] });
+        else often('board', SOUND_GAP.board, { shift: BOARD_STEPS[Math.min(b.load - 1, BOARD_STEPS.length - 1)] });
       }
-      if (was.waiting && !b.waiting) play('arrow');
+      if (was.waiting && !b.waiting) often('arrow', SOUND_GAP.arrow);
     });
-    if ((g.gone || 0) > p.gone) play('gone');
+    if ((g.gone || 0) > p.gone) often('gone', SOUND_GAP.gone);
     if (g.timeLeft !== p.time && g.timeLeft > 0 && g.timeLeft <= 10) play(g.timeLeft <= 3 ? 'tickLast' : 'tick');
     // новая опасность рядом (красная стрелка) или затор на дороге
     const danger = s => s.replace('J', '');
-    if (danger(sig) && danger(sig) !== danger(p.sig) && this._snd.waiting) play('danger');
-    if (sig.includes('J') && !p.sig.includes('J')) this.honk();
+    if (danger(sig) && danger(sig) !== danger(p.sig) && this._snd.waiting) often('danger', SOUND_GAP.danger);
+    if (sig.includes('J') && !p.sig.includes('J')) {
+      const now = Date.now();
+      if (now - (this._honkAt || 0) >= SOUND_GAP.honk) { this._honkAt = now; this.honk(); }
+    }
   },
   // в пробке гудят разные машины (свой набор гудков у каждого мира): случайный гудок, немного выше или ниже,
   // иногда сзади отвечает вторая машина

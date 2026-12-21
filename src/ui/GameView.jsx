@@ -27,6 +27,7 @@ import PauseScreen from './screens/PauseScreen.jsx';
 import CrewScreen from './screens/CrewScreen.jsx';
 import WorldMap from './screens/WorldMap.jsx';
 import DriveMode from './screens/DriveMode.jsx';
+import HallOfFame, { TrophyToast } from './screens/HallOfFame.jsx';
 
 export default function GameView({ g }) {
   return (
@@ -59,6 +60,9 @@ export default function GameView({ g }) {
         <ResultScreen g={g} />
         <WorldMap g={g} />
         <DriveMode g={g} />
+        <HallOfFame g={g} />
+        {/* плашка «Достижение получено» — поверх всех экранов */}
+        <TrophyToast g={g} />
         {/* «Добавьте игру на экран Домой»: после загрузки, только на телефоне и планшете */}
         <InstallHint />
       </Stage>

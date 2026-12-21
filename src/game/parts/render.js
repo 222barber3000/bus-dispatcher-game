@@ -80,7 +80,7 @@ export default {
     if (playing) this.thawBus(); else if (g0.status === 'play') this.freezeBus();
     // несколько автобусов: панель и подсказки — про главный автобус, а сами автобусы и их кнопки — все
     const multi = this.fleetN() > 1;
-    if (multi) this.useBus(this.focusBus());
+    if (multi) { this.noteWaits(); this.useBus(this.focusBus()); }
     const g = this.state.g, goal = this.goal;
     const perBus = this.forBuses(id => {
       const b = this.state.g;
@@ -89,6 +89,11 @@ export default {
     });
     this._boardNow = multi ? perBus.map(p => p.board).filter(Boolean) : null;
     const mainCtl = perBus[this.curBus()].ctl;
+    // другие ждущие автобусы: значок «жду» над ними, нажатие на автобус отдаёт кнопки ему
+    if (multi && !this.superOn(g)) perBus.forEach((p, id) => {
+      const s = id === this.curBus() ? null : g.fleet[id] && g.fleet[id].g;
+      if (s && s.waiting && !p.hidden) Object.assign(p.view, { waitMark: 1, onPick: () => this.pickBus(s.bus.no) });
+    });
     const CAR_FILTER = { red: 'none', blue: 'hue-rotate(205deg) saturate(1.1)', green: 'hue-rotate(110deg) saturate(.9)', yellow: 'hue-rotate(45deg) brightness(1.15)' };
     const carList = this.curMap.cars && this.cars && this._carRun === g.runId ? this.cars.map(c => {
       const v = c.axis === 'v', back = (c.x1 || 0) < (c.x0 || 0);
@@ -108,9 +113,10 @@ export default {
     const vals = { g: {
       ...mainCtl,
       slA: perBus.some(p => p.ctl.slA) ? 1 : 0, slB: perBus.some(p => p.ctl.slB) ? 1 : 0,
-      // кнопки всех автобусов (на уровне с одним автобусом — только его)
-      // в супер-режиме автобусы едут сами: кнопок маршрутов нет
-      ctls: this.superOn(g) ? [] : perBus.filter(p => !p.hidden).map(p => p.ctl),
+      // кнопки только одного автобуса — того, что ждёт дольше всех: решения по одному, без леса стрелок.
+      // Остальные ждущие стоят и получат свои кнопки по очереди (на уровне с одним автобусом — только его).
+      // В супер-режиме автобусы едут сами: кнопок маршрутов нет
+      ctls: this.superOn(g) ? [] : multi ? [mainCtl] : perBus.filter(p => !p.hidden).map(p => p.ctl),
       buses: perBus.filter(p => !p.hidden).map(p => p.view),
       busCount: perBus.length,
       delivered: g.delivered, goal, waitA: g.waitA, waitB: g.waitB,
@@ -265,6 +271,7 @@ export default {
       ...(g.garageOpen ? this.garageVals() : {}),
       ...this.worldVals(),
       ...this.crewVals(g),
+      ...this.trophyVals(g),
       onCloseSettings: () => this.closeSettings(),
       onReset: () => this.reset(),
       onResetProgress: () => this.resetProgress(),

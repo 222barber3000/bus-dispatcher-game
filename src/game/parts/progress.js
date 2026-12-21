@@ -81,5 +81,6 @@ export default {
     this._coinKeys[key] = 1;
     this._coins = this.coinsTotal() + n;
     save.saveCoins(this._coins);
+    if (!String(key).startsWith('trophy:')) this.trophyCoins(n);
   },
 };
