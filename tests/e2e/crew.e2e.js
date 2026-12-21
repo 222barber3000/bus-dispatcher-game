@@ -26,7 +26,7 @@ test('куплено больше, чем можно на уровень: выб
 
 test('куплено не больше лимита: окна нет, едут все купленные', async ({ page }) => {
   await openGame(page, { garage: { buses: ['city', 'van', 'mini'] } });
-  await startLevel(page, 5);                                   // уровень 5: до 3 автобусов
+  await startLevel(page, 6);                                   // уровень 6: до 3 автобусов
   await expect(page.locator('[data-crew]')).toHaveCount(0);
   expect(await page.evaluate(() => window.__game.busStates().map(b => b.g.mid))).toEqual(['city', 'van', 'mini']);
 });
