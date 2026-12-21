@@ -112,9 +112,10 @@ export function Medal({ colors, size = 34, locked, secret, platinum }) {
 }
 
 // замок
-export const LockIcon = p => (
+// open — открытый замок (дужка откинута вправо)
+export const LockIcon = ({ open, ...p }) => (
   <Svg {...p}>
-    <path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" {...line} />
+    <path d={open ? "M8 10.5V7a4 4 0 0 1 7.8-1.2" : "M8 10.5V8a4 4 0 0 1 8 0v2.5"} {...line} />
     <rect x="5.5" y="10.5" width="13" height="10" rx="2.6" {...line} />
     <path d="M12 14.5v2" {...line} />
   </Svg>

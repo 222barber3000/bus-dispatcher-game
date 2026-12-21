@@ -1,6 +1,6 @@
 // Гараж: модели автобуса, улучшения и покраска за монеты. Открывается с заставки.
 import { Fragment, useRef, useEffect } from 'react';
-import { BackIcon, NextIcon, CoinIcon } from '../icons.jsx';
+import { BackIcon, NextIcon, CoinIcon, LockIcon } from '../icons.jsx';
 import { show, each } from '../helpers.js';
 import './garage.css';
 
@@ -107,13 +107,19 @@ function Showcase({ s, f }) {
         <div className="gar-beam"></div><div className="gar-lamp"></div>
         <div className="gar-name" data-garage-name="1">
           {show(s.name)}
-          {s.chip ? <div><span className={"gar-chip" + (s.chipNew ? " new" : "") + (s.chipHave ? " have" : "")}>{show(s.chip)}</span></div> : null}
+          {s.chip ? <div><span className={"gar-chip" + (s.chipNew ? " new" : "") + (s.chipHave ? " have" : "") + (s.chipLock ? " lock" : "")}>{s.chipLock ? <LockIcon size={10} /> : null}{show(s.chip)}</span></div> : null}
         </div>
         {f ? <Fleet f={f} /> : null}
         <div className="gar-dots">{each(s.dots).map((on, i) => <i key={i} className={on ? "on" : ""}></i>)}</div>
         <div className="gar-plat"></div>
-        <div key={s.key} className={"gar-bus" + (s.dir ? " gar-in-" + s.dir : "")}>
-          <img src={s.img} alt="" draggable="false" style={{ width: s.imgW, filter: s.paintFilter !== 'none' ? s.paintFilter + ' drop-shadow(0 6px 4px rgba(60,40,0,.25))' : undefined }} />
+        <div key={s.key} className={"gar-bus" + (s.dir ? " gar-in-" + s.dir : "") + (s.locked ? " gar-locked" : "")}>
+          <img src={s.img} alt="" draggable="false" style={{ width: s.imgW, filter: s.locked ? undefined : s.paintFilter !== 'none' ? s.paintFilter + ' drop-shadow(0 6px 4px rgba(60,40,0,.25))' : undefined }} />
+          {s.locked ? (
+            <div className="gar-lock" data-garage-lock="1">
+              <div className="gar-lock-ic"><LockIcon size={30} /></div>
+              <div className="gar-lock-t">{show(s.lockText)}</div>
+            </div>
+          ) : null}
         </div>
         <div className="btn btn-light gar-arr" data-garage-prev="1" onPointerDown={e => e.stopPropagation()} onClick={s.onPrev} style={{ left: "22px" }} aria-label="Предыдущая модель"><BackIcon size={22} /></div>
         <div className="btn btn-light gar-arr" data-garage-next="1" onPointerDown={e => e.stopPropagation()} onClick={s.onNext} style={{ right: "22px" }} aria-label="Следующая модель"><NextIcon size={22} /></div>
@@ -131,7 +137,7 @@ function Showcase({ s, f }) {
         <div className="gar-buy">
           <div className="gar-about">{show(s.about)}</div>
           <div className="gar-price" data-garage-price="1">{show(s.priceNote)}</div>
-          <div className={"btn btn-" + s.btnKind} data-garage-buy="1" onClick={s.onPick} style={{ height: "38px", borderRadius: "11px", font: "800 12px/1 Onest" }}>{show(s.btnLabel)}{s.btnCoin ? <CoinIcon size={15} /> : null}</div>
+          <div className={"btn btn-" + s.btnKind} data-garage-buy="1" onClick={s.onPick} style={{ height: "38px", borderRadius: "11px", font: "800 12px/1 Onest" }}>{s.btnLock ? <LockIcon size={15} /> : null}{show(s.btnLabel)}{s.btnCoin ? <CoinIcon size={15} /> : null}</div>
         </div>
       </div>
     </>

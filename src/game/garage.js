@@ -5,21 +5,22 @@
 // Порядок в списке — порядок на витрине гаража (от маленького к большому).
 // side — картинка сбоку для витрины, sideW — её ширина относительно «Городского».
 // Картинки моделей (кроме «Городского») — из Gemini по образцу hero-bus.png, фон вырезан.
+// unlock — номер уровня, который надо пройти, чтобы модель можно было купить (до этого в гараже замок).
 // Меняя картинку, давайте файлу новое имя (например long-v3.webp): иначе браузер может показывать старую из кэша.
 export const MODELS = [
-  { id: 'van', name: 'Шаттл', seats: -4, speed: 1.35, len: 0.7, board: 1, price: 300, isNew: true,
+  { id: 'van', unlock: 2, name: 'Шаттл', seats: -4, speed: 1.35, len: 0.7, board: 1, price: 300, isNew: true,
     side: 'art/garage/van-v2.webp', sideW: 0.75,
     about: '4 места, самый быстрый и короткий: проскакивает перекрёсток первым.' },
-  { id: 'mini', name: 'Мини', seats: -2, speed: 1.2, len: 0.85, board: 1, price: 500,
+  { id: 'mini', unlock: 3, name: 'Мини', seats: -2, speed: 1.2, len: 0.85, board: 1, price: 500,
     side: 'art/garage/mini-v2.webp', sideW: 0.9,
     about: '6 мест, но на 20% быстрее и короче: легче проскочить перекрёсток.' },
   { id: 'city', name: 'Городской', seats: 0, speed: 1, len: 1, board: 1, price: 0,
     side: 'art/hero-bus.png', sideW: 1,
     about: 'Обычный автобус: 8 мест, средняя скорость.' },
-  { id: 'long', name: 'Гармошка', seats: 4, speed: 0.85, len: 1.35, board: 1, price: 1500,
+  { id: 'long', unlock: 5, name: 'Гармошка', seats: 4, speed: 0.85, len: 1.35, board: 1, price: 1500,
     side: 'art/garage/long-v2.webp', sideW: 1.51,
     about: '12 мест, но на 15% медленнее и длиннее: дольше занимает перекрёсток.' },
-  { id: 'dd', name: 'Двухэтажный', seats: 8, speed: 0.8, len: 1.1, board: 0.8, price: 3000, isNew: true,
+  { id: 'dd', unlock: 7, name: 'Двухэтажный', seats: 8, speed: 0.8, len: 1.1, board: 0.8, price: 3000, isNew: true,
     side: 'art/garage/dd-v2.webp', sideW: 1.2,
     about: '16 мест, но медленный и посадка на 25% дольше. Короче «Гармошки».' },
 ];
@@ -75,5 +76,10 @@ export function fleetFee(have) { return FLEET_FEE[Math.min(Math.max(0, have - 1)
 // crew — номера автобусов из buses, которых игрок последний раз взял на уровень;
 // owned — купленные модели (без повторов), model — последняя купленная (её видно на карте мира).
 export const DEFAULT_GARAGE = { owned: ['city'], buses: ['city'], crew: [], model: 'city', doors: 0, motor: 0, duo: 0, paints: ['std'], paint: 'std' };
+
+// закрыта ли модель замком: уровень m.unlock ещё не пройден (unlocked — сколько уровней открыто)
+export function modelLocked(m, unlocked) { return !!m.unlock && (unlocked || 1) <= m.unlock; }
+// модели, которые открываются за прохождение уровня lv
+export function modelsOpenedBy(lv) { return MODELS.filter(m => m.unlock === lv); }
 
 export function modelOf(id) { return MODELS.find(m => m.id === id) || MODELS.find(m => m.id === 'city'); }
