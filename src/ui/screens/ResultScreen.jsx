@@ -15,7 +15,7 @@ export default function ResultScreen({ g }) {
               <div style={{ font: "800 27.2px/1 Unbounded", color: "#1b241d" }}>
                 {show(g?.overTitle)}
               </div>
-              <Stars n={g?.stars} size={26} gap={4} />
+              <Stars n={g?.stars} size={26} gap={4} pop />
               {each(g?.starGoals).length ? (
                 <div style={{ display: "flex", flexDirection: "column", gap: "4px", alignSelf: "stretch", padding: "2px 6px" }}>
                   {each(g?.starGoals).map((sg, i13) => (

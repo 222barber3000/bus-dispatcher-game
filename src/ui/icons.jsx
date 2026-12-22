@@ -145,10 +145,13 @@ export const StarIcon = ({ on, ...p }) => (
       fill={on ? AMBER : 'none'} stroke={on ? '#c07f24' : '#c9c3b4'} strokeWidth="2" strokeLinejoin="round" />
   </Svg>
 );
-export function Stars({ n = 0, of = 3, size = 16, gap = 2 }) {
+// pop — звёзды по очереди «впрыгивают» с искрой (экран итогов, класс star-pop в pseudo.css)
+export function Stars({ n = 0, of = 3, size = 16, gap = 2, pop = false }) {
   return (
     <span style={{ display: 'inline-flex', gap: gap + 'px', alignItems: 'center' }} aria-label={'звёзд: ' + n + ' из ' + of} role="img">
-      {Array.from({ length: of }, (_, i) => <StarIcon key={i} on={i < n} size={size} />)}
+      {Array.from({ length: of }, (_, i) => pop && i < n
+        ? <span key={i} className="star-pop" style={{ '--i': i }}><StarIcon on size={size} /></span>
+        : <StarIcon key={i} on={i < n} size={size} />)}
     </span>
   );
 }
