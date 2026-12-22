@@ -54,3 +54,9 @@
 /* окно паузы лежит внутри замороженной сцены — его появление замораживать нельзя */
 .scene-frozen .ui-dim, .scene-frozen .ui-window { animation-play-state:running !important; }
 @media (prefers-reduced-motion: reduce) { .ui-dim, .ui-window { animation:none; } }
+
+/* Живость: летящие в счётчик монеты (ui/scene/CoinFlight.jsx) и «подпрыгивание» счётчика */
+.coin-fly { position:fixed; z-index:40; pointer-events:none; will-change:transform,opacity; }
+.coin-fly svg { width:100%; height:100%; display:block; }
+.hud-coins-bump { animation:hud-bump .32s cubic-bezier(.2,1.6,.4,1); }
+@keyframes hud-bump { 40% { transform:scale(1.25); } }

@@ -168,6 +168,9 @@ export default {
       mapTiles: this.curMap.tiles || [],
       cars: carList,
       coins: this.coinsTotal(), coinPopN: g.coinPop ? g.coinPop.n : 0, coinAnim: g.coinPop ? 'coinpop' + (g.coinPop.k % 2) : 'none',
+      // монеты летят от автобуса в счётчик (ui/scene/CoinFlight.jsx): номер выплаты, автобус, сколько монет
+      coinFly: g.coinPop ? { k: g.runId + ':' + g.coinPop.k, bus: g.coinPop.bus ?? 0, n: g.coinPop.n } : null,
+      won: g.status === 'win',
       nextShow: this.colorful, nextImg: this.busImg(g.nextCol),
       nextOverlay: this.colorful && this.multiN() > 1 ? stripesOf(this.tripCols(g.nextCol, g.leftCol, busColorsOf(this.curMap))) : null,
       coinsLine: g.coinsRun ? '+' + g.coinsRun + ' монет за уровень' + (g.starBonus ? ' (из них ' + g.starBonus + ' за новые звёзды)' : '') : '',

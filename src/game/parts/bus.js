@@ -260,7 +260,7 @@ export default {
         const off = Math.min(load, un.n), stay = load - off;
         // монеты: 10 за высаженного пассажира и 20 сверху за полный автобус
         const earned = off * 10 + (off >= cap ? 20 : 0);
-        if (earned > 0) { this.addCoins(earned, g.runId + ':' + no); extra = { coinsRun: (g.coinsRun || 0) + earned, coinPop: { n: earned, k: ((g.coinPop && g.coinPop.k) || 0) + 1 } }; }
+        if (earned > 0) { this.addCoins(earned, g.runId + ':' + no); extra = { coinsRun: (g.coinsRun || 0) + earned, coinPop: { n: earned, k: ((g.coinPop && g.coinPop.k) || 0) + 1, bus: this.curBus() } }; }
         extra.cargo = un.stay;
         extra.again = stay > 0;
         // с пассажирами на борту автобус возвращается на круг того же цвета
