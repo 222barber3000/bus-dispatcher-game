@@ -48,7 +48,7 @@ function Card({ t }) {
 export default function HallOfFame({ g }) {
   if (!g?.hallOpen) return null;
   return (
-    <div style={{ position: 'absolute', inset: '0', zIndex: '13', background: '#f7f3e8', padding: '16px 22px 0', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+    <div className="ui-screen" style={{ zIndex: '13', padding: '16px 22px 0', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: '10px' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
         <div className="btn btn-light btn-sm" onClick={g?.onCloseHall} style={{ width: '34px', height: '34px', borderRadius: '11px', font: '800 13px/1 Onest' }} aria-label="Назад">
           <BackIcon size={16} />

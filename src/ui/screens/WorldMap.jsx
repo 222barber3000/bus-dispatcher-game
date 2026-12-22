@@ -12,7 +12,7 @@ export default function WorldMap({ g }) {
   if (!g?.worldOpen) return null;
   const nx = g.worldNext;
   return (
-    <div data-world="1" style={{ position: "absolute", inset: "0", zIndex: "13", background: "#f7f3e8", overflow: "hidden" }}>
+    <div data-world="1" className="ui-screen" style={{ zIndex: "13", overflow: "hidden" }}>
       <svg width="844" height="390" viewBox="0 0 844 390" style={{ position: "absolute", inset: "0" }} aria-hidden="true">
         <defs>
           <pattern id="wmdots" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.3" fill="#e4dfd0" /></pattern>

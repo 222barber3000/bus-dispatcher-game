@@ -6,8 +6,8 @@ import { PlayIcon, RestartIcon, HomeIcon } from '../icons.jsx';
 export default function PauseScreen({ g }) {
   if (!g?.pauseOpen || g?.over) return null;
   return (
-    <div data-pause-card="1" onClick={g?.onResume} style={{ position: "absolute", inset: "0", zIndex: "9", background: "rgba(15,20,16,.58)", display: "flex", alignItems: "center", justifyContent: "center" }}>
-      <div onClick={e => e.stopPropagation()} style={{ background: "#f7f3e8", borderRadius: "24px", padding: "24px 34px 26px", display: "flex", flexDirection: "column", alignItems: "center", gap: "10px", width: "330px", boxShadow: "0 20px 44px rgba(0,0,0,.4)" }}>
+    <div data-pause-card="1" onClick={g?.onResume} className="ui-dim">
+      <div className="ui-window" onClick={e => e.stopPropagation()} style={{ padding: "24px 34px 26px", display: "flex", flexDirection: "column", alignItems: "center", gap: "10px", width: "330px" }}>
         <div style={{ font: "800 9.6px/1 ui-monospace,Menlo,monospace", color: "#8b8677", letterSpacing: ".14em" }}>
           {show(g?.levelKicker)}
         </div>
