@@ -15,6 +15,17 @@ export default function NightLights({ g }) {
       {each(g?.litWindows).map((w, i) => (
         <img key={'w' + i} data-night-window="1" src={w.img} alt="" style={{ position: "absolute", left: `${str(w.x)}px`, top: `${str(w.y)}px`, width: `${str(w.w)}px`, height: `${str(w.h)}px`, pointerEvents: "none", opacity: w.op, filter: "drop-shadow(0 0 2px rgba(255,196,96,.95)) drop-shadow(0 0 5px rgba(255,170,70,.6))" }} />
       ))}
+      {/* неон магазинов и кафе: трубка по краю крыши и цветное пятно на тротуаре (render.js nightVals) */}
+      {each(g?.neon).map((n, i) => (
+        <Fragment key={'n' + i}>
+          <div data-neon-glow="1" style={{ position: "absolute", left: `${n.cx - 34}px`, top: `${n.cy - 14}px`, width: "68px", height: "28px", borderRadius: "50%", pointerEvents: "none",
+            background: `radial-gradient(ellipse, ${n.color}66 0%, ${n.color}22 50%, transparent 72%)`, mixBlendMode: "screen",
+            animation: n.flicker ? "neonflicker 5s steps(1) infinite" : "none" }}></div>
+          <div data-neon="1" style={{ position: "absolute", left: `${n.x}px`, top: `${n.y - 0.8}px`, width: `${n.w}px`, height: "1.6px", borderRadius: "1px", pointerEvents: "none",
+            background: "#fff", boxShadow: `0 0 1.5px 0.6px ${n.color}, 0 0 5px 1.5px ${n.color}, 0 0 10px 2px ${n.color}88`,
+            animation: n.flicker ? "neonflicker 5s steps(1) infinite" : "none" }}></div>
+        </Fragment>
+      ))}
       {/* фонари: пятно света на асфальте и сам фонарь — светящаяся точка */}
       {each(g?.lamps).map((l, i) => (
         <Fragment key={'l' + i}>

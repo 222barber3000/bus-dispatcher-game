@@ -68,14 +68,22 @@ export default {
   // ночные огни (map.night): горящие окна домов из декора и фонари из map.grid.lamps, см. ui/scene/NightLights.jsx
   nightVals() {
     const G = this.curMap.grid;
-    if (!this.curMap.night || !G) return { litWindows: [], lamps: [] };
+    if (!this.curMap.night || !G) return { litWindows: [], lamps: [], neon: [] };
     const litWindows = (G.decor || []).filter(d => d[0].startsWith('house_') && STAMPS[d[0]]).map(d => {
       const sz = STAMPS[d[0]];
       return { img: 'art/kit/lit/' + d[0] + '.png', x: Math.round(d[1] - sz[0] / 2), y: Math.round(d[2] - sz[1] / 2), w: sz[0], h: sz[1], op: 1 };
     });
     // свои фонари уровня, а если их нет — расставленные по тротуарам (gridMap.autoLamps)
     const lamps = (G.lamps || (G.rows ? autoLamps(G) : [])).map(l => ({ x: l[0], y: l[1], flicker: !!l[2] }));
-    return { litWindows, lamps };
+    // неон: светящаяся трубка по переднему краю крыши у магазина и кафе и цветное пятно на тротуаре перед ними.
+    // Доли — где на картинке (art/kit/house_*.webp) передний край крыши
+    const NEON = { house_shop: { color: '#ff5fb0', x0: 0.07, x1: 0.94, y: 0.43 }, house_cafe: { color: '#4fe3ff', x0: 0.16, x1: 0.92, y: 0.42 } };
+    const neon = (G.decor || []).filter(d => NEON[d[0]] && STAMPS[d[0]]).map((d, i) => {
+      const sz = STAMPS[d[0]], n = NEON[d[0]], left = d[1] - sz[0] / 2, top = d[2] - sz[1] / 2;
+      return { x: Math.round(left + n.x0 * sz[0]), y: Math.round(top + n.y * sz[1]), w: Math.round((n.x1 - n.x0) * sz[0]), color: n.color,
+        cx: d[1], cy: Math.round(top + sz[1]), flicker: i % 3 === 1 };
+    });
+    return { litWindows, lamps, neon };
   },
   renderVals() {
     if (!this.spawner) this.spawner = setInterval(() => { this.spawnTick(); this.patienceTick(); this.trafficTick(); this.bonusTick(); this.superTick(); }, 100);
