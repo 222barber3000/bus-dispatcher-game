@@ -1,9 +1,9 @@
-// Супер-режим внизу по центру, как «ульта»: круглая кнопка с молнией, вокруг неё кольцо-шкала.
+// Супер-режим в левом нижнем углу, где нет остановок и дорог: круглая кнопка с молнией, вокруг неё кольцо-шкала.
 // Шкала копится за отвезённых пассажиров; полная — кнопка загорается и пульсирует, подпись «СУПЕР».
 // Пока работает автопилот, кольцо убывает, подпись «АВТОПИЛОТ». Значения — из parts/super.js (superVals).
 import { BoltIcon } from '../icons.jsx';
 
-const SIZE = 44, R = 19, LEN = +(2 * Math.PI * R).toFixed(1);
+const SIZE = 44, LEFT = 18, R = 19, LEN = +(2 * Math.PI * R).toFixed(1);
 const tag = bg => ({ position: "absolute", left: "50%", top: SIZE - 9 + "px", transform: "translateX(-50%)", padding: "3px 7px", borderRadius: "8px",
   background: bg, font: "800 7px/1 Onest", letterSpacing: ".12em", color: "#5a3a06", whiteSpace: "nowrap", boxShadow: "0 2px 5px rgba(20,30,20,.2)" });
 
@@ -23,7 +23,7 @@ export default function SuperButton({ g }) {
   );
   return (
     <div data-super={active ? 'active' : ready ? 'ready' : 'charge'}
-      style={{ position: "absolute", left: 422 - SIZE / 2 + "px", bottom: "14px", width: SIZE + "px", height: SIZE + "px", zIndex: "8", pointerEvents: ready ? "auto" : "none" }}>
+      style={{ position: "absolute", left: LEFT + "px", bottom: "14px", width: SIZE + "px", height: SIZE + "px", zIndex: "8", pointerEvents: ready ? "auto" : "none" }}>
       <div key={ready ? 'r' : active ? 'a' : 'c'} className={lit ? "super-in" : undefined} style={{ position: "absolute", inset: "0" }}>
         <div className={ready ? "super-ready" : undefined} style={{ position: "absolute", inset: "0", animationPlayState: g.superState }}>
           {ready ? <div className="super-glow"></div> : null}
