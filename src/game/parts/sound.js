@@ -17,7 +17,9 @@ export default {
     setSfxStyle(this.opts.chipSfx ? 'chip' : 'soft');
     // свой трек у заставки, у меню (уровни, настройки, гараж) и у уровней; у каждого мира свои (см. worlds.js)
     const music = a.music > 0 && !muted;
-    const track = !this.opts.chipMusic ? 'soft'
+    // на дороге между мирами — дорожная песня
+    const track = g.driveOpen ? (this.opts.chipMusic ? MUSIC_PLAN.road : MUSIC_PLAN.roadSoft)
+      : !this.opts.chipMusic ? 'soft'
       : g.garageOpen || g.menuOpen || g.settingsOpen || g.adminOpen || g.worldOpen ? worldOf(g.level).music.menu
       : g.titleOpen ? MUSIC_PLAN.title : worldTrack(g.level);
     if (this._sndMusic !== music + track) { this._sndMusic = music + track; setMusic(music, track); }
