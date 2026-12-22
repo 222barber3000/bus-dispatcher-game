@@ -9,8 +9,8 @@ export const STAMPS = { house_red: [56, 54], house_orange: [57, 62], house_shop:
   tree_olive: [46, 43], tree_round: [42, 40.5], tree_dark2: [41, 41], tree_light: [36, 36], pine2: [33, 38.5],
   shrubs: [37, 35], shrubs2: [35, 32], flowers: [36, 36], flowers2: [37, 36], gazebo: [82, 69], pond: [176, 98],
   fountain: [76, 79], shelter: [103, 40], bench: [32.5, 20], busstop: [177, 65.5], busstop_r: [177, 65.5], busstop_v: [65.5, 168],
-  car_red: [34, 17.6], car_blue: [34, 17.6], car_white: [34, 17.6], car_yellow: [34, 17.6],
-  car_red_v: [17.6, 34], car_blue_v: [17.6, 34], car_white_v: [17.6, 34], car_yellow_v: [17.6, 34] };
+  car_red: [26, 13.5], car_blue: [26, 13.5], car_white: [26, 13.5], car_yellow: [26, 13.5],
+  car_red_v: [13.5, 26], car_blue_v: [13.5, 26], car_white_v: [13.5, 26], car_yellow_v: [13.5, 26] };
 // busstop_r — та же остановка, зеркально: лестница на платформу справа (люди подходят справа).
 // car_* — машины на стоянке (car_*_v — носом вверх): перекрашенные копии art/car-red.png
 

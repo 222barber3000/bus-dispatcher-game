@@ -319,10 +319,10 @@ export default {
   // размер картинки автобуса на карте. Нос всегда в точке 12 px. Новые картинки (src/game/busArt.js)
   // рисуются на 15% длиннее длины по правилам (VIS) и в своих пропорциях; старая bus-td — 34×16.6 растянутая по длине.
   busBox() {
-    const MIN_H = 14;
+    const MIN_H = 15;
     const w = this.busLen(), art = BUS_ART[this.busModel().id];
     if (!art) return { busW: w + 'px', busL: (12 - w) + 'px' };
-    // короткие модели не уже 14 px: иначе шаттл на полосе выглядит игрушечной палочкой
+    // короткие модели не уже 15 px: иначе шаттл на полосе выглядит игрушечной палочкой
     const wv = +(w * VIS).toFixed(1), h = +Math.max(MIN_H, wv / art.aspect).toFixed(2);
     return { busW: wv + 'px', busL: (12 - wv) + 'px', busH: h + 'px', busT: (-h / 2) + 'px', busOpenH: +(h * (1 + art.openPad)).toFixed(2) + 'px', busArt: true };
   },
