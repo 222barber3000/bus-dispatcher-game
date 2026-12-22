@@ -1,0 +1,105 @@
+"""Остановка в новом стиле: карман из асфальта, платформа из плитки и павильон.
+
+Карман берём из старой картинки art-src/busstop/busstop.webp, платформа там же, где была (PLAT),
+чтобы не сдвинулись ни автобус, ни пешеходные дорожки. Карман и платформу заливаем фактурами
+asphalt.webp и paving.webp (tools/make-road.py), траву делаем прозрачной (под ней трава карты),
+ставим павильон public/art/kit/shelter.webp (tools/make-plants.py) за платформой.
+busstop_r — зеркальная копия (лестница справа), busstop_v — повёрнутая (дорога справа),
+у неё вместо павильона лавочка и знак (см. vertical()).
+
+Запуск: python3 tools/make-busstop.py (после make-road.py и make-plants.py)
+"""
+from pathlib import Path
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter
+
+KIT, SRC, S = Path('public/art/kit'), Path('art-src/busstop/busstop.webp'), 3   # S — во сколько раз крупнее показа
+W, H = 177, 65.5                     # размер на сцене (STAMPS.busstop)
+SHELTER_W = 46                       # павильон длиной с автобус (docs/style.md)
+CURB, LINE = (220, 209, 190, 255), (242, 193, 78, 255)
+
+
+
+def tile(name, size):
+    t = Image.open(KIT / name).convert('RGBA')
+    out = Image.new('RGBA', size)
+    for y in range(0, size[1], t.height):
+        for x in range(0, size[0], t.width):
+            out.alpha_composite(t, (x, y))
+    return out
+
+
+PLAT = (5, 12, 152, 31)      # платформа на сцене: x0, y0, x1, y1 (как у старой картинки)
+STAIRS = 17                  # лестница — от x0 платформы до этого x
+
+
+def bay_mask(size):
+    """Карман: тёмные пиксели старой картинки (2×) выше платформы, растянутые до 3×."""
+    old = np.array(Image.open(SRC).convert('RGBA').resize(size, Image.NEAREST)).astype(int)
+    dark = (old[..., :3].max(axis=2) < 110) & (old[..., 3] > 10)
+    dark[PLAT[1] * S:] = False
+    m = Image.fromarray((dark * 255).astype(np.uint8)).filter(ImageFilter.MedianFilter(7))
+    return m
+
+
+def build(shelter=True):
+    size = (round(W * S), round(H * S))
+    x0, y0, x1, y1 = (v * S for v in PLAT)
+    out = Image.new('RGBA', size, (0, 0, 0, 0))
+    # мягкая тень платформы на траву (вниз вправо, как у всех)
+    sh = Image.new('L', size, 0)
+    ImageDraw.Draw(sh).rectangle([x0, y0, x1, y1], fill=95)
+    sh = sh.filter(ImageFilter.GaussianBlur(4))
+    shadow = Image.new('RGBA', size, (25, 40, 20, 0)); shadow.putalpha(sh)
+    out.alpha_composite(shadow, (5, 7))
+    out.paste(tile('asphalt.webp', size), mask=bay_mask(size))
+    pm = Image.new('L', size, 0)
+    ImageDraw.Draw(pm).rounded_rectangle([x0, y0, x1, y1], radius=6, fill=255)
+    out.paste(tile('paving.webp', size), mask=pm)
+    d = ImageDraw.Draw(out)
+    d.rounded_rectangle([x0, y0, x1, y1], radius=6, outline=CURB, width=4)          # бордюр платформы
+    d.line([(x0 + STAIRS * S - x0 + 6, y0 + 9), (x1 - 8, y0 + 9)], fill=LINE, width=3)  # жёлтая линия у края
+    for k in range(4):                                                               # ступени лестницы
+        x = x0 + 8 + k * ((STAIRS - PLAT[0]) * S - 12) // 3
+        d.line([(x, y0 + 16), (x, y1 - 8)], fill=(150, 142, 128, 255), width=3)
+    if shelter:   # павильон за платформой, по центру: крыша чуть заходит на платформу
+        shel = load('shelter.webp', SHELTER_W)
+        out.alpha_composite(shel, ((x0 + x1) // 2 - shel.width // 2, y1 - round(shel.height * 0.3)))
+    return out
+
+
+def load(name, w):
+    """Картинка из kit, обрезанная по рисунку, шириной w px на сцене (в S раз крупнее)."""
+    im = Image.open(KIT / name).convert('RGBA')
+    im = im.crop(im.getbbox())
+    k = w * S / im.width
+    return im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS)
+
+
+def vertical():
+    """Остановка вдоль вертикальной дороги. Павильон под наклоном нельзя повернуть на бок,
+    а рядом с платформой ему не хватает места, поэтому здесь лавочка и столбик со знаком."""
+    img = build(shelter=False).transpose(Image.ROTATE_270)
+    bench = load("bench.webp", 17)
+    sign = Image.open(KIT / 'shelter.webp').convert('RGBA')
+    sign = sign.crop(sign.getbbox())
+    sign = sign.crop((round(sign.width * 0.895), 0, sign.width, sign.height))   # знак справа от павильона
+    k = 18 * S / Image.open(KIT / 'shelter.webp').height
+    sign = sign.resize((max(1, round(sign.width * k)), round(sign.height * k)), Image.LANCZOS)
+    x = round((H - PLAT[3]) * S) - 2            # левый край платформы после поворота
+    cy = img.height // 2
+    img.alpha_composite(bench, (x - bench.width - 6, cy - bench.height // 2))
+    img.alpha_composite(sign, (x - sign.width - 4, cy - bench.height // 2 - sign.height - 4))
+    return img
+
+
+def main():
+    img = build()
+    img.save(KIT / 'busstop.webp', quality=90)
+    img.transpose(Image.FLIP_LEFT_RIGHT).save(KIT / 'busstop_r.webp', quality=90)
+    vertical().save(KIT / 'busstop_v.webp', quality=90)
+    print('busstop', img.size)
+
+
+if __name__ == '__main__':
+    main()
