@@ -37,6 +37,25 @@ PROPS = {   # лист 3 × 2; урна (1, 2) пока не нужна
 SHEETS = [(Path('art-src/plants.png'), PLANTS, 4), (Path('art-src/houses.png'), HOUSES, 4), (Path('art-src/props.png'), PROPS, 3)]
 
 
+def main_part(cell):
+    """Оставляет в клетке только сам предмет: кусок соседнего рисунка (например корни дерева из ряда выше)
+    отделён от него пустой полосой, по ней и отрезаем. Берём самую большую сплошную полосу строк и столбцов."""
+    import numpy as np
+    a = np.array(cell)[..., 3] > 20
+
+    def longest(mask):
+        best, start, run = (0, 0), None, []
+        for i, v in enumerate(list(mask) + [False]):
+            if v and start is None:
+                start = i
+            elif not v and start is not None:
+                run.append((start, i)); start = None
+        return max(run, key=lambda r: r[1] - r[0]) if run else (0, len(mask))
+    y0, y1 = longest(a.any(axis=1))
+    x0, x1 = longest(a[y0:y1].any(axis=0))
+    return cell.crop((x0, y0, x1, y1))
+
+
 def deglass(img):
     """Стекло павильона Gemini рисует полупрозрачным, сквозь него просвечивает розовый фон:
     такие пиксели делаем светлым голубоватым стеклом."""
@@ -65,7 +84,7 @@ def cut(src, cells, cols, st):
     W, H = sheet.size
     for (r, c), names in cells.items():
         cell = sheet.crop((c * W // cols, r * H // 2, (c + 1) * W // cols, (r + 1) * H // 2))
-        cell = cell.crop(cell.getbbox())
+        cell = cell.crop(cell.getbbox()) if 'shelter' in names else main_part(cell)   # у павильона знак стоит отдельно
         if 'shelter' in names:
             cell = deglass(cell)
         for n in names:
