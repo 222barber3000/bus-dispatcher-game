@@ -28,6 +28,27 @@ function jitter(x, y) {
   return { flip: h < 0.5, k: +(0.75 + h2 * 0.5).toFixed(2) };
 }
 
+// Фонари для ночных уровней, где их не расставили вручную (map.grid.lamps): на тротуаре у каждой второй
+// клетки дороги, с той стороны, где нет соседней дороги, в 5 px от края клетки. Рядом с остановками не ставим.
+export function autoLamps(G) {
+  const cs = G.cell, rows = G.rows, H = rows.length, W = rows[0].length, out = [];
+  const road = (c, r) => r >= 0 && r < H && c >= 0 && c < W && rows[r][c] === '#';
+  const stops = (G.decor || []).filter(d => /^busstop/.test(d[0]));
+  const nearStop = (x, y) => stops.some(d => { const sz = STAMPS[d[0]] || [0, 0]; return Math.abs(x - d[1]) < sz[0] / 2 + 8 && Math.abs(y - d[2]) < sz[1] / 2 + 8; });
+  for (let r = 0; r < H; r++) for (let c = 0; c < W; c++) {
+    if (!road(c, r) || (c + r) % 2) continue;
+    const x0 = G.x0 + c * cs, y0 = G.y0 + r * cs, m = cs / 2, e = 5;
+    const sides = [[0, -1, x0 + m, y0 + e], [0, 1, x0 + m, y0 + cs - e], [-1, 0, x0 + e, y0 + m], [1, 0, x0 + cs - e, y0 + m]];
+    for (const [dc, dr, x, y] of sides) {
+      const nc = c + dc, nr = r + dr;
+      if (road(nc, nr) || nc < 0 || nc >= W || nr < 0 || nr >= H) continue;    // у края карты дорога уходит дальше
+      if (x < 8 || x > 836 || y < 8 || y > 382 || nearStop(x, y)) continue;
+      out.push([Math.round(x), Math.round(y), out.length % 7 === 3 ? 1 : 0]);
+    }
+  }
+  return out;
+}
+
 export function buildGridMap(m) {
   const G = m.grid, cs = G.cell, rows = G.rows, H = rows.length, W = rows[0].length;
   const road = (c, r) => r >= 0 && r < H && c >= 0 && c < W && rows[r][c] === '#';

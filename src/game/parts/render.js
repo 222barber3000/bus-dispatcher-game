@@ -1,6 +1,6 @@
 // Подготовка значений для экрана (GameView): всё, что нужно нарисовать в текущий момент.
 // Методы подключаются к GameLogic (см. GameLogic.js), внутри них this — это игра.
-import { STAMPS } from '../gridMap.js';
+import { STAMPS, autoLamps } from '../gridMap.js';
 import { CAR_ART } from '../carArt.js';
 import { PER_WORLD, WORLDS } from '../worlds.js';
 import { stopPlan, hexOf, terminalsOf, terminalOfRoute, PALETTE, stripesOf, busColorsOf } from '../colors.js';
@@ -73,7 +73,8 @@ export default {
       const sz = STAMPS[d[0]];
       return { img: 'art/kit/lit/' + d[0] + '.png', x: Math.round(d[1] - sz[0] / 2), y: Math.round(d[2] - sz[1] / 2), w: sz[0], h: sz[1], op: 1 };
     });
-    const lamps = (G.lamps || []).map(l => ({ x: l[0], y: l[1], flicker: !!l[2] }));
+    // свои фонари уровня, а если их нет — расставленные по тротуарам (gridMap.autoLamps)
+    const lamps = (G.lamps || (G.rows ? autoLamps(G) : [])).map(l => ({ x: l[0], y: l[1], flicker: !!l[2] }));
     return { litWindows, lamps };
   },
   renderVals() {
