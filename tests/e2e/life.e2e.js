@@ -37,7 +37,7 @@ for (const L of LEVELS) {
         const center = el => { const r = el.getBoundingClientRect(); return { w: r.width / k, h: r.height / k, x: (r.left + r.width / 2 - sr.left) / k, y: (r.top + r.height / 2 - sr.top) / k }; };
         const shown = el => el.checkVisibility({ opacityProperty: true, visibilityProperty: true });
         // машины
-        for (const el of sc.querySelectorAll('img[src*="car-"]')) {
+        for (const el of sc.querySelectorAll('img[src*="car-"], img[src*="art/car/"]')) {
           if (!shown(el)) continue;
           const c = center(el);
           if (c.x < 15 || c.x > 829 || c.y < 10 || c.y > 380) continue;     // въезжает из-за края карты
