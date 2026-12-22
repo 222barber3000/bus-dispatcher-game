@@ -76,8 +76,12 @@ def recolor(img, hexcol):
     return Image.fromarray((a * 255).round().astype(np.uint8), 'RGBA')
 
 
-def open_doors(img):
-    """Кадр «двери открыты»: проём и выдвинутая ступенька по правому борту (низ картинки) у передней двери."""
+# Где на картинке двери (доля длины от хвоста): у объёмного городского их видно две — средняя и передняя.
+DOORS = {'city': [(0.39, 0.485), (0.80, 0.905)]}
+
+
+def open_doors(img, model=''):
+    """Кадр «двери открыты»: проём и выдвинутая ступенька по правому борту (низ картинки) у дверей."""
     w, h = img.size
     pad = round(h * 0.16)
     out = Image.new('RGBA', (w, h + pad), (0, 0, 0, 0))
@@ -85,11 +89,12 @@ def open_doors(img):
     k = 4
     big = Image.new('RGBA', (w * k, (h + pad) * k), (0, 0, 0, 0))
     d = ImageDraw.Draw(big)
-    x0, x1 = 0.60 * w, 0.78 * w
     edge = h * 0.93
-    d.rounded_rectangle([x0 * k, (edge - h * 0.06) * k, x1 * k, (edge + h * 0.03) * k], radius=h * 0.03 * k, fill=(27, 36, 29, 255))
-    d.rounded_rectangle([(x0 + w * 0.01) * k, (edge + h * 0.02) * k, (x1 - w * 0.01) * k, (edge + pad * 0.95) * k],
-                        radius=h * 0.03 * k, fill=(196, 200, 196, 255), outline=(60, 66, 62, 255), width=max(1, int(h * 0.012 * k)))
+    for a, b in DOORS.get(model, [(0.60, 0.78)]):
+        x0, x1 = a * w, b * w
+        d.rounded_rectangle([x0 * k, (edge - h * 0.06) * k, x1 * k, (edge + h * 0.03) * k], radius=h * 0.03 * k, fill=(27, 36, 29, 255))
+        d.rounded_rectangle([(x0 + w * 0.01) * k, (edge + h * 0.02) * k, (x1 - w * 0.01) * k, (edge + pad * 0.95) * k],
+                            radius=h * 0.03 * k, fill=(196, 200, 196, 255), outline=(60, 66, 62, 255), width=max(1, int(h * 0.012 * k)))
     out.alpha_composite(big.resize(out.size, Image.LANCZOS))
     return out
 
@@ -114,7 +119,7 @@ def main():
         for suf, col in COLORS.items():
             body = base if col is None else recolor(base, col)
             for opn in ('', '-open'):
-                img = open_doors(body) if opn else body
+                img = open_doors(body, model) if opn else body
                 save(img, OUT / f'{model}{opn}{suf}.webp')
                 m = marks.mark(img, marks.SHAPE[SHAPE[suf]], W * 0.42, H * 0.5, H * 0.2, max(1.5, H * 0.04))
                 save(m, OUT / 'mark' / f'{model}{opn}{suf}.webp')
