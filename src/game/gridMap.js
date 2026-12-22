@@ -7,8 +7,8 @@ import { resample } from './geometry.js';
 export const STAMPS = { house_red: [56, 54], house_orange: [57, 62], house_shop: [59, 48], house_cafe: [57.5, 48], house_villa: [55, 48],
   house_green: [55, 59.5], house_blue: [58, 52.5], house_yellow: [56, 46], tree_dark: [47, 45], tree_yellow: [43, 38], tree_pine: [33, 41],
   tree_olive: [46, 43], tree_round: [42, 40.5], tree_dark2: [41, 41], tree_light: [36, 36], pine2: [33, 38.5],
-  shrubs: [37, 35], shrubs2: [35, 32], flowers: [36, 36], flowers2: [37, 36], gazebo: [82, 69], pond: [176, 98],
-  fountain: [76, 79], shelter: [103, 40], bench: [32.5, 20], busstop: [177, 65.5], busstop_r: [177, 65.5], busstop_v: [65.5, 168],
+  shrubs: [37, 35], shrubs2: [35, 32], flowers: [36, 36], flowers2: [37, 36], gazebo: [38, 32], pond: [112, 62],
+  fountain: [40, 41.5], shelter: [46, 18], bench: [17, 10.5], busstop: [177, 65.5], busstop_r: [177, 65.5], busstop_v: [65.5, 168],
   car_red: [26, 13.5], car_blue: [26, 13.5], car_white: [26, 13.5], car_yellow: [26, 13.5],
   car_red_v: [13.5, 26], car_blue_v: [13.5, 26], car_white_v: [13.5, 26], car_yellow_v: [13.5, 26] };
 // busstop_r — та же остановка, зеркально: лестница на платформу справа (люди подходят справа).
