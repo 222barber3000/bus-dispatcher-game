@@ -6,19 +6,26 @@ import { HeadBeam, HeadLamps } from './NightLights.jsx';
 export default function Buses({ g }) {
   return (
     <>
+      {/* новые картинки (src/game/busArt.js): тень одна на весь слой, поэтому всегда падает вниз вправо и не крутится вместе с автобусом */}
+      <div data-bus-layer="1" style={{ position: "absolute", left: "0", top: "0", width: "0", height: "0", filter: g?.buses?.[0]?.busArt && g?.buses?.[0]?.shadowOp ? "drop-shadow(1.6px 2.2px 1.3px rgba(30,40,25,.4))" : undefined }}>
+        {each(g?.buses).map((b, i8) => (
+          <Fragment key={b?.id ?? i8}>
+            <div data-bus="1" data-bus-id={b?.id ?? 0} onClick={b?.onPick} style={{ cursor: b?.onPick ? "pointer" : undefined, position: "absolute", left: "0", top: "0", width: "0", height: "0", offsetPath: `path('${str(b?.path)}')`, offsetRotate: "auto", offsetDistance: b?.dist }}>
+              {g?.nightOn ? <HeadBeam front={12} /> : null}
+              <div style={{ position: "absolute", left: "-15px", top: "-7px", width: "30px", height: "14px", background: "rgba(30,45,25,.28)", borderRadius: "7px", filter: "blur(3px)", opacity: b?.busArt ? 0 : b?.shadowOp }}></div>
+              <img src={b?.img} data-bus-img="1" style={{ position: "absolute", left: b?.busL ?? "-22px", top: b?.busT ?? "-8px", width: b?.busW ?? "34px", height: b?.busH ?? "16.6px", filter: b?.paintFilter, transform: `rotate(${str(b?.tdRot)})` }} />
+              {b?.paintOverlay ? (
+                <div data-bus-paint="1" style={{ position: "absolute", left: b?.busL ?? "-22px", top: b?.busT ?? "-8px", width: b?.busW ?? "34px", height: b?.busH ?? "16.6px", background: b.paintOverlay, WebkitMaskImage: `url(${b.img})`, maskImage: `url(${b.img})`, WebkitMaskSize: "100% 100%", maskSize: "100% 100%", transform: `rotate(${str(b?.tdRot)})`, pointerEvents: "none" }}></div>
+              ) : null}
+              <img src={b?.imgOpen} style={{ position: "absolute", left: b?.busL ?? "-22px", top: b?.busT ?? "-8px", width: b?.busW ?? "34px", height: b?.busOpenH ?? "17.6px", opacity: b?.doorOpen, filter: b?.paintFilter, transition: "opacity .2s ease", transform: `rotate(${str(b?.tdRot)})` }} />
+              {/* ночью: фары и габариты (нос автобуса — в точке 12 px, хвост — в 12 − длина) */}
+              {g?.nightOn ? <HeadLamps front={12} rear={12 - (parseFloat(b?.busW) || 34)} half={6} /> : null}
+            </div>
+          </Fragment>
+        ))}
+      </div>
       {each(g?.buses).map((b, i8) => (
         <Fragment key={b?.id ?? i8}>
-          <div data-bus="1" data-bus-id={b?.id ?? 0} onClick={b?.onPick} style={{ cursor: b?.onPick ? "pointer" : undefined, position: "absolute", left: "0", top: "0", width: "0", height: "0", offsetPath: `path('${str(b?.path)}')`, offsetRotate: "auto", offsetDistance: b?.dist }}>
-            {g?.nightOn ? <HeadBeam front={12} /> : null}
-            <div style={{ position: "absolute", left: "-15px", top: "-7px", width: "30px", height: "14px", background: "rgba(30,45,25,.28)", borderRadius: "7px", filter: "blur(3px)", opacity: b?.shadowOp }}></div>
-            <img src={b?.img} data-bus-img="1" style={{ position: "absolute", left: b?.busL ?? "-22px", top: "-8px", width: b?.busW ?? "34px", height: "16.6px", filter: b?.paintFilter, transform: `rotate(${str(b?.tdRot)})` }} />
-            {b?.paintOverlay ? (
-              <div data-bus-paint="1" style={{ position: "absolute", left: b?.busL ?? "-22px", top: "-8px", width: b?.busW ?? "34px", height: "16.6px", background: b.paintOverlay, WebkitMaskImage: `url(${b.img})`, maskImage: `url(${b.img})`, WebkitMaskSize: "100% 100%", maskSize: "100% 100%", transform: `rotate(${str(b?.tdRot)})`, pointerEvents: "none" }}></div>
-            ) : null}
-            <img src={b?.imgOpen} style={{ position: "absolute", left: b?.busL ?? "-22px", top: "-8px", width: b?.busW ?? "34px", height: "17.6px", opacity: b?.doorOpen, filter: b?.paintFilter, transition: "opacity .2s ease", transform: `rotate(${str(b?.tdRot)})` }} />
-            {/* ночью: фары и габариты (нос автобуса — в точке 12 px, хвост — в 12 − длина) */}
-            {g?.nightOn ? <HeadLamps front={12} rear={12 - (parseFloat(b?.busW) || 34)} half={6} /> : null}
-          </div>
           <div data-bus="1" data-bus-id={b?.id ?? 0} style={{ position: "absolute", left: "0", top: "0", width: "0", height: "0", offsetPath: `path('${str(b?.path)}')`, offsetRotate: "0deg", offsetDistance: b?.dist }}>
             {b?.waitMark ? (
               <div data-bus-wait="1" onClick={b?.onPick} style={{ position: "absolute", left: "-37px", top: "-34px", width: "14px", height: "14px", borderRadius: "50%", background: "#f2c14e", border: "1.5px solid #1b241d", font: "800 9px/12px Unbounded", color: "#1b241d", textAlign: "center", cursor: "pointer", animation: "dangerpulse 1.2s ease-in-out infinite alternate" }}>…</div>

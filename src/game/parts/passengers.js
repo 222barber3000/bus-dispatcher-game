@@ -4,13 +4,19 @@
 import { spanIn } from '../geometry.js';
 import { paxColorAt, stopPlan, isColorLevel, busColorsOf, countByColor, canBoard, busSuffixOf, addCargo, tripColors, stripeSeats, stripeLoad, STOP_KEYS } from '../colors.js';
 import { multiCount } from '../garage.js';
+import { BUS_ART } from '../busArt.js';
 import { hasTraits, traitAt, boardMul, patienceLeft, patienceOf, OLD_WALK, COMEBACK_MS } from '../traits.js';
 
 export default {
   paxSprite(stop) { return this.paxImg(this.paxColor(stop)); },
   // картинки пассажира и автобуса; в режиме «Значки цветов» — копии с фигурой (tools/make-color-marks.py)
   paxImg(c, old) { return 'url(art/' + (this.opts.colorMarks ? 'mark/' : '') + 'pax-td-' + (old ? 'old-' : '') + c + '.png)'; },
-  busImg(c, open) { return 'art/' + (this.opts.colorMarks ? 'mark/' : '') + 'bus-td' + (open ? '-open' : '') + this.busSuffix(c) + '.png'; },
+  // модели, уже нарисованные в новом стиле (src/game/busArt.js), берут свою картинку из art/bus/, остальные — общую bus-td
+  busImg(c, open) {
+    const m = this.busModel().id, mark = this.opts.colorMarks ? 'mark/' : '';
+    if (BUS_ART[m]) return 'art/bus/' + mark + m + (open ? '-open' : '') + this.busSuffix(c) + '.webp';
+    return 'art/' + mark + 'bus-td' + (open ? '-open' : '') + this.busSuffix(c) + '.png';
+  },
   // одноцветная остановка: цвет её пассажиров (для уровней без смешанных очередей)
   paxColor(stop) { return stopPlan(this.curMap, stop)[0]; },
   // у каждого пассажира своя запись в очереди (цвет, характер): уровни с цветами или с пожилыми и торопыгами
