@@ -11,10 +11,13 @@ export default function Buses({ g }) {
       <div data-bus-layer="1" style={{ position: "absolute", left: "0", top: "0", width: "0", height: "0", filter: g?.buses?.[0]?.busArt && g?.buses?.[0]?.shadowOp ? "drop-shadow(1.6px 2.2px 1.3px rgba(30,40,25,.4))" : undefined }}>
         {each(g?.buses).map((b, i8) => (
           <Fragment key={b?.id ?? i8}>
-            <div data-bus="1" data-bus-id={b?.id ?? 0} onClick={b?.onPick} style={{ cursor: b?.onPick ? "pointer" : undefined, position: "absolute", left: "0", top: "0", width: "0", height: "0", offsetPath: `path('${str(b?.path)}')`, offsetRotate: "auto", offsetDistance: b?.dist }}>
+            <div data-bus="1" data-bus-id={b?.id ?? 0} data-life={b?.busArt ? str(b?.path) : undefined} onClick={b?.onPick} style={{ cursor: b?.onPick ? "pointer" : undefined, position: "absolute", left: "0", top: "0", width: "0", height: "0", offsetPath: `path('${str(b?.path)}')`, offsetRotate: "auto", offsetDistance: b?.dist }}>
               {g?.nightOn ? <HeadBeam front={12} /> : null}
               <div style={{ position: "absolute", left: "-15px", top: "-7px", width: "30px", height: "14px", background: "rgba(30,45,25,.28)", borderRadius: "7px", filter: "blur(3px)", opacity: b?.busArt ? 0 : b?.shadowOp }}></div>
-              <BusBody b={b} half={b?.artic ? "front" : null} />
+              <div data-bus-sway="1" style={{ position: "absolute", left: "0", top: "0" }}>
+                <BusBody b={b} half={b?.artic ? "front" : null} />
+                {b?.busArt ? <BusLights b={b} /> : null}
+              </div>
               {/* ночью: фары и габариты (нос автобуса — в точке 12 px, хвост — в 12 − длина) */}
               {g?.nightOn ? <HeadLamps front={12} rear={12 - (parseFloat(b?.busW) || 34)} half={6} /> : null}
             </div>
@@ -66,6 +69,26 @@ function BusBody({ b, half }) {
         <div data-bus-paint="1" style={{ position: "absolute", left, top: b?.busT ?? "-8px", width: b?.busW ?? "34px", height: b?.busH ?? "16.6px", background: b.paintOverlay, WebkitMaskImage: `url(${b.img})`, maskImage: `url(${b.img})`, WebkitMaskSize: "100% 100%", maskSize: "100% 100%", transform: rot, clipPath: clip, pointerEvents: "none" }}></div>
       ) : null}
       <img src={b?.imgOpen} style={{ position: "absolute", left, top: b?.busT ?? "-8px", width: b?.busW ?? "34px", height: b?.busOpenH ?? "17.6px", opacity: b?.doorOpen, filter: b?.paintFilter, transition: "opacity .2s ease", transform: rot, clipPath: clip }} />
+    </>
+  );
+}
+
+// стоп-сигналы и поворотники; яркость каждый кадр ставит game/busLife.js.
+// Нос автобуса — в точке 12 px, хвост — в 12 − длина; у гармошки задние огни на задней секции не рисуем.
+function BusLights({ b }) {
+  const len = parseFloat(b?.busW) || 44, half = (parseFloat(b?.busH) || 16) * 0.36;
+  const rear = 12 - len + 1.5, front = 10;
+  const dot = (x, y, color, glow, attrs) => (
+    <div {...attrs} style={{ position: "absolute", left: `${x - 1.2}px`, top: `${y - 1.2}px`, width: "2.4px", height: "2.4px", borderRadius: "50%", background: color, boxShadow: `0 0 3px 1px ${glow}`, opacity: 0, pointerEvents: "none" }}></div>
+  );
+  return (
+    <>
+      {!b?.artic ? dot(rear, -half, "#ff5a44", "rgba(255,70,50,.8)", { "data-brake": "1" }) : null}
+      {!b?.artic ? dot(rear, half, "#ff5a44", "rgba(255,70,50,.8)", { "data-brake": "1" }) : null}
+      {dot(front, -half - 0.6, "#ffb43a", "rgba(255,170,40,.9)", { "data-blink": "-1" })}
+      {dot(front, half + 0.6, "#ffb43a", "rgba(255,170,40,.9)", { "data-blink": "1" })}
+      {!b?.artic ? dot(rear, -half - 0.6, "#ffb43a", "rgba(255,170,40,.9)", { "data-blink": "-1" }) : null}
+      {!b?.artic ? dot(rear, half + 0.6, "#ffb43a", "rgba(255,170,40,.9)", { "data-blink": "1" }) : null}
     </>
   );
 }
