@@ -2,7 +2,8 @@
 // Методы подключаются к GameLogic (см. GameLogic.js), внутри них this — это игра.
 import * as save from '../../storage/save.js';
 import { MODELS, UPGRADES, PAINTS, MULTI, DEFAULT_GARAGE, BASE_LEN, FLEET_MAX, modelOf, paintOf, multiCount, fleetFee, modelLocked } from '../garage.js';
-import { stripesOf } from '../colors.js';
+import { bandsOf } from '../colors.js';
+import { FRONT_PART, REAR_PART } from '../artic.js';
 import { play } from '../../audio/sound.js';
 
 const plural = (n, a, b, c) => { const m10 = n % 10, m100 = n % 100; return m10 === 1 && m100 !== 11 ? a : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? b : c; };
@@ -70,10 +71,15 @@ export default {
     this.setGarage(Object.assign({}, gar, { paint: id }));
   },
   // раскраска на карте: только на уровнях без цветового правила (там цвет автобуса что-то значит)
-  // На цветных уровнях вместо раскраски — полосы дополнительных цветов («Цветной кузов»).
+  // На цветных уровнях раскраски нет: кузов поделён между цветами автобуса (busBands).
   paintNow() {
     if (!this.colorful) return paintOf(this.garage().paint);
-    return Object.assign({}, paintOf('std'), { overlay: stripesOf(this.busCols) });
+    return paintOf('std');
+  },
+  // «Цветной кузов»: части кузова дополнительных цветов с картинками для модели выбранного автобуса
+  busBands(cols) {
+    const joint = this.busModel().id === 'long' ? [REAR_PART, FRONT_PART] : null;
+    return bandsOf(cols, joint).map(b => Object.assign(b, { img: this.busImg(b.c), imgOpen: this.busImg(b.c, true) }));
   },
   setGarageTab(tab) { play('click'); this.setState(s => ({ g: Object.assign({}, s.g, { garageTab: tab }) })); },
   // витрина открывается на выбранной модели
@@ -116,8 +122,8 @@ export default {
         return { name: MULTI.name, about: MULTI.about,
           levelLabel: n === 1 ? 'сейчас: один цвет' : 'сейчас: ' + n + ' цвета',
           nextLabel: max ? '' : 'следующий: ' + (n + 1) + ' цвета',
-          // витрина: жёлтый автобус с полосами следующего уровня
-          img: 'art/bus-td.png', overlay: stripesOf(demo.slice(0, max ? n : n + 1)),
+          // витрина: автобус в цветах следующего уровня
+          img: this.busImg(demo[0]), bands: this.busBands(demo.slice(0, max ? n : n + 1)),
           btnLabel: max ? 'КУПЛЕНО' : price, btnCoin: !max,
           btnKind: max ? 'green' : afford ? 'yellow' : 'off',
           onBuy: max ? () => {} : () => this.buyUpgrade(MULTI.id) };
