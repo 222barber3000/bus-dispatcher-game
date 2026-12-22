@@ -7,8 +7,8 @@ export default function ResultScreen({ g }) {
     <>
       {g?.over ? (
         <>
-          <div style={{ position: "absolute", inset: "0", zIndex: "9", background: "rgba(15,20,16,.74)", display: "flex", alignItems: "center", justifyContent: "center" }}>
-            <div style={{ background: "#f7f3e8", borderRadius: "24px", padding: "28px 36px", display: "flex", flexDirection: "column", alignItems: "center", gap: "10px", width: "350px", boxShadow: "0 20px 44px rgba(0,0,0,.4)" }}>
+          <div className="ui-dim" style={{ background: "rgba(15,20,16,.74)" }}>
+            <div className="ui-window" style={{ padding: "28px 36px", display: "flex", flexDirection: "column", alignItems: "center", gap: "10px", width: "350px" }}>
               <div style={{ font: "800 9.6px/1 ui-monospace,Menlo,monospace", color: "#8b8677", letterSpacing: ".14em" }}>
                 {show(g?.levelKicker)}
               </div>

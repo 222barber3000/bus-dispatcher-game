@@ -185,8 +185,8 @@ function Finish({ d, res, g }) {
   const stars = driveStars(d.hits);
   return (
     <div data-drive-result="1" onPointerDown={e => e.stopPropagation()} onPointerUp={e => e.stopPropagation()}
-      style={{ position: "absolute", inset: "0", background: "rgba(27,36,29,.45)", display: "flex", alignItems: "center", justifyContent: "center" }}>
-      <div style={{ width: "330px", background: "#f7f3e8", borderRadius: "20px", padding: "18px 20px", display: "flex", flexDirection: "column", alignItems: "center", gap: "10px", boxShadow: "0 10px 30px rgba(0,0,0,.25)" }}>
+      className="ui-dim" style={{ zIndex: "auto", background: "rgba(27,36,29,.45)" }}>
+      <div className="ui-window" style={{ width: "330px", padding: "18px 20px", display: "flex", flexDirection: "column", alignItems: "center", gap: "10px" }}>
         <div style={{ font: "800 18px/1 Unbounded", color: "#1b241d" }}>Дорога пройдена!</div>
         <Stars n={stars} size={30} gap={4} />
         <div style={{ font: "600 11px/1.4 Onest", color: "#6b675c", textAlign: "center" }}>

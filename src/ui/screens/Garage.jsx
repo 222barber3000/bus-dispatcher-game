@@ -10,7 +10,7 @@ const btn = { height: "30px", borderRadius: "10px", font: "800 10px/1 Onest" };
 export default function Garage({ g }) {
   if (!g?.garageOpen) return null;
   return (
-    <div data-garage="1" style={{ position: "absolute", inset: "0", zIndex: "12", background: "#f7f3e8", padding: "12px 18px", boxSizing: "border-box", display: "flex", flexDirection: "column", gap: "10px" }}>
+    <div data-garage="1" className="ui-screen" style={{ zIndex: "12", padding: "12px 18px", boxSizing: "border-box", display: "flex", flexDirection: "column", gap: "10px" }}>
       {g?.garageTab === 'models' ? <Showcase s={g?.garageShow} f={g?.garageFleet} /> : null}
       <div style={{ position: "relative", zIndex: "3", display: "flex", alignItems: "center", gap: "10px" }}>
         <div className="btn btn-light btn-sm" onClick={g?.onCloseGarage} style={{ width: "34px", height: "34px", borderRadius: "11px", font: "800 13px/1 Onest" }} aria-label="Назад">

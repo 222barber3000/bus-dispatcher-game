@@ -6,8 +6,8 @@ import { PlayIcon } from '../icons.jsx';
 export default function CrewScreen({ g }) {
   if (!g?.crewOpen || g?.titleOpen || g?.menuOpen) return null;
   return (
-    <div data-crew="1" style={{ position: "absolute", inset: "0", zIndex: "9", background: "rgba(15,20,16,.58)", display: "flex", alignItems: "center", justifyContent: "center" }}>
-      <div style={{ background: "#f7f3e8", borderRadius: "24px", padding: "18px 22px 18px", display: "flex", flexDirection: "column", alignItems: "center", gap: "9px", width: "600px", boxSizing: "border-box", boxShadow: "0 20px 44px rgba(0,0,0,.4)" }}>
+    <div data-crew="1" className="ui-dim">
+      <div className="ui-window" style={{ padding: "18px 22px 18px", display: "flex", flexDirection: "column", alignItems: "center", gap: "9px", width: "600px" }}>
         <div style={{ font: "800 9.6px/1 ui-monospace,Menlo,monospace", color: "#8b8677", letterSpacing: ".14em" }}>{show(g?.levelKicker)}</div>
         <div style={{ font: "800 22px/1 Unbounded", color: "#1b241d" }}>Автобусы на рейс</div>
         <div style={{ font: "600 10.4px/1.4 Onest", color: "#6b675c", textAlign: "center" }}>{show(g?.crewLine)}</div>

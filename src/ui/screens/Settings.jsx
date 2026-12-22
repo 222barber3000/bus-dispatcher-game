@@ -10,7 +10,7 @@ export default function Settings({ g }) {
     <>
       {g?.settingsOpen ? (
         <>
-          <div style={{ position: "absolute", inset: "0", zIndex: "12", background: "#f7f3e8", padding: "20px 26px 16px", boxSizing: "border-box", display: "flex", flexDirection: "column", gap: "12px" }}>
+          <div className="ui-screen" style={{ zIndex: "12", padding: "20px 26px 16px", display: "flex", flexDirection: "column", gap: "12px" }}>
             <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
               <div className="btn btn-light btn-sm" onClick={g?.onCloseSettings} style={{ width: "34px", height: "34px", borderRadius: "11px", font: "800 13px/1 Onest" }} aria-label="Назад">
                 <BackIcon size={16} />
