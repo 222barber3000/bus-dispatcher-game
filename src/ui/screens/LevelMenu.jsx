@@ -8,7 +8,7 @@ export default function LevelMenu({ g }) {
     <>
       {g?.menuOpen ? (
         <>
-          <div style={{ position: "absolute", inset: "0", zIndex: "11", background: "#f7f3e8", padding: "22px 26px", boxSizing: "border-box", display: "flex", flexDirection: "column", gap: "14px" }}>
+          <div className="ui-screen" style={{ zIndex: "11", padding: "22px 26px", display: "flex", flexDirection: "column", gap: "14px" }}>
             <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
               <div className="btn btn-light btn-sm" onClick={g?.onCloseMenu} style={{ width: "34px", height: "34px", borderRadius: "11px", font: "800 13px/1 Onest" }} aria-label="Назад">
                 <BackIcon size={16} />
