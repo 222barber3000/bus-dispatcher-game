@@ -333,7 +333,7 @@ export default {
     const box = { busW: wv + 'px', busL: (12 - wv) + 'px', busH: h + 'px', busT: (-h / 2) + 'px', busOpenH: +(h * (1 + art.openPad)).toFixed(2) + 'px', busArt: true };
     // в начале пути задней секции ещё негде стоять: тогда она стоит в точке носа и сдвинута назад, гармошка не гнётся.
     // Каждый кадр то же считает rearPlace (GameLogic.componentDidMount)
-    if (this.busModel().id === 'long') Object.assign(box, { artic: wv / 2 + 'px', half: wv / 2, ...rearPlace(d, wv / 2) });
+    if (this.busModel().id === 'long') Object.assign(box, { artic: wv / 2 + 'px', half: wv / 2, wv, hv: h, ...rearPlace(d, wv / 2) });
     return box;
   },
 
