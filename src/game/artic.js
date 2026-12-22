@@ -28,6 +28,7 @@ function pathEl(d) {
 }
 
 // точка пути и направление в ней (как offset-rotate: auto)
+export function pointAt(d, s) { try { return at(pathEl(d), s); } catch (e) { return null; } }
 function at(p, s) {
   const L = p.getTotalLength(), a = Math.max(0, Math.min(L, s));
   const p0 = p.getPointAtLength(Math.max(0, a - 1)), p1 = p.getPointAtLength(Math.min(L, a + 1));
