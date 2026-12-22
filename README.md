@@ -118,7 +118,12 @@
 - `src/engine/` — связка логики с React.
 - `src/styles/global.css` — общие стили и анимации.
 - `public/art/` — спрайты и фоны. Папки `b/`, `park/`, `tiles/` — заготовки, в игре пока не используются.
-- `tools/` — скрипты, которыми собиралась карта 1-го уровня в Claude Design.
+- `art-src/` — исходные листы Gemini на розовом фоне (автобусы, деревья, дома, предметы, фонари, дорога).
+- `tools/` — скрипты, которые режут эти листы и кладут готовые картинки в `public/art/` (в 3 раза крупнее показа):
+  `make-buses.py` (автобусы и `src/game/busArt.js`), `make-road.py` (дорога, асфальт, плитка),
+  `make-plants.py` (деревья, кусты, клумбы, дома, лавочка, беседка, фонтан, пруд, павильон),
+  `make-lamps.py` (фонари и `src/game/lampArt.js`), `make-busstop.py` (остановки), `night-windows.py` (ночные окна).
+  Порядок и правила — в [docs/style.md](docs/style.md).
 - `tests/unit/` — тесты (Vitest; `bot.js` — бот, который проходит уровни), `tests/smoke.mjs` — автопроверка запуска,
   `tests/e2e/` — браузерные автотесты (Playwright, настройка в `playwright.config.js`).
 
