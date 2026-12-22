@@ -1,6 +1,7 @@
 // Подготовка значений для экрана (GameView): всё, что нужно нарисовать в текущий момент.
 // Методы подключаются к GameLogic (см. GameLogic.js), внутри них this — это игра.
 import { STAMPS } from '../gridMap.js';
+import { CAR_ART } from '../carArt.js';
 import { PER_WORLD, WORLDS } from '../worlds.js';
 import { stopPlan, hexOf, terminalsOf, terminalOfRoute, PALETTE, stripesOf, busColorsOf } from '../colors.js';
 import { modelOf } from '../garage.js';
@@ -96,13 +97,14 @@ export default {
       const s = id === this.curBus() ? null : g.fleet[id] && g.fleet[id].g;
       if (s && s.waiting && !p.hidden) Object.assign(p.view, { waitMark: 1, onPick: () => this.pickBus(s.bus.no) });
     });
-    const CAR_FILTER = { red: 'none', blue: 'hue-rotate(205deg) saturate(1.1)', green: 'hue-rotate(110deg) saturate(.9)', yellow: 'hue-rotate(45deg) brightness(1.15)' };
     const carList = this.curMap.cars && this.cars && this._carRun === g.runId ? this.cars.map(c => {
       const v = c.axis === 'v', back = (c.x1 || 0) < (c.x0 || 0);
       return { left: v ? c.lane : 0, top: v ? 0 : (c.lane || 0), x0: c.x0 || 0, x1: c.x1 || 0,
         rest: (v ? 'translateY' : 'translateX') + '(-200px)', op: c.active ? 1 : 0,
         anim: c.active ? (v ? 'carrunY' : 'carrun') + (c.gen % 2) : 'none', dur: ((c.ms || 1000) / 1000).toFixed(2) + 's',
-        rot: v ? (back ? '-90deg' : '90deg') : (back ? '180deg' : '0deg'), filter: CAR_FILTER[c.color] || 'none' };
+        rot: v ? (back ? '-90deg' : '90deg') : (back ? '180deg' : '0deg'),
+        // картинка своей модели и цвета (tools/make-cars.py), размер модели из CAR_ART
+        img: 'art/car/' + (CAR_ART[c.model] ? c.model : 'sedan') + '-' + (c.color || 'red') + '.webp', ...(CAR_ART[c.model] || CAR_ART.sedan) };
     }) : [];
     const sr = this.starsOf(g), minTrips = sr.minTrips, trips = sr.trips;
     const fmtTime = t => Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0');

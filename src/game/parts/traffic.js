@@ -1,5 +1,6 @@
 // Машины: движение по полосам, пробки, предсказание и обработка аварий, опасные стрелки.
 // Методы подключаются к GameLogic (см. GameLogic.js), внутри них this — это игра.
+import { CAR_MODELS } from '../carArt.js';
 
 export default {
   // ---- машины на дороге ----
@@ -40,7 +41,8 @@ export default {
       const v = l.axis === 'v', cand = { active: true, gen: this.cars[i].gen + 1, axis: v ? 'v' : 'h', lane: v ? l.x : l.y,
         x0: l.from, x1: l.to, t0: t, ms: Math.abs(l.to - l.from) / l.speed * 1000,
         final: l.to, dir: Math.sign(l.to - l.from), speed: l.speed, held: false,
-        color: l.colors[Math.floor(Math.random() * l.colors.length)] };
+        color: l.colors[Math.floor(Math.random() * l.colors.length)],
+        model: CAR_MODELS[Math.floor(Math.random() * CAR_MODELS.length)] };
       // машина выезжает, только если ни с кем не встретится на перекрёстке и не въедет в едущий автобус
       if (this.carConflict(cand)) return;
       this.cars = this.cars.slice();
