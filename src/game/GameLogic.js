@@ -7,6 +7,7 @@ import { LEVELS, MAPS, ALL_NAMES, levelAt } from '../levels/index.js';
 import { buildGridMap } from './gridMap.js';
 import bus from './parts/bus.js';
 import { articulate } from './artic.js';
+import { busLife } from './busLife.js';
 import traffic from './parts/traffic.js';
 import zebra from './parts/zebra.js';
 import passengers from './parts/passengers.js';
@@ -152,7 +153,11 @@ export default class GameLogic extends Logic {
         if (els.length && this.state.g) {
           // у каждого автобуса своё место на маршруте (data-bus-id)
           const ds = this.forBuses(() => this.visDist().toFixed(1) + 'px');
-          for (const el of els) { const v = ds[+(el.dataset.busId || 0)] || ds[0]; if (el.style.offsetDistance !== v) el.style.offsetDistance = v; }
+          for (const el of els) {
+            const v = ds[+(el.dataset.busId || 0)] || ds[0]; if (el.style.offsetDistance !== v) el.style.offsetDistance = v;
+            // покачивание, стоп-сигналы и поворотники (game/busLife.js)
+            if (el.dataset.life) busLife(el, el.dataset.busId || '0', el.dataset.life, parseFloat(v));
+          }
           // гармошка: задняя секция на шарнире и гофра между секциями (game/artic.js)
           for (const el of document.querySelectorAll('[data-bellows]')) {
             const id = el.dataset.busId || '0', d = parseFloat(ds[+id] || ds[0]);
