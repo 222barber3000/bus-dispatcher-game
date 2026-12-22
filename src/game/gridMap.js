@@ -77,8 +77,8 @@ export function buildGridMap(m) {
   for (const d of (G.decor || [])) {
     const sz = STAMPS[d[0]]; if (!sz) continue;
     // растения (tools/make-plants.py): мягкая тень от света сверху слева, у каждого свой поворот и размер
-    // дома (тоже make-plants.py) — та же тень, без поворота
-    const plant = PLANT.test(d[0]), v = plant ? jitter(d[1], d[2]) : null, house = d[0].startsWith('house_');
+    // дома и предметы в парке (тоже make-plants.py) — та же тень, без поворота
+    const plant = PLANT.test(d[0]), v = plant ? jitter(d[1], d[2]) : null, house = /^(house_|bench|gazebo|fountain|shelter)/.test(d[0]);
     tiles.push(T({ x: Math.round(d[1] - sz[0] / 2), y: Math.round(d[2] - sz[1] / 2), w: sz[0], h: sz[1], img: 'url(art/kit/' + d[0] + '.webp)',
       ...(plant ? { tf: 'rotate(' + v.rot + 'deg) scale(' + v.k + ')', fl: SHADOW } : house ? { fl: SHADOW } : {}) }));
   }

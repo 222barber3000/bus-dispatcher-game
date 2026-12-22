@@ -1,6 +1,6 @@
-"""Деревья, кусты, клумбы и дома в новом стиле из листов Gemini (art-src/plants.png, art-src/houses.png).
+"""Деревья, кусты, клумбы, дома и предметы в парке из листов Gemini (art-src/plants.png, houses.png, props.png).
 
-Лист: 4 столбца × 2 ряда на розовом фоне #FF00FF. Каждое растение вырезается из своей клетки,
+Лист: 4 (у предметов 3) столбца × 2 ряда на розовом фоне #FF00FF. Каждое растение вырезается из своей клетки,
 фон убирается, картинка сохраняется в 3 раза крупнее показа под старым именем из public/art/kit/,
 поэтому уровни менять не нужно. Размер на сцене берётся из STAMPS (src/game/gridMap.js).
 
@@ -31,7 +31,22 @@ HOUSES = {
     (0, 0): ['house_red'], (0, 1): ['house_orange'], (0, 2): ['house_shop'], (0, 3): ['house_cafe'],
     (1, 0): ['house_villa'], (1, 1): ['house_green'], (1, 2): ['house_blue'], (1, 3): ['house_yellow'],
 }
-SHEETS = [(Path('art-src/plants.png'), PLANTS), (Path('art-src/houses.png'), HOUSES)]
+PROPS = {   # лист 3 × 2; урна (1, 2) пока не нужна
+    (0, 0): ['bench'], (0, 1): ['gazebo'], (0, 2): ['fountain'], (1, 0): ['pond'], (1, 1): ['shelter'],
+}
+SHEETS = [(Path('art-src/plants.png'), PLANTS, 4), (Path('art-src/houses.png'), HOUSES, 4), (Path('art-src/props.png'), PROPS, 3)]
+
+
+def deglass(img):
+    """Стекло павильона Gemini рисует полупрозрачным, сквозь него просвечивает розовый фон:
+    такие пиксели делаем светлым голубоватым стеклом."""
+    import numpy as np
+    a = np.array(img).astype(np.int16)
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    pink = (r - g > 18) & (b - g > 18)
+    a[pink, 0], a[pink, 1], a[pink, 2] = 205, 228, 232
+    a[pink, 3] = (a[pink, 3] * 0.55).astype(np.int16)
+    return Image.fromarray(a.astype(np.uint8), 'RGBA')
 
 
 def stamps():
@@ -41,16 +56,18 @@ def stamps():
 
 def main():
     st = stamps()
-    for src, cells in SHEETS:
-        cut(src, cells, st)
+    for src, cells, cols in SHEETS:
+        cut(src, cells, cols, st)
 
 
-def cut(src, cells, st):
-    sheet = buses.cutout(src)          # фон прозрачный, лист обрезан по краям рисунков
+def cut(src, cells, cols, st):
+    sheet = buses.cutout(src, crop=False)   # фон прозрачный; клетки считаем по всему листу
     W, H = sheet.size
     for (r, c), names in cells.items():
-        cell = sheet.crop((c * W // 4, r * H // 2, (c + 1) * W // 4, (r + 1) * H // 2))
+        cell = sheet.crop((c * W // cols, r * H // 2, (c + 1) * W // cols, (r + 1) * H // 2))
         cell = cell.crop(cell.getbbox())
+        if 'shelter' in names:
+            cell = deglass(cell)
         for n in names:
             w, h = st[n]
             k = min(w * SCALE / cell.width, h * SCALE / cell.height)

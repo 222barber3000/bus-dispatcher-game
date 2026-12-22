@@ -34,7 +34,7 @@ marks = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(marks)
 
 
-def cutout(path):
+def cutout(path, crop=True):
     """Розовый фон → прозрачность, без розовой каймы; обрезка пустых краёв."""
     im = np.array(Image.open(path).convert('RGB')).astype(np.int16)
     r, g, b = im[..., 0], im[..., 1], im[..., 2]
@@ -45,7 +45,7 @@ def cutout(path):
     out[..., 2] = np.clip(b - spill * m, 0, 255)
     rgba = np.dstack([out, ((1 - m) * 255)]).astype(np.uint8)
     img = Image.fromarray(rgba, 'RGBA')
-    return img.crop(img.getbbox())
+    return img.crop(img.getbbox()) if crop else img
 
 
 def recolor(img, hexcol):
