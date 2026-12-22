@@ -13,14 +13,18 @@ export default function Buses({ g }) {
             <div data-bus="1" data-bus-id={b?.id ?? 0} onClick={b?.onPick} style={{ cursor: b?.onPick ? "pointer" : undefined, position: "absolute", left: "0", top: "0", width: "0", height: "0", offsetPath: `path('${str(b?.path)}')`, offsetRotate: "auto", offsetDistance: b?.dist }}>
               {g?.nightOn ? <HeadBeam front={12} /> : null}
               <div style={{ position: "absolute", left: "-15px", top: "-7px", width: "30px", height: "14px", background: "rgba(30,45,25,.28)", borderRadius: "7px", filter: "blur(3px)", opacity: b?.busArt ? 0 : b?.shadowOp }}></div>
-              <img src={b?.img} data-bus-img="1" style={{ position: "absolute", left: b?.busL ?? "-22px", top: b?.busT ?? "-8px", width: b?.busW ?? "34px", height: b?.busH ?? "16.6px", filter: b?.paintFilter, transform: `rotate(${str(b?.tdRot)})` }} />
-              {b?.paintOverlay ? (
-                <div data-bus-paint="1" style={{ position: "absolute", left: b?.busL ?? "-22px", top: b?.busT ?? "-8px", width: b?.busW ?? "34px", height: b?.busH ?? "16.6px", background: b.paintOverlay, WebkitMaskImage: `url(${b.img})`, maskImage: `url(${b.img})`, WebkitMaskSize: "100% 100%", maskSize: "100% 100%", transform: `rotate(${str(b?.tdRot)})`, pointerEvents: "none" }}></div>
-              ) : null}
-              <img src={b?.imgOpen} style={{ position: "absolute", left: b?.busL ?? "-22px", top: b?.busT ?? "-8px", width: b?.busW ?? "34px", height: b?.busOpenH ?? "17.6px", opacity: b?.doorOpen, filter: b?.paintFilter, transition: "opacity .2s ease", transform: `rotate(${str(b?.tdRot)})` }} />
+              <BusBody b={b} half={b?.artic ? "front" : null} />
               {/* ночью: фары и габариты (нос автобуса — в точке 12 px, хвост — в 12 − длина) */}
               {g?.nightOn ? <HeadLamps front={12} rear={12 - (parseFloat(b?.busW) || 34)} half={6} /> : null}
             </div>
+            {/* гармошка: задняя секция на своём месте пути, поэтому в повороте автобус гнётся */}
+            {b?.artic ? (
+              <div data-bus-rear="1" data-bus-id={b?.id ?? 0} data-half={b?.half} onClick={b?.onPick} style={{ position: "absolute", left: "0", top: "0", width: "0", height: "0", offsetPath: `path('${str(b?.path)}')`, offsetRotate: "auto", offsetDistance: b?.rearDist }}>
+                <div style={{ position: "absolute", left: "0", top: "0", width: "0", height: "0", transform: b?.rearShift }}>
+                  <BusBody b={b} half="rear" />
+                </div>
+              </div>
+            ) : null}
           </Fragment>
         ))}
       </div>
@@ -39,6 +43,23 @@ export default function Buses({ g }) {
           </div>
         </Fragment>
       ))}
+    </>
+  );
+}
+
+// кузов: картинка, покраска поверх и кадр с открытой дверью. half — половина гармошки:
+// "front" — передняя (справа от сцепки), "rear" — задняя, сдвинутая на полкорпуса вперёд к своей точке пути
+function BusBody({ b, half }) {
+  const clip = half === 'front' ? 'inset(-20% 0 -20% 50%)' : half === 'rear' ? 'inset(-20% 50% -20% 0)' : undefined;
+  const left = half === 'rear' ? (parseFloat(b?.busL) + parseFloat(b?.artic)) + 'px' : (b?.busL ?? '-22px');
+  const rot = half ? 'none' : `rotate(${str(b?.tdRot)})`;
+  return (
+    <>
+      <img src={b?.img} data-bus-img={half === 'rear' ? undefined : '1'} style={{ position: "absolute", left, top: b?.busT ?? "-8px", width: b?.busW ?? "34px", height: b?.busH ?? "16.6px", filter: b?.paintFilter, transform: rot, clipPath: clip }} />
+      {b?.paintOverlay ? (
+        <div data-bus-paint="1" style={{ position: "absolute", left, top: b?.busT ?? "-8px", width: b?.busW ?? "34px", height: b?.busH ?? "16.6px", background: b.paintOverlay, WebkitMaskImage: `url(${b.img})`, maskImage: `url(${b.img})`, WebkitMaskSize: "100% 100%", maskSize: "100% 100%", transform: rot, clipPath: clip, pointerEvents: "none" }}></div>
+      ) : null}
+      <img src={b?.imgOpen} style={{ position: "absolute", left, top: b?.busT ?? "-8px", width: b?.busW ?? "34px", height: b?.busOpenH ?? "17.6px", opacity: b?.doorOpen, filter: b?.paintFilter, transition: "opacity .2s ease", transform: rot, clipPath: clip }} />
     </>
   );
 }

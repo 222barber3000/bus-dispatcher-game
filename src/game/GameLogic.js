@@ -5,7 +5,7 @@
 import Logic from '../engine/Logic.js';
 import { LEVELS, MAPS, ALL_NAMES, levelAt } from '../levels/index.js';
 import { buildGridMap } from './gridMap.js';
-import bus from './parts/bus.js';
+import bus, { rearPlace } from './parts/bus.js';
 import traffic from './parts/traffic.js';
 import zebra from './parts/zebra.js';
 import passengers from './parts/passengers.js';
@@ -152,6 +152,12 @@ export default class GameLogic extends Logic {
           // у каждого автобуса своё место на маршруте (data-bus-id)
           const ds = this.forBuses(() => this.visDist().toFixed(1) + 'px');
           for (const el of els) { const v = ds[+(el.dataset.busId || 0)] || ds[0]; if (el.style.offsetDistance !== v) el.style.offsetDistance = v; }
+          // задняя секция гармошки: на полкорпуса позади носа (см. rearPlace в parts/bus.js)
+          for (const el of document.querySelectorAll('[data-bus-rear]')) {
+            const p = rearPlace(parseFloat(ds[+(el.dataset.busId || 0)] || ds[0]), +el.dataset.half || 0);
+            if (el.style.offsetDistance !== p.rearDist) el.style.offsetDistance = p.rearDist;
+            if (el.firstElementChild && el.firstElementChild.style.transform !== p.rearShift) el.firstElementChild.style.transform = p.rearShift;
+          }
         }
       } catch (e) {}
       this.raf = requestAnimationFrame(frame);

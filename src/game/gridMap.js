@@ -16,6 +16,10 @@ export const STAMPS = { house_red: [56, 54], house_orange: [57, 62], house_shop:
 
 // Карта из сетки: куски дороги по соседям, декор, и линия движения автобуса
 // по списку клеток маршрута (повороты скругляются дугой в клетке).
+// фактуры асфальта и плитки (tools/make-road.py) для карманов и площадок: та же клетка 56 px, что у дороги
+const PAVING = { img: 'url(art/kit/paving.webp)', bs: '56px 56px', rep: 'repeat' };
+const ASPHALT = { img: 'url(art/kit/asphalt.webp)', bs: '56px 56px', rep: 'repeat' };
+
 export function buildGridMap(m) {
   const G = m.grid, cs = G.cell, rows = G.rows, H = rows.length, W = rows[0].length;
   const road = (c, r) => r >= 0 && r < H && c >= 0 && c < W && rows[r][c] === '#';
@@ -53,12 +57,12 @@ export function buildGridMap(m) {
   for (const b of (G.bays || [])) {
     if (b.draw === false) continue;
     const e = b.cy + 19, D = b.depth || 10, tp = b.taper || 25;
-    tiles.push(T({ x: b.x1 - tp - 6, y: e + 5, w: b.x2 - b.x1 + 2 * tp + 12, h: D, bg: '#c8c0af' }));
-    tiles.push(T({ x: b.x1 - tp, y: e - 4.5, w: b.x2 - b.x1 + 2 * tp, h: D + 4.5, bg: '#4c4d4d',
+    tiles.push(T({ x: b.x1 - tp - 6, y: e + 5, w: b.x2 - b.x1 + 2 * tp + 12, h: D, bg: '#c8c0af', ...PAVING }));
+    tiles.push(T({ x: b.x1 - tp, y: e - 4.5, w: b.x2 - b.x1 + 2 * tp, h: D + 4.5, bg: '#4c4d4d', ...ASPHALT,
       clip: 'polygon(0 0, 100% 0, calc(100% - ' + tp + 'px) 100%, ' + tp + 'px 100%)' }));
     tiles.push(T({ x: b.x1, y: e + D - 2, w: b.x2 - b.x1, h: 2, bg: '#e2b33c' }));
   }
-  for (const d of (G.pave || [])) tiles.push(T({ x: d[0], y: d[1], w: d[2], h: d[3], bg: '#c8c0ae', br: '2px' }));
+  for (const d of (G.pave || [])) tiles.push(T({ x: d[0], y: d[1], w: d[2], h: d[3], bg: '#c8c0ae', br: '2px', ...PAVING }));
   // пешеходные переходы: [x1, x2, y, 'v'] через вертикальную дорогу, [y1, y2, x, 'h'] через горизонтальную
   for (const z of (G.zebras || [])) for (let v = z[0] + 2; v + 3 <= z[1] - 1; v += 6)
     tiles.push(T(z[3] === 'v' ? { x: v, y: z[2] - 6, w: 3, h: 12, bg: '#efece2', br: '1px' } : { x: z[2] - 6, y: v, w: 12, h: 3, bg: '#efece2', br: '1px' }));

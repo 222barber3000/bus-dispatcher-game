@@ -22,7 +22,8 @@ from PIL import Image, ImageDraw
 SRC = Path('art-src')
 OUT = Path('public/art/bus')
 SCALE = 3
-VIS = 1.15          # на карте автобус рисуется на 15% длиннее, чем его длина в правилах (docs/style.md)
+VIS = 1.3           # на карте автобус рисуется на 30% длиннее, чем его длина в правилах (docs/style.md)
+MODEL_VIS = {'long': 1.12}   # гармошка ещё длиннее: она должна сразу выделяться
 BASE_LEN = 34       # src/game/garage.js
 MODELS = {'city': 1, 'van': 0.7, 'mini': 0.85, 'long': 1.35, 'dd': 1.1}   # длины из src/game/garage.js
 COLORS = {'': None, '-red': '#e8524a', '-blue': '#3d8fe0', '-green': '#45b864'}
@@ -105,10 +106,11 @@ def main():
         if not src.exists():
             continue
         base = cutout(src)
-        W = round(BASE_LEN * ln * VIS * SCALE)
+        vis = round(VIS * MODEL_VIS.get(model, 1), 3)
+        W = round(BASE_LEN * ln * vis * SCALE)
         H = round(W * base.height / base.width)
         base = base.resize((W, H), Image.LANCZOS)
-        meta[model] = {'aspect': round(base.width / base.height, 3), 'openPad': 0.16}
+        meta[model] = {'aspect': round(base.width / base.height, 3), 'openPad': 0.16, 'vis': vis}
         for suf, col in COLORS.items():
             body = base if col is None else recolor(base, col)
             for opn in ('', '-open'):
