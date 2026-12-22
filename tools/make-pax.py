@@ -27,7 +27,8 @@ def fit(img):
     img = img.resize((round(img.width * k), round(img.height * k)), Image.LANCZOS)
     out = Image.new('RGBA', (SIZE, SIZE))
     out.alpha_composite(img, ((SIZE - img.width) // 2, (SIZE - img.height) // 2))
-    return out
+    # в игре верх спрайта — куда человечек смотрит и идёт; на образце лицо и руки смотрят вниз
+    return out.rotate(180)
 
 
 def recolor(img, hexc):
@@ -53,7 +54,7 @@ def main():
         elder.save(ART / f'pax-td-old-{c}.png')
         shape = marks.SHAPE[c]
         for name, img in ((f'pax-td-{c}', young), (f'pax-td-old-{c}', elder)):
-            marks.mark(img, shape, 32, 40, 13, 4).save(ART / 'mark' / f'{name}.png')
+            marks.mark(img, shape, 32, 24, 13, 4).save(ART / 'mark' / f'{name}.png')
     print('ok')
 
 
