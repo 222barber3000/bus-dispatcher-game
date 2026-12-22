@@ -4,7 +4,8 @@
 // между ними на картинке гофра (42–50 %), её место и занимает веер.
 
 export const REAR_PART = 0.42;   // задняя секция: доля длины картинки до начала гофры
-const RIBS = 6;                  // складок на гофре
+export const FRONT_PART = 0.5;   // передняя секция начинается здесь
+const RIBS = 5;                  // складок на гофре
 
 let host = null;
 const paths = new Map();
@@ -35,20 +36,31 @@ function at(p, s) {
   return { x: pt.x, y: pt.y, dx: dx / n, dy: dy / n };
 }
 
-// d — нос на пути, rear — место задней секции, shift — её сдвиг назад (в начале пути), wv/h — размер картинки.
-// Возвращает многоугольник гофры и линии складок в координатах сцены.
-export function bellows(pathStr, d, rear, shift, wv, h) {
-  const p = pathEl(pathStr), hh = h * 0.4;
-  const f = at(p, d), r = at(p, rear);
-  const fx = 12 - wv / 2, rx = 12 - wv / 2 + REAR_PART * wv - shift;
-  const fc = [f.x + f.dx * fx, f.y + f.dy * fx], rc = [r.x + r.dx * rx, r.y + r.dy * rx];
-  const fT = [fc[0] + f.dy * hh, fc[1] - f.dx * hh], fB = [fc[0] - f.dy * hh, fc[1] + f.dx * hh];
-  const rT = [rc[0] + r.dy * hh, rc[1] - r.dx * hh], rB = [rc[0] - r.dy * hh, rc[1] + r.dx * hh];
+// Гармошка как сцепка: передняя секция едет по пути, задняя висит на шарнире у её заднего края
+// и смотрит на точку пути, где сейчас хвост автобуса. Гофра соединяет края секций:
+// снаружи поворота растягивается, внутри сжимается, и всегда ровно по центру сцепки.
+// d — нос на пути, wv/h — длина и ширина картинки. Возвращает положение задней секции (CSS transform)
+// и гофру в координатах сцены.
+export function articulate(pathStr, d, wv, h) {
+  const p = pathEl(pathStr), hh = h * 0.4, gb = (FRONT_PART - REAR_PART) * wv;
+  const f = at(p, d), fx = 12 - wv / 2;
+  const J = [f.x + f.dx * fx, f.y + f.dy * fx];                       // задний край передней секции
+  const s = d + 12 - wv;                                               // где на пути хвост
+  const t = at(p, Math.max(0, s)), back = Math.min(0, s);
+  const T = [t.x + t.dx * back, t.y + t.dy * back];
+  let ux = J[0] - T[0], uy = J[1] - T[1]; const un = Math.hypot(ux, uy) || 1; ux /= un; uy /= un;
+  let mx = f.dx + ux, my = f.dy + uy; const mn = Math.hypot(mx, my) || 1; mx /= mn; my /= mn;
+  const R = [J[0] - mx * gb, J[1] - my * gb];                          // передний край задней секции
+  const rx = 12 - wv / 2 + REAR_PART * wv;                             // этот край в своей картинке
+  const ang = Math.atan2(uy, ux) * 180 / Math.PI;
+  const rear = 'translate(' + R[0].toFixed(2) + 'px,' + R[1].toFixed(2) + 'px) rotate(' + ang.toFixed(2) + 'deg) translateX(' + (-rx).toFixed(2) + 'px)';
+  const fT = [J[0] + f.dy * hh, J[1] - f.dx * hh], fB = [J[0] - f.dy * hh, J[1] + f.dx * hh];
+  const rT = [R[0] + uy * hh, R[1] - ux * hh], rB = [R[0] - uy * hh, R[1] + ux * hh];
   const q = v => v[0].toFixed(1) + ',' + v[1].toFixed(1);
   const ribs = [];
   for (let i = 1; i < RIBS; i++) {
-    const t = i / RIBS, m = (a, b) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+    const k = i / RIBS, m = (a, b) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
     ribs.push('M' + q(m(rT, fT)) + 'L' + q(m(rB, fB)));
   }
-  return { poly: [rT, fT, fB, rB].map(q).join(' '), ribs: ribs.join(''), edges: 'M' + q(rT) + 'L' + q(fT) + 'M' + q(rB) + 'L' + q(fB) };
+  return { rear, poly: [rT, fT, fB, rB].map(q).join(' '), ribs: ribs.join(''), edges: 'M' + q(rT) + 'L' + q(fT) + 'M' + q(rB) + 'L' + q(fB) };
 }

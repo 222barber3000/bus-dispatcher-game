@@ -18,8 +18,7 @@ export default function Buses({ g }) {
               {/* ночью: фары и габариты (нос автобуса — в точке 12 px, хвост — в 12 − длина) */}
               {g?.nightOn ? <HeadLamps front={12} rear={12 - (parseFloat(b?.busW) || 34)} half={6} /> : null}
             </div>
-            {/* гармошка: задняя секция на своём месте пути, поэтому в повороте автобус гнётся;
-                гофру между секциями каждый кадр перерисовывает GameLogic (game/artic.js) */}
+            {/* гармошка: заднюю секцию на шарнире и гофру между секциями каждый кадр ставит GameLogic (game/artic.js) */}
             {b?.artic ? (
               <svg data-bellows="1" data-bus-id={b?.id ?? 0} data-path={str(b?.path)} data-wv={b?.wv} data-h={b?.hv} style={{ position: "absolute", left: "0", top: "0", width: "1px", height: "1px", overflow: "visible", pointerEvents: "none" }}>
                 <polygon fill="#3a3c3e" />
@@ -28,10 +27,8 @@ export default function Buses({ g }) {
               </svg>
             ) : null}
             {b?.artic ? (
-              <div data-bus-rear="1" data-bus-id={b?.id ?? 0} data-half={b?.half} onClick={b?.onPick} style={{ position: "absolute", left: "0", top: "0", width: "0", height: "0", offsetPath: `path('${str(b?.path)}')`, offsetRotate: "auto", offsetDistance: b?.rearDist }}>
-                <div style={{ position: "absolute", left: "0", top: "0", width: "0", height: "0", transform: b?.rearShift }}>
-                  <BusBody b={b} half="rear" />
-                </div>
+              <div data-bus-rear="1" data-bus-id={b?.id ?? 0} onClick={b?.onPick} style={{ position: "absolute", left: "0", top: "0", width: "0", height: "0", visibility: "hidden" }}>
+                <BusBody b={b} half="rear" />
               </div>
             ) : null}
           </Fragment>
