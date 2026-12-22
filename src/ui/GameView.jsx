@@ -14,6 +14,8 @@ import Bonus from './scene/Bonus.jsx';
 import SuperButton from './scene/SuperButton.jsx';
 import Weather from './scene/Weather.jsx';
 import Hud from './Hud.jsx';
+import CoinFlight from './scene/CoinFlight.jsx';
+import Confetti from './scene/Confetti.jsx';
 import Stage from './stage/Stage.jsx';
 import RotateHint from './stage/RotateHint.jsx';
 import InstallHint from './stage/InstallHint.jsx';
@@ -50,6 +52,7 @@ export default function GameView({ g }) {
         {/* супер-режим: шкала и кнопка в левом нижнем углу */}
         <SuperButton g={g} />
         <Hud g={g} />
+        <CoinFlight fly={g?.coinFly} />
         <PauseScreen g={g} />
         <CrewScreen g={g} />
         <TitleScreen g={g} />
@@ -58,6 +61,7 @@ export default function GameView({ g }) {
         <Garage g={g} />
         <LevelMenu g={g} />
         <ResultScreen g={g} />
+        <Confetti on={!!(g?.over && g?.won)} />
         <WorldMap g={g} />
         <DriveMode g={g} />
         <HallOfFame g={g} />

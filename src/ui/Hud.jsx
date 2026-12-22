@@ -35,7 +35,7 @@ export default function Hud({ g }) {
           <div style={{ font: "800 5.6px/1 Onest", color: "#9aa0a6", letterSpacing: ".12em" }}>
             МОНЕТЫ
           </div>
-          <div style={{ display: "flex", alignItems: "center", gap: "4px" }}>
+          <div data-hud-coins="1" className="hud-coins" style={{ display: "flex", alignItems: "center", gap: "4px" }}>
             <CoinIcon size={11} />
             <div style={{ font: "800 11px/1 Unbounded", color: "#1b241d" }}>
               {show(g?.coins)}
