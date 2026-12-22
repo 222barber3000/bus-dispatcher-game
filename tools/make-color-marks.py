@@ -46,9 +46,7 @@ def mark(img, shape, cx, cy, r, line):
 
 if __name__ == '__main__':
     OUT.mkdir(exist_ok=True)
-    for c, shape in SHAPE.items():
-        src = Image.open(ART / f'pax-td-{c}.png').convert('RGBA')
-        mark(src, shape, 32, 32, 17, 5).save(OUT / f'pax-td-{c}.png')
+    # копии пассажиров со значком делает tools/make-pax.py
     for c, suf in BUS.items():
         for kind in ('bus-td', 'bus-td-open'):
             src = Image.open(ART / f'{kind}{suf}.png').convert('RGBA')
