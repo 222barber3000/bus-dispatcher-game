@@ -41,7 +41,7 @@
 <script type="module">
   import { SFX, JINGLES } from '/src/audio/sfx.js';
   import { play, setVolumes, unlock } from '/src/audio/sound.js';
-  import { TRACKS } from '/src/audio/music.js';
+  import { TRACKS, MUSIC_PLAN } from '/src/audio/music.js';
   import { AMBIENCE } from '/src/audio/ambience.js';
   import { WORLDS } from '/src/game/worlds.js';
   import { setMusic, setMusicPlace, setAmbience, setSfxStyle } from '/src/audio/sound.js';
@@ -55,6 +55,13 @@
     for (const t of [w.music.menu, ...w.music.levels]) td.append(btn('▶ ' + TRACKS[t].name, () => { setMusicPlace('menu'); setMusic(true, t); }));
     td.append(btn('🌳 ' + AMBIENCE[w.ambience].name, () => setAmbience(w.ambience)));
     for (const h of w.horns) td.append(btn('📯 ' + JINGLES[h].name.replace('Гудок: ', ''), () => play(h)));
+    tr.append(name, td); wt.appendChild(tr);
+  }
+  {
+    const tr = document.createElement('tr');
+    const name = document.createElement('td'); name.className = 'name'; name.textContent = 'Дорога между мирами';
+    const td = document.createElement('td');
+    for (const t of [MUSIC_PLAN.road, MUSIC_PLAN.roadSoft]) td.append(btn('▶ ' + TRACKS[t].name, () => { setMusicPlace('menu'); setMusic(true, t); }));
     tr.append(name, td); wt.appendChild(tr);
   }
   document.getElementById('stop').addEventListener('click', () => { setMusic(false); setAmbience(null); });
