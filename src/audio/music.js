@@ -1,13 +1,14 @@
 // Фоновая музыка, которая собирается кодом (без файлов).
 // Стиль 8-бит (как на приставках 90-х): у каждого экрана и группы уровней свой трек (TRACKS),
 // у каждого мира свой набор треков и свой характер (джаз ночью, полька в деревне, электроника в мегаполисе),
-// какой трек где играет — в MUSIC_PLAN. Мягкий стиль ('soft') — один спокойный трек на всё.
+// какой трек где играет — в MUSIC_PLAN. Мягкий стиль ('soft') — один спокойный трек на всё, кроме переезда (roadSoft).
 // Файл без импортов, чтобы его можно было вставить и на страницу прослушивания.
 
 const FADE = 1;   // смена трека: старый затихает, новый вступает за 1 секунду
 
-// какой трек где: заставка, меню (уровни, настройки, гараж), уровни — смена каждые `every` уровней
-export const MUSIC_PLAN = { title: 'title', menu: 'depot', levels: ['morning', 'rush', 'evening'], every: 3 };
+// какой трек где: заставка, меню (уровни, настройки, гараж), уровни — смена каждые `every` уровней;
+// road — переезд между мирами (мини-режим «объезд»), roadSoft — он же, если «Музыка 8-бит» выключена
+export const MUSIC_PLAN = { title: 'title', road: 'road', roadSoft: 'roadSoft', menu: 'depot', levels: ['morning', 'rush', 'evening'], every: 3 };
 // Треки уровней теперь задаёт мир (src/game/worlds.js, music.levels); levels здесь — запасной план.
 export function levelTrack(level) {
   const L = MUSIC_PLAN.levels;
@@ -94,6 +95,22 @@ Object.assign(TRACKS, {
     chords: chords('D4 F4 A4 | Bb3 D4 F4 | C4 E4 G4 | A3 C#4 E4 | D4 F4 A4 | Bb3 D4 F4 | G3 Bb3 D4 | A3 C#4 E4'),
     tune: tune('D5 - A4 - F4 - A4 D5 | F5 - D5 - Bb4 - D5 F5 | E5 - C5 - G4 - C5 E5 | C#5 - - - A4 - E4 - | F5 - E5 D5 E5 - F5 - | D5 - C5 Bb4 C5 - D5 - | Bb4 - A4 G4 A4 - Bb4 - | A4 - C#5 - E5 - . .'),
     kick: [0, 4, 8, 12, 14], snare: [4, 12], hat: 2, arp: 1, bass: 'oct', intro: 2 },
+});
+
+// Переезд между мирами: бодрая дорожная песня. 16 тактов (около 28 секунд) — примерно столько едет
+// автобус, поэтому за поездку успевают прозвучать и куплет (такты 1–8), и широкий припев (9–16).
+const ROAD = {
+  bpm: 136, bass: 'oct', intro: 0,
+  chords: chords('A3 C#4 E4 | E3 G#3 B3 | F#3 A3 C#4 | D4 F#4 A4 | A3 C#4 E4 | E3 G#3 B3 | D4 F#4 A4 | E3 G#3 B3 |' +
+    'D4 F#4 A4 | A3 C#4 E4 | E3 G#3 B3 | F#3 A3 C#4 | D4 F#4 A4 | A3 C#4 E4 | B3 D4 F#4 | E3 G#3 B3'),
+  tune: tune('E5 - A5 B5 C#6 - B5 A5 | B5 - G#5 - E5 - - . | C#6 - A5 B5 C#6 - E6 C#6 | D6 - C#6 B5 A5 - - . |' +
+    'E5 - A5 B5 C#6 - B5 A5 | B5 - E6 - B5 - G#5 B5 | A5 - F#5 A5 D6 - C#6 B5 | B5 - - - G#5 - . . |' +
+    'F#5 - - A5 D6 - - C#6 | C#6 - - B5 A5 - E5 - | G#5 - - B5 E6 - - D6 | C#6 - - - A5 - . . |' +
+    'D6 - D6 C#6 B5 - A5 F#5 | E5 - A5 - C#6 - E6 - | D6 - C#6 B5 A5 - B5 D6 | E6 - - - B5 - G#5 .'),
+};
+Object.assign(TRACKS, {
+  road: { ...ROAD, name: 'В дорогу! (переезд между городами)', kick: [0, 6, 8, 14], snare: [4, 12], hat: 2, arp: 1 },
+  roadSoft: { ...ROAD, name: 'В дорогу! (мягкая)', lead: 'sine', arpWave: 'sine', pad: true, kick: [0, 8], snare: [], hat: 4, arp: 2 },
 });
 
 // track — имя из TRACKS или 'soft'

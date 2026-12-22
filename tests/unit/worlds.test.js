@@ -69,6 +69,21 @@ describe('миры', () => {
     expect(g.roads()).toEqual({});
   });
 
+  it('на дороге играет своя музыка, после неё — снова музыка меню', () => {
+    const g = game();
+    g.state = { g: g.newGame(1) };
+    const track = () => { g.soundTick(g.state.g); return g._sndMusic; };
+    g.openWorld();
+    expect(track()).toBe('true' + WORLDS[0].music.menu);
+    g.startDrive(ROADS[0].id);
+    expect(track()).toBe('trueroad');
+    g.opts.chipMusic = false;   // «Музыка 8-бит» выключена — мягкая версия
+    expect(track()).toBe('trueroadSoft');
+    g.opts.chipMusic = true;
+    g.exitDrive();
+    expect(track()).toBe('true' + WORLDS[0].music.menu);
+  });
+
   it('открытая дорога даёт монеты и сохраняет звёзды', () => {
     const g = game();
     g.saveBest({ 10: { stars: 3, trips: 5, timeLeft: 10 } });
