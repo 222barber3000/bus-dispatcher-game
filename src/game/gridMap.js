@@ -9,18 +9,30 @@ export const STAMPS = { house_red: [56, 54], house_orange: [57, 62], house_shop:
   tree_olive: [46, 43], tree_round: [42, 40.5], tree_dark2: [41, 41], tree_light: [36, 36], pine2: [33, 38.5],
   shrubs: [37, 35], shrubs2: [35, 32], flowers: [36, 36], flowers2: [37, 36], gazebo: [82, 69], pond: [176, 98],
   fountain: [76, 79], shelter: [103, 40], bench: [32.5, 20], busstop: [177, 65.5], busstop_r: [177, 65.5], busstop_v: [65.5, 168],
-  car_red: [34, 17.6], car_blue: [34, 17.6], car_white: [34, 17.6], car_yellow: [34, 17.6],
-  car_red_v: [17.6, 34], car_blue_v: [17.6, 34], car_white_v: [17.6, 34], car_yellow_v: [17.6, 34] };
+  car_red: [26, 13.5], car_blue: [26, 13.5], car_white: [26, 13.5], car_yellow: [26, 13.5],
+  car_red_v: [13.5, 26], car_blue_v: [13.5, 26], car_white_v: [13.5, 26], car_yellow_v: [13.5, 26] };
 // busstop_r — та же остановка, зеркально: лестница на платформу справа (люди подходят справа).
 // car_* — машины на стоянке (car_*_v — носом вверх): перекрашенные копии art/car-red.png
 
 // Карта из сетки: куски дороги по соседям, декор, и линия движения автобуса
 // по списку клеток маршрута (повороты скругляются дугой в клетке).
+// фактуры асфальта и плитки (tools/make-road.py) для карманов и площадок: та же клетка 56 px, что у дороги
+const PAVING = { img: 'url(art/kit/paving.webp)', bs: '56px 56px', rep: 'repeat' };
+const ASPHALT = { img: 'url(art/kit/asphalt.webp)', bs: '56px 56px', rep: 'repeat' };
+
+const PLANT = /^(tree_|pine|shrubs|flowers)/;
+const SHADOW = 'drop-shadow(2px 3px 1.5px rgba(25,40,20,.35))';
+// одно и то же дерево в разных местах выглядит по-разному, но в одном месте — всегда одинаково
+function jitter(x, y) {
+  const h = Math.abs(Math.sin(x * 12.9898 + y * 78.233) * 43758.5453) % 1, h2 = Math.abs(Math.sin(x * 39.34 + y * 11.13) * 24634.63) % 1;
+  return { rot: Math.round(h * 360), k: +(0.88 + h2 * 0.24).toFixed(2) };
+}
+
 export function buildGridMap(m) {
   const G = m.grid, cs = G.cell, rows = G.rows, H = rows.length, W = rows[0].length;
   const road = (c, r) => r >= 0 && r < H && c >= 0 && c < W && rows[r][c] === '#';
   const center = (c, r) => [G.x0 + c * cs + cs / 2, G.y0 + r * cs + cs / 2];
-  const tiles = [], T = (o) => Object.assign({ img: 'none', bg: 'transparent', br: '0', bs: '100% 100%', rep: 'no-repeat', clip: 'none' }, o);
+  const tiles = [], T = (o) => Object.assign({ img: 'none', bg: 'transparent', br: '0', bs: '100% 100%', rep: 'no-repeat', clip: 'none', tf: 'none', fl: 'none' }, o);
   // тропинки: ломаные из горизонтальных и вертикальных отрезков, ширина 14px
   const pw = 14;
   const pathTiles = (line, list) => { for (let i = 1; i < line.length; i++) {
@@ -53,18 +65,22 @@ export function buildGridMap(m) {
   for (const b of (G.bays || [])) {
     if (b.draw === false) continue;
     const e = b.cy + 19, D = b.depth || 10, tp = b.taper || 25;
-    tiles.push(T({ x: b.x1 - tp - 6, y: e + 5, w: b.x2 - b.x1 + 2 * tp + 12, h: D, bg: '#c8c0af' }));
-    tiles.push(T({ x: b.x1 - tp, y: e - 4.5, w: b.x2 - b.x1 + 2 * tp, h: D + 4.5, bg: '#4c4d4d',
+    tiles.push(T({ x: b.x1 - tp - 6, y: e + 5, w: b.x2 - b.x1 + 2 * tp + 12, h: D, bg: '#c8c0af', ...PAVING }));
+    tiles.push(T({ x: b.x1 - tp, y: e - 4.5, w: b.x2 - b.x1 + 2 * tp, h: D + 4.5, bg: '#4c4d4d', ...ASPHALT,
       clip: 'polygon(0 0, 100% 0, calc(100% - ' + tp + 'px) 100%, ' + tp + 'px 100%)' }));
     tiles.push(T({ x: b.x1, y: e + D - 2, w: b.x2 - b.x1, h: 2, bg: '#e2b33c' }));
   }
-  for (const d of (G.pave || [])) tiles.push(T({ x: d[0], y: d[1], w: d[2], h: d[3], bg: '#c8c0ae', br: '2px' }));
+  for (const d of (G.pave || [])) tiles.push(T({ x: d[0], y: d[1], w: d[2], h: d[3], bg: '#c8c0ae', br: '2px', ...PAVING }));
   // пешеходные переходы: [x1, x2, y, 'v'] через вертикальную дорогу, [y1, y2, x, 'h'] через горизонтальную
   for (const z of (G.zebras || [])) for (let v = z[0] + 2; v + 3 <= z[1] - 1; v += 6)
     tiles.push(T(z[3] === 'v' ? { x: v, y: z[2] - 6, w: 3, h: 12, bg: '#efece2', br: '1px' } : { x: z[2] - 6, y: v, w: 12, h: 3, bg: '#efece2', br: '1px' }));
   for (const d of (G.decor || [])) {
     const sz = STAMPS[d[0]]; if (!sz) continue;
-    tiles.push(T({ x: Math.round(d[1] - sz[0] / 2), y: Math.round(d[2] - sz[1] / 2), w: sz[0], h: sz[1], img: 'url(art/kit/' + d[0] + '.webp)' }));
+    // растения (tools/make-plants.py): мягкая тень от света сверху слева, у каждого свой поворот и размер
+    // дома и предметы в парке (тоже make-plants.py) — та же тень, без поворота
+    const plant = PLANT.test(d[0]), v = plant ? jitter(d[1], d[2]) : null, house = /^(house_|bench|gazebo|fountain|shelter)/.test(d[0]);
+    tiles.push(T({ x: Math.round(d[1] - sz[0] / 2), y: Math.round(d[2] - sz[1] / 2), w: sz[0], h: sz[1], img: 'url(art/kit/' + d[0] + '.webp)',
+      ...(plant ? { tf: 'rotate(' + v.rot + 'deg) scale(' + v.k + ')', fl: SHADOW } : house ? { fl: SHADOW } : {}) }));
   }
   tiles.push(...overPaths);
   // маршруты: узлы стоят на одних и тех же индексах во всех маршрутах (IDX общий)

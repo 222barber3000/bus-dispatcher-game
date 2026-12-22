@@ -9,6 +9,7 @@ src=sys.argv[1]; out=sys.argv[2]
 outs=[]
 for n in names:
     im=Image.open(f'{src}/{n}.webp').convert('RGBA'); W,H=im.size; px=im.load()
+    k=W/112  # пороги ниже подобраны для картинок шириной 112 px; новые дома крупнее
     m=[[0]*W for _ in range(H)]
     for y in range(int(H*0.45),H):
         for x in range(W):
@@ -29,7 +30,7 @@ for n in names:
                         if 0<=nx<W and 0<=ny<H and m[ny][nx] and not seen[ny][nx]: seen[ny][nx]=1; st.append((nx,ny))
                 xs=[p[0] for p in comp]; ys=[p[1] for p in comp]
                 w=max(xs)-min(xs)+1; h=max(ys)-min(ys)+1
-                if 10<=len(comp)<=260 and w<=26 and h<=22 and len(comp)>=0.35*w*h and h<=1.25*w and not (h>=14 and h>0.95*w):
+                if 10*k*k<=len(comp)<=260*k*k and w<=26*k and h<=22*k and len(comp)>=0.35*w*h and h<=1.25*w and not (h>=14*k and h>0.95*w):
                     keep.append([(xx,yy) for xx in range(min(xs),max(xs)+1) for yy in range(min(ys),max(ys)+1)])
     if n in ('house_shop','house_cafe'):
         keep=[[(x,y) for y in range(int(H*0.5),H) for x in range(W) if px[x,y][3]>200 and px[x,y][0]>170 and px[x,y][1]>105 and px[x,y][2]<120 and px[x,y][0]-px[x,y][2]>80]]

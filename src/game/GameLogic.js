@@ -6,6 +6,7 @@ import Logic from '../engine/Logic.js';
 import { LEVELS, MAPS, ALL_NAMES, levelAt } from '../levels/index.js';
 import { buildGridMap } from './gridMap.js';
 import bus from './parts/bus.js';
+import { articulate } from './artic.js';
 import traffic from './parts/traffic.js';
 import zebra from './parts/zebra.js';
 import passengers from './parts/passengers.js';
@@ -152,6 +153,15 @@ export default class GameLogic extends Logic {
           // у каждого автобуса своё место на маршруте (data-bus-id)
           const ds = this.forBuses(() => this.visDist().toFixed(1) + 'px');
           for (const el of els) { const v = ds[+(el.dataset.busId || 0)] || ds[0]; if (el.style.offsetDistance !== v) el.style.offsetDistance = v; }
+          // гармошка: задняя секция на шарнире и гофра между секциями (game/artic.js)
+          for (const el of document.querySelectorAll('[data-bellows]')) {
+            const id = el.dataset.busId || '0', d = parseFloat(ds[+id] || ds[0]);
+            const a = articulate(el.dataset.path, d, +el.dataset.wv, +el.dataset.h);
+            const [poly, ribs, edges] = el.children;
+            poly.setAttribute('points', a.poly); ribs.setAttribute('d', a.ribs); edges.setAttribute('d', a.edges);
+            const rear = el.parentNode.querySelector('[data-bus-rear][data-bus-id="' + id + '"]');
+            if (rear) { rear.style.transform = a.rear; rear.style.visibility = 'visible'; }
+          }
         }
       } catch (e) {}
       this.raf = requestAnimationFrame(frame);

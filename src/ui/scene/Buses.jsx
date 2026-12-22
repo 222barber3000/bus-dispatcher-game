@@ -2,23 +2,40 @@
 import { Fragment } from 'react';
 import { show, str, each } from '../helpers.js';
 import { HeadBeam, HeadLamps } from './NightLights.jsx';
+import { REAR_PART } from '../../game/artic.js';
 
 export default function Buses({ g }) {
   return (
     <>
+      {/* новые картинки (src/game/busArt.js): тень одна на весь слой, поэтому всегда падает вниз вправо и не крутится вместе с автобусом */}
+      <div data-bus-layer="1" style={{ position: "absolute", left: "0", top: "0", width: "0", height: "0", filter: g?.buses?.[0]?.busArt && g?.buses?.[0]?.shadowOp ? "drop-shadow(1.6px 2.2px 1.3px rgba(30,40,25,.4))" : undefined }}>
+        {each(g?.buses).map((b, i8) => (
+          <Fragment key={b?.id ?? i8}>
+            <div data-bus="1" data-bus-id={b?.id ?? 0} onClick={b?.onPick} style={{ cursor: b?.onPick ? "pointer" : undefined, position: "absolute", left: "0", top: "0", width: "0", height: "0", offsetPath: `path('${str(b?.path)}')`, offsetRotate: "auto", offsetDistance: b?.dist }}>
+              {g?.nightOn ? <HeadBeam front={12} /> : null}
+              <div style={{ position: "absolute", left: "-15px", top: "-7px", width: "30px", height: "14px", background: "rgba(30,45,25,.28)", borderRadius: "7px", filter: "blur(3px)", opacity: b?.busArt ? 0 : b?.shadowOp }}></div>
+              <BusBody b={b} half={b?.artic ? "front" : null} />
+              {/* ночью: фары и габариты (нос автобуса — в точке 12 px, хвост — в 12 − длина) */}
+              {g?.nightOn ? <HeadLamps front={12} rear={12 - (parseFloat(b?.busW) || 34)} half={6} /> : null}
+            </div>
+            {/* гармошка: заднюю секцию на шарнире и гофру между секциями каждый кадр ставит GameLogic (game/artic.js) */}
+            {b?.artic ? (
+              <svg data-bellows="1" data-bus-id={b?.id ?? 0} data-path={str(b?.path)} data-wv={b?.wv} data-h={b?.hv} style={{ position: "absolute", left: "0", top: "0", width: "1px", height: "1px", overflow: "visible", pointerEvents: "none" }}>
+                <polygon fill="#3a3c3e" />
+                <path stroke="#6a6d70" strokeWidth="0.9" fill="none" />
+                <path stroke="#1f2122" strokeWidth="1.1" fill="none" />
+              </svg>
+            ) : null}
+            {b?.artic ? (
+              <div data-bus-rear="1" data-bus-id={b?.id ?? 0} onClick={b?.onPick} style={{ position: "absolute", left: "0", top: "0", width: "0", height: "0", visibility: "hidden" }}>
+                <BusBody b={b} half="rear" />
+              </div>
+            ) : null}
+          </Fragment>
+        ))}
+      </div>
       {each(g?.buses).map((b, i8) => (
         <Fragment key={b?.id ?? i8}>
-          <div data-bus="1" data-bus-id={b?.id ?? 0} onClick={b?.onPick} style={{ cursor: b?.onPick ? "pointer" : undefined, position: "absolute", left: "0", top: "0", width: "0", height: "0", offsetPath: `path('${str(b?.path)}')`, offsetRotate: "auto", offsetDistance: b?.dist }}>
-            {g?.nightOn ? <HeadBeam front={12} /> : null}
-            <div style={{ position: "absolute", left: "-15px", top: "-7px", width: "30px", height: "14px", background: "rgba(30,45,25,.28)", borderRadius: "7px", filter: "blur(3px)", opacity: b?.shadowOp }}></div>
-            <img src={b?.img} data-bus-img="1" style={{ position: "absolute", left: b?.busL ?? "-22px", top: "-8px", width: b?.busW ?? "34px", height: "16.6px", filter: b?.paintFilter, transform: `rotate(${str(b?.tdRot)})` }} />
-            {b?.paintOverlay ? (
-              <div data-bus-paint="1" style={{ position: "absolute", left: b?.busL ?? "-22px", top: "-8px", width: b?.busW ?? "34px", height: "16.6px", background: b.paintOverlay, WebkitMaskImage: `url(${b.img})`, maskImage: `url(${b.img})`, WebkitMaskSize: "100% 100%", maskSize: "100% 100%", transform: `rotate(${str(b?.tdRot)})`, pointerEvents: "none" }}></div>
-            ) : null}
-            <img src={b?.imgOpen} style={{ position: "absolute", left: b?.busL ?? "-22px", top: "-8px", width: b?.busW ?? "34px", height: "17.6px", opacity: b?.doorOpen, filter: b?.paintFilter, transition: "opacity .2s ease", transform: `rotate(${str(b?.tdRot)})` }} />
-            {/* ночью: фары и габариты (нос автобуса — в точке 12 px, хвост — в 12 − длина) */}
-            {g?.nightOn ? <HeadLamps front={12} rear={12 - (parseFloat(b?.busW) || 34)} half={6} /> : null}
-          </div>
           <div data-bus="1" data-bus-id={b?.id ?? 0} style={{ position: "absolute", left: "0", top: "0", width: "0", height: "0", offsetPath: `path('${str(b?.path)}')`, offsetRotate: "0deg", offsetDistance: b?.dist }}>
             {b?.waitMark ? (
               <div data-bus-wait="1" onClick={b?.onPick} style={{ position: "absolute", left: "-37px", top: "-34px", width: "14px", height: "14px", borderRadius: "50%", background: "#f2c14e", border: "1.5px solid #1b241d", font: "800 9px/12px Unbounded", color: "#1b241d", textAlign: "center", cursor: "pointer", animation: "dangerpulse 1.2s ease-in-out infinite alternate" }}>…</div>
@@ -32,6 +49,23 @@ export default function Buses({ g }) {
           </div>
         </Fragment>
       ))}
+    </>
+  );
+}
+
+// кузов: картинка, покраска поверх и кадр с открытой дверью. half — половина гармошки:
+// "front" — передняя (справа от сцепки), "rear" — задняя, сдвинутая на полкорпуса вперёд к своей точке пути
+function BusBody({ b, half }) {
+  const clip = half === 'front' ? 'inset(-20% 0 -20% 50%)' : half === 'rear' ? `inset(-20% ${100 - REAR_PART * 100}% -20% 0)` : undefined;
+  const left = half === 'rear' ? (parseFloat(b?.busL) + parseFloat(b?.artic)) + 'px' : (b?.busL ?? '-22px');
+  const rot = half ? 'none' : `rotate(${str(b?.tdRot)})`;
+  return (
+    <>
+      <img src={b?.img} data-bus-img={half === 'rear' ? undefined : '1'} style={{ position: "absolute", left, top: b?.busT ?? "-8px", width: b?.busW ?? "34px", height: b?.busH ?? "16.6px", filter: b?.paintFilter, transform: rot, clipPath: clip }} />
+      {b?.paintOverlay ? (
+        <div data-bus-paint="1" style={{ position: "absolute", left, top: b?.busT ?? "-8px", width: b?.busW ?? "34px", height: b?.busH ?? "16.6px", background: b.paintOverlay, WebkitMaskImage: `url(${b.img})`, maskImage: `url(${b.img})`, WebkitMaskSize: "100% 100%", maskSize: "100% 100%", transform: rot, clipPath: clip, pointerEvents: "none" }}></div>
+      ) : null}
+      <img src={b?.imgOpen} style={{ position: "absolute", left, top: b?.busT ?? "-8px", width: b?.busW ?? "34px", height: b?.busOpenH ?? "17.6px", opacity: b?.doorOpen, filter: b?.paintFilter, transition: "opacity .2s ease", transform: rot, clipPath: clip }} />
     </>
   );
 }

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<!-- Лист-образец стиля «Мягкая игрушечная диорама». Картинка docs/style/sheet.png снимается с этой страницы:
+     node tools/style-sheet.mjs. Правила словами — в docs/style.md. -->
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Лист-образец стиля</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Onest:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;width:2048px;padding-bottom:40px;background:#fbf6ea;color:#1b241d;font:22px/1.35 Onest,sans-serif;overflow:hidden}
+h1{font:800 46px/1 Unbounded,sans-serif;margin:0}
+h2{font:800 22px/1 Unbounded,sans-serif;margin:0 0 14px;letter-spacing:.01em}
+.top{display:flex;justify-content:space-between;align-items:flex-end;padding:40px 56px 22px}
+.top p{margin:10px 0 0;color:#5b6157;font-size:22px}
+.light{display:flex;align-items:center;gap:14px;font-weight:700;color:#5b6157}
+.sun{width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff6c8,#f2c14e);box-shadow:0 0 0 8px rgba(242,193,78,.25)}
+.grid{display:grid;grid-template-columns:1.25fr 1fr 1fr;grid-template-rows:auto auto;gap:22px;padding:0 56px}
+.card{background:#fff;border-radius:26px;padding:22px 24px;box-shadow:0 3px 0 #e6dcc4}
+.note{font-size:18px;color:#5b6157;margin-top:10px}
+.busrow{display:flex;align-items:center;gap:24px}
+.shadow{filter:drop-shadow(6px 9px 6px rgba(30,40,25,.32))}
+.grass{background:#8fbf5a;border-radius:18px;position:relative;overflow:hidden}
+.road{position:absolute;left:0;right:0;height:96px;background:#4c4d4d}
+.road::before,.road::after{content:"";position:absolute;left:0;right:0;height:10px;background:#c8c0ae}
+.road::before{top:-10px}.road::after{bottom:-10px}
+.dash{position:absolute;top:45px;left:0;right:0;height:6px;background:repeating-linear-gradient(90deg,#efece2 0 34px,transparent 34px 62px)}
+.zebra{position:absolute;top:0;bottom:0;width:44px;background:repeating-linear-gradient(0deg,#efece2 0 9px,transparent 9px 18px)}
+.bay{position:absolute;height:6px;background:#e2b33c;border-radius:3px}
+.pax{display:flex;gap:18px;align-items:flex-end}
+.pax figure{margin:0;text-align:center;font-size:16px;color:#5b6157}
+.pax img{width:92px;display:block;margin:0 auto 6px}
+.tiny{display:flex;gap:6px;align-items:center;margin-top:12px;padding:10px 14px;background:#c8c0ae;border-radius:10px;width:max-content}
+.tiny img{width:20px}
+.sw{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.sw div{height:66px;border-radius:14px;display:flex;align-items:flex-end;padding:6px 8px;font:700 14px/1.1 Onest;color:#fff;text-shadow:0 1px 1px rgba(0,0,0,.35)}
+.sw div.l{color:#1b241d;text-shadow:none}
+.btn{display:inline-block;padding:18px 34px;border-radius:20px;font:800 22px/1 Unbounded;background:#e8a33d;color:#22190a;box-shadow:0 7px 0 #c07f24}
+.btn.light{background:#fff;color:#4c4a41;box-shadow:0 7px 0 #d9d3c2;border:2px solid #e4dfd0}
+.win{background:#f7f2e6;border-radius:24px;padding:22px 26px;box-shadow:0 10px 30px rgba(15,20,16,.25);text-align:center}
+.win b{font:800 30px/1 Unbounded;display:block;margin:6px 0 10px}
+.chip{display:inline-flex;align-items:center;gap:8px;background:#1b241d;color:#fff;border-radius:16px;padding:6px 14px;font:800 20px/1 Unbounded}
+.chip i{width:10px;height:18px;border-radius:3px;background:#45b864;display:block}
+.sign{display:inline-flex;align-items:center;gap:10px;background:#fff;border-radius:14px;padding:8px 14px;font:800 17px/1 Onest;box-shadow:0 2px 0 #e4dfd0}
+</style>
+</head>
+<body>
+<div class="top">
+ <div><h1>Мягкая игрушечная диорама</h1><p>Лист-образец стиля игры про автобусы. Всё новое сверяем с ним. Правила словами: docs/style.md</p></div>
+ <div class="light"><div class="sun"></div>Свет сверху слева · тень вниз вправо</div>
+</div>
+<div class="grid">
+ <div class="card" style="grid-row:span 2">
+  <h2>Автобус: в гараже и на карте</h2>
+  <div class="busrow">
+   <img src="ref/bus-garage.webp" style="width:330px">
+   <img class="shadow" src="ref/bus-top.webp" style="width:330px">
+  </div>
+  <div class="note">На карте строго сверху, нос вправо. Объём даёт блик и тень, которая не поворачивается вместе с автобусом. В игре 40 px в длину.</div>
+  <h2 style="margin-top:22px">Улица: асфальт, тротуар, переход, карман остановки</h2>
+  <div class="grass" style="height:370px">
+   <div class="road" style="top:120px"><div class="dash"></div><div class="zebra" style="left:120px"></div></div>
+   <div class="bay" style="left:420px;width:240px;top:110px"></div>
+   <img class="shadow" src="ref/bus-top.webp" style="position:absolute;left:470px;top:134px;width:150px">
+   <img class="shadow" src="ref/house.webp" style="position:absolute;left:40px;top:236px;width:130px">
+   <img class="shadow" src="ref/house.webp" style="position:absolute;left:560px;top:236px;width:130px">
+   <div style="position:absolute;left:250px;top:240px;display:flex;gap:4px">
+    <img src="ref/pax-red.webp" style="width:30px"><img src="ref/pax-yellow.webp" style="width:30px"><img src="ref/pax-old-red.webp" style="width:30px"><img src="ref/pax-blue.webp" style="width:30px">
+   </div>
+   <div class="sign" style="position:absolute;left:260px;top:20px">ЦЕНТРАЛЬНАЯ</div>
+  </div>
+  <div class="note">Город приглушённый, всё важное для игры — яркое. Асфальт остаётся серым: по нему автотесты находят дорогу.</div>
+ </div>
+ <div class="card">
+  <h2>Пассажиры</h2>
+  <div class="pax">
+   <figure><img src="ref/pax-red.webp">красный</figure><figure><img src="ref/pax-blue.webp">синий</figure><figure><img src="ref/pax-green.webp">зелёный</figure>
+   <figure><img src="ref/pax-yellow.webp">жёлтый</figure><figure><img src="ref/pax-purple.webp">фиолет.</figure><figure><img src="ref/pax-old-red.webp">пожилой</figure>
+  </div>
+  <div class="tiny"><img src="ref/pax-red.webp"><img src="ref/pax-yellow.webp"><img src="ref/pax-red.webp"><img src="ref/pax-blue.webp"><img src="ref/pax-old-red.webp"><img src="ref/pax-green.webp"><img src="ref/pax-purple.webp"><span style="font-size:16px;margin-left:8px;color:#4c4a41">≈ размер в игре</span></div>
+  <div class="note">Цвет даёт одежда: насыщенная, на всю фигурку. Тонкий тёмный контур, у жёлтого — оранжевый.</div>
+ </div>
+ <div class="card">
+  <h2>Дом</h2>
+  <div style="display:flex;gap:20px;align-items:center">
+   <img class="shadow" src="ref/house.webp" style="width:210px">
+   <div class="note" style="margin:0">Сверху с лёгким наклоном: видны крыша и немного фасада. Без контура. Мягкие формы, как из крашеного дерева.</div>
+  </div>
+ </div>
+ <div class="card">
+  <h2>Палитра</h2>
+  <div class="sw">
+   <div style="background:#e8524a">#e8524a</div><div style="background:#3d8fe0">#3d8fe0</div><div style="background:#45b864">#45b864</div><div class="l" style="background:#f2c14e">#f2c14e</div><div style="background:#9b5de5">#9b5de5</div>
+   <div style="background:#8fbf5a">трава #8fbf5a</div><div style="background:#4c4d4d">асфальт #4c4d4d</div><div class="l" style="background:#c8c0ae">тротуар #c8c0ae</div><div style="background:#6db8d9">вода #6db8d9</div><div style="background:#1b241d">контур #1b241d</div>
+  </div>
+  <div class="note">Верхний ряд — цвета пассажиров и автобусов, только для них. Нижний — мир.</div>
+ </div>
+ <div class="card">
+  <h2>Интерфейс</h2>
+  <div style="display:flex;gap:22px;align-items:center;flex-wrap:wrap">
+   <div class="win"><span style="font:700 15px Onest;color:#8a857a;letter-spacing:.1em">УРОВЕНЬ 3</span><b>Пауза</b><span class="btn">▶ ПРОДОЛЖИТЬ</span></div>
+   <div style="display:grid;gap:22px;justify-items:start">
+    <span class="btn light">ЗАНОВО</span>
+    <span class="chip"><i></i>6/8</span>
+   </div>
+  </div>
+  <div class="note">Шрифты Unbounded и Onest. Одна кнопка: скругление, объём снизу. Одно окно: кремовое, мягкая тень.</div>
+ </div>
+</div>
+</body>
+</html>

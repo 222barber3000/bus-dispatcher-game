@@ -52,7 +52,9 @@ function makeRain(night) {
       for (const r of rings) {
         const k = r.t / r.life, a = (1 - k) * (night ? 0.65 : 0.6);
         c.strokeStyle = night ? `rgba(200,215,255,${a})` : `rgba(235,242,255,${a})`;
-        c.beginPath(); c.ellipse(r.x, r.y, r.r * (0.3 + k), r.r * (0.3 + k) * 0.55, 0, 0, Math.PI * 2); c.stroke();
+        // радиус не меньше нуля: при подтормаживании кадра k бывает отрицательным, и ellipse падает с ошибкой
+        const rr = Math.max(0, r.r * (0.3 + k));
+        c.beginPath(); c.ellipse(r.x, r.y, rr, rr * 0.55, 0, 0, Math.PI * 2); c.stroke();
       }
       // струи
       c.lineCap = 'round';
