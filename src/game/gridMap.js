@@ -20,11 +20,18 @@ export const STAMPS = { house_red: [56, 54], house_orange: [57, 62], house_shop:
 const PAVING = { img: 'url(art/kit/paving.webp)', bs: '56px 56px', rep: 'repeat' };
 const ASPHALT = { img: 'url(art/kit/asphalt.webp)', bs: '56px 56px', rep: 'repeat' };
 
+const PLANT = /^(tree_|pine|shrubs|flowers)/;
+// одно и то же дерево в разных местах выглядит по-разному, но в одном месте — всегда одинаково
+function jitter(x, y) {
+  const h = Math.abs(Math.sin(x * 12.9898 + y * 78.233) * 43758.5453) % 1, h2 = Math.abs(Math.sin(x * 39.34 + y * 11.13) * 24634.63) % 1;
+  return { rot: Math.round(h * 360), k: +(0.88 + h2 * 0.24).toFixed(2) };
+}
+
 export function buildGridMap(m) {
   const G = m.grid, cs = G.cell, rows = G.rows, H = rows.length, W = rows[0].length;
   const road = (c, r) => r >= 0 && r < H && c >= 0 && c < W && rows[r][c] === '#';
   const center = (c, r) => [G.x0 + c * cs + cs / 2, G.y0 + r * cs + cs / 2];
-  const tiles = [], T = (o) => Object.assign({ img: 'none', bg: 'transparent', br: '0', bs: '100% 100%', rep: 'no-repeat', clip: 'none' }, o);
+  const tiles = [], T = (o) => Object.assign({ img: 'none', bg: 'transparent', br: '0', bs: '100% 100%', rep: 'no-repeat', clip: 'none', tf: 'none', fl: 'none' }, o);
   // тропинки: ломаные из горизонтальных и вертикальных отрезков, ширина 14px
   const pw = 14;
   const pathTiles = (line, list) => { for (let i = 1; i < line.length; i++) {
@@ -68,7 +75,10 @@ export function buildGridMap(m) {
     tiles.push(T(z[3] === 'v' ? { x: v, y: z[2] - 6, w: 3, h: 12, bg: '#efece2', br: '1px' } : { x: z[2] - 6, y: v, w: 12, h: 3, bg: '#efece2', br: '1px' }));
   for (const d of (G.decor || [])) {
     const sz = STAMPS[d[0]]; if (!sz) continue;
-    tiles.push(T({ x: Math.round(d[1] - sz[0] / 2), y: Math.round(d[2] - sz[1] / 2), w: sz[0], h: sz[1], img: 'url(art/kit/' + d[0] + '.webp)' }));
+    // растения (tools/make-plants.py): мягкая тень от света сверху слева, у каждого свой поворот и размер
+    const plant = PLANT.test(d[0]), v = plant ? jitter(d[1], d[2]) : null;
+    tiles.push(T({ x: Math.round(d[1] - sz[0] / 2), y: Math.round(d[2] - sz[1] / 2), w: sz[0], h: sz[1], img: 'url(art/kit/' + d[0] + '.webp)',
+      ...(plant ? { tf: 'rotate(' + v.rot + 'deg) scale(' + v.k + ')', fl: 'drop-shadow(2px 3px 1.5px rgba(25,40,20,.35))' } : {}) }));
   }
   tiles.push(...overPaths);
   // маршруты: узлы стоят на одних и тех же индексах во всех маршрутах (IDX общий)
