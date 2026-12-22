@@ -7,8 +7,8 @@ import { resample } from './geometry.js';
 export const STAMPS = { house_red: [56, 54], house_orange: [57, 62], house_shop: [59, 48], house_cafe: [57.5, 48], house_villa: [55, 48],
   house_green: [55, 59.5], house_blue: [58, 52.5], house_yellow: [56, 46], tree_dark: [47, 45], tree_yellow: [43, 38], tree_pine: [33, 41],
   tree_olive: [46, 43], tree_round: [42, 40.5], tree_dark2: [41, 41], tree_light: [36, 36], pine2: [33, 38.5],
-  shrubs: [37, 35], shrubs2: [35, 32], flowers: [36, 36], flowers2: [37, 36], gazebo: [82, 69], pond: [176, 98],
-  fountain: [76, 79], shelter: [103, 40], bench: [32.5, 20], busstop: [177, 65.5], busstop_r: [177, 65.5], busstop_v: [65.5, 168],
+  shrubs: [37, 35], shrubs2: [35, 32], flowers: [36, 36], flowers2: [37, 36], gazebo: [38, 32], pond: [112, 62],
+  fountain: [40, 41.5], shelter: [46, 18], bench: [17, 10.5], busstop: [177, 65.5], busstop_r: [177, 65.5], busstop_v: [65.5, 168],
   car_red: [26, 13.5], car_blue: [26, 13.5], car_white: [26, 13.5], car_yellow: [26, 13.5],
   car_red_v: [13.5, 26], car_blue_v: [13.5, 26], car_white_v: [13.5, 26], car_yellow_v: [13.5, 26] };
 // busstop_r — та же остановка, зеркально: лестница на платформу справа (люди подходят справа).
@@ -25,7 +25,7 @@ const SHADOW = 'drop-shadow(2px 3px 1.5px rgba(25,40,20,.35))';
 // одно и то же дерево в разных местах выглядит по-разному, но в одном месте — всегда одинаково
 function jitter(x, y) {
   const h = Math.abs(Math.sin(x * 12.9898 + y * 78.233) * 43758.5453) % 1, h2 = Math.abs(Math.sin(x * 39.34 + y * 11.13) * 24634.63) % 1;
-  return { rot: Math.round(h * 360), k: +(0.88 + h2 * 0.24).toFixed(2) };
+  return { flip: h < 0.5, k: +(0.75 + h2 * 0.5).toFixed(2) };
 }
 
 export function buildGridMap(m) {
@@ -80,7 +80,7 @@ export function buildGridMap(m) {
     // дома и предметы в парке (тоже make-plants.py) — та же тень, без поворота
     const plant = PLANT.test(d[0]), v = plant ? jitter(d[1], d[2]) : null, house = /^(house_|bench|gazebo|fountain|shelter)/.test(d[0]);
     tiles.push(T({ x: Math.round(d[1] - sz[0] / 2), y: Math.round(d[2] - sz[1] / 2), w: sz[0], h: sz[1], img: 'url(art/kit/' + d[0] + '.webp)',
-      ...(plant ? { tf: 'rotate(' + v.rot + 'deg) scale(' + v.k + ')', fl: SHADOW } : house ? { fl: SHADOW } : {}) }));
+      ...(plant ? { tf: 'scale(' + (v.flip ? -v.k : v.k) + ',' + v.k + ')', fl: SHADOW } : house ? { fl: SHADOW } : {}) }));
   }
   tiles.push(...overPaths);
   // маршруты: узлы стоят на одних и тех же индексах во всех маршрутах (IDX общий)

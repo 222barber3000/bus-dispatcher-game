@@ -3,6 +3,9 @@
 // Фары машин и автобусов — в Traffic.jsx и Buses.jsx (HeadBeam и HeadLamps ниже).
 import { Fragment } from 'react';
 import { str, each } from '../helpers.js';
+import { LAMP_ART } from '../../game/lampArt.js';
+
+const LAMP = LAMP_ART.single;
 
 export default function NightLights({ g }) {
   if (!g?.nightOn) return null;
@@ -18,9 +21,10 @@ export default function NightLights({ g }) {
           <div data-night-lamp="1" style={{ position: "absolute", left: `${str(l.x - 42)}px`, top: `${str(l.y - 42)}px`, width: "84px", height: "84px", borderRadius: "50%", pointerEvents: "none",
             background: "radial-gradient(circle, rgba(255,214,140,.6) 0%, rgba(255,200,120,.3) 38%, rgba(255,190,110,0) 70%)", mixBlendMode: "screen",
             animation: l.flicker ? "lampflicker 7s steps(1) infinite" : "none" }}></div>
-          <div style={{ position: "absolute", left: `${str(l.x - 3)}px`, top: `${str(l.y - 3)}px`, width: "6px", height: "6px", borderRadius: "50%", pointerEvents: "none",
-            background: "#fff6d8", boxShadow: "0 0 4px 2px rgba(255,214,140,.9), 0 0 0 1.5px rgba(40,44,56,.9)",
-            animation: l.flicker ? "lampflicker 7s steps(1) infinite" : "none" }}></div>
+          {/* сам фонарь (art/kit/lamp_single_on.webp, tools/make-lamps.py): плафон — в точке [x, y], основание ниже */}
+          <img data-lamp="1" src="art/kit/lamp_single_on.webp" alt="" style={{ position: "absolute", left: `${str(l.x - LAMP.w / 2)}px`, top: `${str(l.y - LAMP.w / 2)}px`,
+            width: `${LAMP.w}px`, height: `${LAMP.h}px`, pointerEvents: "none", filter: "drop-shadow(0 0 3px rgba(255,214,140,.9))",
+            animation: l.flicker ? "lampflicker 7s steps(1) infinite" : "none" }} />
         </Fragment>
       ))}
     </>
