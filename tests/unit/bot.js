@@ -23,11 +23,13 @@ export function allPlans(G, level) {
 
 /**
  * Сыграть уровень n. Возвращает { status, timeLeft, seconds, trips, crash, gone }.
+ * opts.difficulty — сложность (src/game/difficulty.js), по умолчанию «Любитель».
  * opts.props — настройки игры (как DEFAULT_PROPS), opts.garage — покупки гаража.
  */
-export function playLevel(n, { seed = 1, props = {}, garage = null } = {}) {
+export function playLevel(n, { seed = 1, props = {}, garage = null, difficulty = null } = {}) {
   globalThis.localStorage = fakeStorage();
   if (garage) localStorage.setItem('busdisp.garage', JSON.stringify(garage));
+  if (difficulty) localStorage.setItem('busdisp.difficulty', difficulty);
   vi.useFakeTimers({ now: 1_000_000 });
   const rnd = Math.random;
   let x = seed * 7919 + 13;

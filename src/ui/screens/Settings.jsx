@@ -2,6 +2,7 @@
 import { Fragment } from 'react';
 import { BackIcon, HomeIcon } from '../icons.jsx';
 import { show, each } from '../helpers.js';
+import DifficultyPicker from '../DifficultyPicker.jsx';
 import VolumeControl from '../VolumeControl.jsx';
 import FullscreenButton from '../stage/FullscreenButton.jsx';
 
@@ -49,6 +50,17 @@ export default function Settings({ g }) {
                   </div>
                 </Fragment>
               ))}
+              <div style={{ display: "flex", alignItems: "center", gap: "12px", background: "#fff", border: "2px solid #e4dfd0", borderRadius: "14px", padding: "4px 8px 4px 13px" }}>
+                <div style={{ flex: "1", display: "flex", flexDirection: "column", gap: "2px" }}>
+                  <div style={{ font: "800 11.2px/1 Onest", color: "#1b241d" }}>
+                    Сложность
+                  </div>
+                  <div style={{ font: "600 8.8px/1.1 Onest", color: "#8b8677" }}>
+                    {show(g?.difficultyHint)}
+                  </div>
+                </div>
+                <DifficultyPicker g={g} where="settings" />
+              </div>
             </div>
             <div style={{ marginTop: "auto", display: "flex", alignItems: "center", gap: "12px" }}>
               <div style={{ font: "600 8.8px/1.4 Onest", color: "#a8a294" }}>

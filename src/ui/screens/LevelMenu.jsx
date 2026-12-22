@@ -2,13 +2,14 @@
 import { Fragment } from 'react';
 import { BackIcon, HomeIcon, LockIcon, Stars, MapIcon } from '../icons.jsx';
 import { show, str, each } from '../helpers.js';
+import DifficultyPicker from '../DifficultyPicker.jsx';
 
 export default function LevelMenu({ g }) {
   return (
     <>
       {g?.menuOpen ? (
         <>
-          <div className="ui-screen" style={{ zIndex: "11", padding: "22px 26px", display: "flex", flexDirection: "column", gap: "14px" }}>
+          <div className="ui-screen" style={{ zIndex: "11", padding: "18px 26px", display: "flex", flexDirection: "column", gap: "11px" }}>
             <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
               <div className="btn btn-light btn-sm" onClick={g?.onCloseMenu} style={{ width: "34px", height: "34px", borderRadius: "11px", font: "800 13px/1 Onest" }} aria-label="Назад">
                 <BackIcon size={16} />
@@ -42,6 +43,15 @@ export default function LevelMenu({ g }) {
               <div className="btn btn-light btn-sm" onClick={g?.onExit} style={{ height: "34px", padding: "0 14px", borderRadius: "11px", font: "800 9.6px/1 Onest" }}>
                 <HomeIcon size={16} />
                 ГЛАВНОЕ МЕНЮ
+              </div>
+            </div>
+            <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+              <div style={{ font: "800 9.6px/1 Onest", color: "#1b241d" }}>
+                Сложность
+              </div>
+              <DifficultyPicker g={g} where="menu" />
+              <div data-difficulty-hint="1" style={{ font: "600 9.6px/1.2 Onest", color: "#8b8677" }}>
+                {show(g?.difficultyHint)}
               </div>
             </div>
             <div style={{ flex: "1", display: "grid", gridTemplateColumns: "repeat(5,1fr)", gridTemplateRows: "repeat(2,1fr)", gap: "11px" }}>

@@ -1,6 +1,7 @@
 // Экраны и меню: заставка, выбор уровня, настройки, панель разработчика.
 // Методы подключаются к GameLogic (см. GameLogic.js), внутри них this — это игра.
 import { PER_WORLD } from '../worlds.js';
+import { DIFFICULTIES } from '../difficulty.js';
 
 export default {
   // игра стоит на паузе: открыто меню или экран поверх уровня, либо игрок ушёл с вкладки (см. awayChange)
@@ -112,7 +113,7 @@ export default {
   resetProgress() {
     this.stopClock();
     clearTimeout(this.timer); this.timer = null;
-    this.saveBest({});
+    for (const d of DIFFICULTIES) this.saveBest({}, d.id);
     const g = this.newGame(1);
     g.unlocked = 1;
     g.titleOpen = true;
