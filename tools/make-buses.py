@@ -41,8 +41,11 @@ def cutout(path, crop=True):
     spill = np.minimum(r, b) - g
     m = np.clip((spill - 60) / 100, 0, 1)
     out = im.copy()
-    out[..., 0] = np.clip(r - spill * m, 0, 255)
-    out[..., 2] = np.clip(b - spill * m, 0, 255)
+    # краска фона в контуре (r и b выше g) убирается у всех пикселей, не только прозрачных:
+    # иначе тёмный контур по краю остаётся сиреневым
+    ds = np.clip(spill, 0, None)
+    out[..., 0] = np.clip(r - ds, 0, 255)
+    out[..., 2] = np.clip(b - ds, 0, 255)
     rgba = np.dstack([out, ((1 - m) * 255)]).astype(np.uint8)
     img = Image.fromarray(rgba, 'RGBA')
     return img.crop(img.getbbox()) if crop else img
@@ -76,8 +79,32 @@ def recolor(img, hexcol):
     return Image.fromarray((a * 255).round().astype(np.uint8), 'RGBA')
 
 
-# Где на картинке двери (доля длины от хвоста): у объёмного городского их видно две — средняя и передняя.
-DOORS = {'city': [(0.39, 0.485), (0.80, 0.905)]}
+# Где на картинке двери (доля длины от хвоста), как они нарисованы на правом борту (низ картинки).
+DOORS = {'city': [(0.39, 0.485), (0.80, 0.905)],
+         'long': [(0.25, 0.325), (0.62, 0.69), (0.89, 0.955)],
+         'dd': [(0.83, 0.93)],
+         'mini': [(0.47, 0.58)],
+         'van': [(0.33, 0.50)]}
+
+
+# Где на рисунке гармошки гофра (доля длины от хвоста). Игра режет картинку на секции
+# по artic.js: задняя 0–42 %, гофра 42–50 %, передняя 50–100 % — растягиваем куски под эти доли.
+JOINT = {'long': (0.387, 0.476)}
+ARTIC = (0.42, 0.50)
+
+
+def fit_joint(img, model):
+    if model not in JOINT:
+        return img
+    w, h = img.size
+    src = [0, JOINT[model][0], JOINT[model][1], 1]
+    dst = [0, ARTIC[0], ARTIC[1], 1]
+    out = Image.new('RGBA', (w, h), (0, 0, 0, 0))
+    for i in range(3):
+        a, b = round(src[i] * w), round(src[i + 1] * w)
+        c, d = round(dst[i] * w), round(dst[i + 1] * w)
+        out.paste(img.crop((a, 0, b, h)).resize((d - c, h), Image.LANCZOS), (c, 0))
+    return out
 
 
 def open_doors(img, model=''):
@@ -110,7 +137,7 @@ def main():
         src = SRC / f'bus-{model}.png'
         if not src.exists():
             continue
-        base = cutout(src)
+        base = fit_joint(cutout(src), model)
         vis = round(VIS * MODEL_VIS.get(model, 1), 3)
         W = round(BASE_LEN * ln * vis * SCALE)
         H = round(W * base.height / base.width)
