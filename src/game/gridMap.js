@@ -25,7 +25,7 @@ const SHADOW = 'drop-shadow(2px 3px 1.5px rgba(25,40,20,.35))';
 // одно и то же дерево в разных местах выглядит по-разному, но в одном месте — всегда одинаково
 function jitter(x, y) {
   const h = Math.abs(Math.sin(x * 12.9898 + y * 78.233) * 43758.5453) % 1, h2 = Math.abs(Math.sin(x * 39.34 + y * 11.13) * 24634.63) % 1;
-  return { rot: Math.round(h * 360), k: +(0.88 + h2 * 0.24).toFixed(2) };
+  return { flip: h < 0.5, k: +(0.75 + h2 * 0.5).toFixed(2) };
 }
 
 export function buildGridMap(m) {
@@ -80,7 +80,7 @@ export function buildGridMap(m) {
     // дома и предметы в парке (тоже make-plants.py) — та же тень, без поворота
     const plant = PLANT.test(d[0]), v = plant ? jitter(d[1], d[2]) : null, house = /^(house_|bench|gazebo|fountain|shelter)/.test(d[0]);
     tiles.push(T({ x: Math.round(d[1] - sz[0] / 2), y: Math.round(d[2] - sz[1] / 2), w: sz[0], h: sz[1], img: 'url(art/kit/' + d[0] + '.webp)',
-      ...(plant ? { tf: 'rotate(' + v.rot + 'deg) scale(' + v.k + ')', fl: SHADOW } : house ? { fl: SHADOW } : {}) }));
+      ...(plant ? { tf: 'scale(' + (v.flip ? -v.k : v.k) + ',' + v.k + ')', fl: SHADOW } : house ? { fl: SHADOW } : {}) }));
   }
   tiles.push(...overPaths);
   // маршруты: узлы стоят на одних и тех же индексах во всех маршрутах (IDX общий)
