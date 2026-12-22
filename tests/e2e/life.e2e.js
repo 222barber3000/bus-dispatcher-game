@@ -24,7 +24,9 @@ for (const L of LEVELS) {
       const zebras = (grid.zebras || []).map(z => z[3] === 'v' ? [z[0] - 2, z[2] - 9, z[1] + 2, z[2] + 9] : [z[2] - 9, z[0] - 2, z[2] + 9, z[1] + 2]);
       const houses = (grid.decor || []).filter(d => d[0].startsWith('house_') && STAMPS[d[0]]).map(d => {
         const [w, h] = STAMPS[d[0]];
-        return { name: d[0], r: [d[1] - w / 2 + HOUSE_INSET, d[2] - h / 2 + HOUSE_INSET, d[1] + w / 2 - HOUSE_INSET, d[2] + h / 2 - HOUSE_INSET] };
+        return { name: d[0], r: [d[1] - w / 2 + HOUSE_INSET, d[2] - h / 2 + HOUSE_INSET, d[1] + w / 2 - HOUSE_INSET, d[2] + h / 2 - HOUSE_INSET],
+          // вся картинка дома: серые ступеньки и цоколь у её края маска асфальта принимает за дорогу
+          all: [d[1] - w / 2, d[2] - h / 2, d[1] + w / 2, d[2] + h / 2] };
       });
       const inR = (r, x, y) => x >= r[0] && x <= r[2] && y >= r[1] && y <= r[3];
       const log = window.__life = { cars: 0, peds: 0, carOff: [], pedRoad: [], pedHouse: [] };
@@ -59,7 +61,7 @@ for (const L of LEVELS) {
           const where = el.parentElement && el.parentElement.style.offsetPath ? 'идёт по ' + el.parentElement.style.offsetPath : 'стоит или гуляет';
           const h = houses.find(o => inR(o.r, c.x, c.y));
           if (h) note(log.pedHouse, { x, y, house: h.name, where });
-          else if (window.__road.dark(c.x, c.y) && !zebras.some(r => inR(r, c.x, c.y)) && !(!g.moving && bus && Math.hypot(bus[0] - c.x, bus[1] - c.y) < 45))
+          else if (window.__road.dark(c.x, c.y) && !houses.some(o => inR(o.all, c.x, c.y)) && !zebras.some(r => inR(r, c.x, c.y)) && !(!g.moving && bus && Math.hypot(bus[0] - c.x, bus[1] - c.y) < 45))
             note(log.pedRoad, { x, y, where });
         }
       }, 50);

@@ -11,7 +11,7 @@ export default function MapLayer({ g }) {
       <div style={{ position: "absolute", left: "0", top: "0", width: "844px", height: "390px", backgroundImage: g?.grassUrl, backgroundSize: "140px 70px", backgroundRepeat: "repeat" }}></div>
       {each(g?.mapTiles).map((t, i8) => (
         <Fragment key={i8}>
-          <div style={{ position: "absolute", left: `${str(t?.x)}px`, top: `${str(t?.y)}px`, width: `${str(t?.w)}px`, height: `${str(t?.h)}px`, backgroundImage: t?.img, backgroundColor: t?.bg, borderRadius: t?.br, backgroundSize: t?.bs, backgroundRepeat: t?.rep, clipPath: t?.clip, pointerEvents: "none" }}></div>
+          <div style={{ position: "absolute", left: `${str(t?.x)}px`, top: `${str(t?.y)}px`, width: `${str(t?.w)}px`, height: `${str(t?.h)}px`, backgroundImage: t?.img, backgroundColor: t?.bg, borderRadius: t?.br, backgroundSize: t?.bs, backgroundRepeat: t?.rep, clipPath: t?.clip, transform: t?.tf, filter: t?.fl, pointerEvents: "none" }}></div>
         </Fragment>
       ))}
       <div style={{ position: "absolute", left: `${str(g?.sl1X)}px`, top: `${str(g?.sl1Y)}px`, width: `${str(g?.slLen)}px`, height: "6px", transform: "rotate(90deg)", opacity: g?.slShow, transition: "opacity .2s" }}>

@@ -1,0 +1,66 @@
+// Гофра гармошки: тёмный «веер» между передней и задней секциями.
+// Каждый кадр строим его по пути автобуса: снаружи поворота гофра растягивается, внутри сжимается.
+// Секции рисует Buses.jsx: передняя — правая половина картинки (от 50 % длины), задняя — левые 42 %,
+// между ними на картинке гофра (42–50 %), её место и занимает веер.
+
+export const REAR_PART = 0.42;   // задняя секция: доля длины картинки до начала гофры
+export const FRONT_PART = 0.5;   // передняя секция начинается здесь
+const RIBS = 5;                  // складок на гофре
+
+let host = null;
+const paths = new Map();
+// SVG-путь для расчёта точек (getPointAtLength); держим в скрытом svg на странице
+function pathEl(d) {
+  let p = paths.get(d);
+  if (p) return p;
+  if (!host) {
+    host = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    host.setAttribute('style', 'position:absolute;width:0;height:0;overflow:hidden');
+    host.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(host);
+  }
+  if (paths.size > 40) { for (const el of paths.values()) el.remove(); paths.clear(); }
+  p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  p.setAttribute('d', d);
+  host.appendChild(p);
+  paths.set(d, p);
+  return p;
+}
+
+// точка пути и направление в ней (как offset-rotate: auto)
+function at(p, s) {
+  const L = p.getTotalLength(), a = Math.max(0, Math.min(L, s));
+  const p0 = p.getPointAtLength(Math.max(0, a - 1)), p1 = p.getPointAtLength(Math.min(L, a + 1));
+  const pt = p.getPointAtLength(a);
+  let dx = p1.x - p0.x, dy = p1.y - p0.y; const n = Math.hypot(dx, dy) || 1;
+  return { x: pt.x, y: pt.y, dx: dx / n, dy: dy / n };
+}
+
+// Гармошка как сцепка: передняя секция едет по пути, задняя висит на шарнире у её заднего края
+// и смотрит на точку пути, где сейчас хвост автобуса. Гофра соединяет края секций:
+// снаружи поворота растягивается, внутри сжимается, и всегда ровно по центру сцепки.
+// d — нос на пути, wv/h — длина и ширина картинки. Возвращает положение задней секции (CSS transform)
+// и гофру в координатах сцены.
+export function articulate(pathStr, d, wv, h) {
+  const p = pathEl(pathStr), hh = h * 0.4, gb = (FRONT_PART - REAR_PART) * wv;
+  const f = at(p, d), fx = 12 - wv / 2;
+  const J = [f.x + f.dx * fx, f.y + f.dy * fx];                       // задний край передней секции
+  const s = d + 12 - wv;                                               // где на пути хвост
+  const t = at(p, Math.max(0, s)), back = Math.min(0, s);
+  const T = [t.x + t.dx * back, t.y + t.dy * back];
+  let ux = J[0] - T[0], uy = J[1] - T[1]; const un = Math.hypot(ux, uy) || 1; ux /= un; uy /= un;
+  let mx = f.dx + ux, my = f.dy + uy; const mn = Math.hypot(mx, my) || 1; mx /= mn; my /= mn;
+  const R = [J[0] - mx * gb, J[1] - my * gb];                          // передний край задней секции
+  const rx = 12 - wv / 2 + REAR_PART * wv;                             // этот край в своей картинке
+  const ang = Math.atan2(uy, ux) * 180 / Math.PI;
+  const rear = 'translate(' + R[0].toFixed(2) + 'px,' + R[1].toFixed(2) + 'px) rotate(' + ang.toFixed(2) + 'deg) translateX(' + (-rx).toFixed(2) + 'px)';
+  const fT = [J[0] + f.dy * hh, J[1] - f.dx * hh], fB = [J[0] - f.dy * hh, J[1] + f.dx * hh];
+  const rT = [R[0] + uy * hh, R[1] - ux * hh], rB = [R[0] - uy * hh, R[1] + ux * hh];
+  const q = v => v[0].toFixed(1) + ',' + v[1].toFixed(1);
+  const ribs = [];
+  for (let i = 1; i < RIBS; i++) {
+    const k = i / RIBS, m = (a, b) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
+    ribs.push('M' + q(m(rT, fT)) + 'L' + q(m(rB, fB)));
+  }
+  return { rear, poly: [rT, fT, fB, rB].map(q).join(' '), ribs: ribs.join(''), edges: 'M' + q(rT) + 'L' + q(fT) + 'M' + q(rB) + 'L' + q(fB) };
+}
