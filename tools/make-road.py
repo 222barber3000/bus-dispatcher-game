@@ -21,7 +21,7 @@ rng = np.random.default_rng(7)
 ASPHALT = np.array([76, 77, 77])        # #4c4d4d
 PAVE = np.array([200, 192, 176])        # чуть светлее старого #c8c0ae
 JOINT = np.array([170, 160, 143])
-CURB = np.array([216, 211, 199])
+CURB = np.array([220, 209, 190])   # тёплый: тест дороги ищет асфальт по серому цвету
 
 
 def wrap_blur(a, r):
@@ -99,7 +99,7 @@ def main():
         near_road = grow(dark, 4) & side
         out[near_road] = CURB + rng.normal(0, 2, (near_road.sum(), 1))
         edge = grow(dark, 1) & side
-        out[edge] = CURB - 70
+        out[edge] = CURB - np.array([66, 70, 74])
         # внешний край тротуара (у травы, где клетка прозрачная): тонкая тёмная кромка
         rim = grow(~solid, 2) & side
         out[rim] = PAVE - 45

@@ -1,4 +1,4 @@
-"""Деревья, кусты и клумбы в новом стиле из листа Gemini (art-src/plants.png).
+"""Деревья, кусты, клумбы и дома в новом стиле из листов Gemini (art-src/plants.png, art-src/houses.png).
 
 Лист: 4 столбца × 2 ряда на розовом фоне #FF00FF. Каждое растение вырезается из своей клетки,
 фон убирается, картинка сохраняется в 3 раза крупнее показа под старым именем из public/art/kit/,
@@ -15,9 +15,9 @@ spec = importlib.util.spec_from_file_location('buses', 'tools/make-buses.py')
 buses = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(buses)
 
-SRC, OUT, SCALE = Path('art-src/plants.png'), Path('public/art/kit'), 3
+OUT, SCALE = Path('public/art/kit'), 3
 # клетка листа (ряд, столбец) → имена в игре
-CELLS = {
+PLANTS = {
     (0, 0): ['tree_dark', 'tree_dark2'],      # большое тёмно-зелёное
     (0, 1): ['tree_yellow'],                   # жёлто-зелёное
     (0, 2): ['tree_round'],                    # осеннее оранжевое
@@ -27,6 +27,11 @@ CELLS = {
     (1, 2): ['flowers', 'flowers2'],           # клумба
     (1, 3): ['tree_olive'],                    # оливковый куст
 }
+HOUSES = {
+    (0, 0): ['house_red'], (0, 1): ['house_orange'], (0, 2): ['house_shop'], (0, 3): ['house_cafe'],
+    (1, 0): ['house_villa'], (1, 1): ['house_green'], (1, 2): ['house_blue'], (1, 3): ['house_yellow'],
+}
+SHEETS = [(Path('art-src/plants.png'), PLANTS), (Path('art-src/houses.png'), HOUSES)]
 
 
 def stamps():
@@ -36,9 +41,14 @@ def stamps():
 
 def main():
     st = stamps()
-    sheet = buses.cutout(SRC)          # фон прозрачный, лист обрезан по краям растений
+    for src, cells in SHEETS:
+        cut(src, cells, st)
+
+
+def cut(src, cells, st):
+    sheet = buses.cutout(src)          # фон прозрачный, лист обрезан по краям рисунков
     W, H = sheet.size
-    for (r, c), names in CELLS.items():
+    for (r, c), names in cells.items():
         cell = sheet.crop((c * W // 4, r * H // 2, (c + 1) * W // 4, (r + 1) * H // 2))
         cell = cell.crop(cell.getbbox())
         for n in names:

@@ -21,6 +21,7 @@ const PAVING = { img: 'url(art/kit/paving.webp)', bs: '56px 56px', rep: 'repeat'
 const ASPHALT = { img: 'url(art/kit/asphalt.webp)', bs: '56px 56px', rep: 'repeat' };
 
 const PLANT = /^(tree_|pine|shrubs|flowers)/;
+const SHADOW = 'drop-shadow(2px 3px 1.5px rgba(25,40,20,.35))';
 // одно и то же дерево в разных местах выглядит по-разному, но в одном месте — всегда одинаково
 function jitter(x, y) {
   const h = Math.abs(Math.sin(x * 12.9898 + y * 78.233) * 43758.5453) % 1, h2 = Math.abs(Math.sin(x * 39.34 + y * 11.13) * 24634.63) % 1;
@@ -76,9 +77,10 @@ export function buildGridMap(m) {
   for (const d of (G.decor || [])) {
     const sz = STAMPS[d[0]]; if (!sz) continue;
     // растения (tools/make-plants.py): мягкая тень от света сверху слева, у каждого свой поворот и размер
-    const plant = PLANT.test(d[0]), v = plant ? jitter(d[1], d[2]) : null;
+    // дома (тоже make-plants.py) — та же тень, без поворота
+    const plant = PLANT.test(d[0]), v = plant ? jitter(d[1], d[2]) : null, house = d[0].startsWith('house_');
     tiles.push(T({ x: Math.round(d[1] - sz[0] / 2), y: Math.round(d[2] - sz[1] / 2), w: sz[0], h: sz[1], img: 'url(art/kit/' + d[0] + '.webp)',
-      ...(plant ? { tf: 'rotate(' + v.rot + 'deg) scale(' + v.k + ')', fl: 'drop-shadow(2px 3px 1.5px rgba(25,40,20,.35))' } : {}) }));
+      ...(plant ? { tf: 'rotate(' + v.rot + 'deg) scale(' + v.k + ')', fl: SHADOW } : house ? { fl: SHADOW } : {}) }));
   }
   tiles.push(...overPaths);
   // маршруты: узлы стоят на одних и тех же индексах во всех маршрутах (IDX общий)
