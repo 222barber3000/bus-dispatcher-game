@@ -65,7 +65,7 @@ export default function Stops({ g }) {
           ))}
           {each(g?.walkers).map((w, i10) => (
             <Fragment key={i10}>
-              <div style={{ position: "absolute", left: "0", top: "0", width: "0", height: "0", zIndex: "4", offsetPath: `path('${str(w?.path)}')`, offsetRotate: "0deg", opacity: w?.op, animationName: w?.anim, animationDuration: w?.dur, animationTimingFunction: "linear", animationFillMode: "forwards" }}>
+              <div style={{ position: "absolute", left: "0", top: "0", width: "0", height: "0", zIndex: "4", offsetPath: `path('${str(w?.path)}')`, offsetRotate: "auto 90deg", opacity: w?.op, animationName: w?.anim, animationDuration: w?.dur, animationTimingFunction: "linear", animationFillMode: "forwards" }}>
                 <div style={{ position: "absolute", left: "-5px", top: "-5px", width: "10px", height: "10px", backgroundImage: w?.sprite, backgroundSize: "contain", backgroundRepeat: "no-repeat", filter: "drop-shadow(0 1px 1px rgba(20,30,20,.35))", animationName: w?.step, animationDuration: ".36s", animationIterationCount: "infinite" }}></div>
                 {w?.angry ? <div style={{ position: "absolute", left: "2px", top: "-13px", font: "900 8px/1 Unbounded", color: "#e8524a", textShadow: "0 0 2px #fff,0 0 2px #fff" }}>💢</div> : null}
               </div>
