@@ -113,6 +113,7 @@ export default {
     this.stopClock();
     clearTimeout(this.timer); this.timer = null;
     this.saveBest({});
+    this.closeWorlds();
     const g = this.newGame(1);
     g.unlocked = 1;
     g.titleOpen = true;
@@ -127,7 +128,7 @@ export default {
   // уровни бесконечные, в меню — по 10 на странице (страница = мир; после последнего мира страницы идут дальше)
   pageOf(lv) { return Math.floor(((lv || 1) - 1) / PER_WORLD); },
   // последняя страница, которую можно открыть: там, где самый дальний открытый уровень
-  lastPage() { const g = this.state.g; return this.pageOf(Math.max(g.unlocked || 1, g.level || 1)); },
+  lastPage() { const g = this.state.g; return this.pageOf(Math.max(g.unlocked || 1, g.level || 1, ...this.roadLevels())); },
   menuPageBy(d) {
     const g = this.state.g, p = Math.max(0, Math.min(this.lastPage(), (g.menuPage ?? this.pageOf(g.level)) + d));
     if (p === g.menuPage) return;
@@ -162,7 +163,7 @@ export default {
     clearTimeout(this.timer); this.timer = null;
     const cur = this.state.g;
     const g = this.newGame(cur.level || 1);
-    g.unlocked = Math.max(cur.unlocked || 1, cur.status === 'win' ? (cur.level || 1) + 1 : (cur.level || 1));
+    g.unlocked = this.reached(cur.unlocked, cur.level || 1, cur.status === 'win');
     g.titleOpen = true;
     g.menuOpen = false;
     this.setState({ g });

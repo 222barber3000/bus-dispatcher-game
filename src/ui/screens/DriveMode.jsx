@@ -192,12 +192,14 @@ function Finish({ d, res, g }) {
         <div style={{ font: "600 11px/1.4 Onest", color: "#6b675c", textAlign: "center" }}>
           {d.hits === 0 ? 'Ни одной ямы и ни одной машины. Чисто!' : 'Ударов: ' + d.hits + '. Без ударов будет три звезды.'}
         </div>
-        {res.test ? <div style={{ font: "700 10px/1.4 Onest", color: "#8b8677", textAlign: "center" }}>Это тест-драйв: монеты и рекорд — когда дорога откроется.</div>
+        {res.opened ? <div data-drive-opened="1" style={{ font: "800 12px/1.35 Unbounded", color: "#3f9b5c", textAlign: "center" }}>Открыт новый мир: {show(g.driveTo)}!</div> : null}
+        {res.test ? <div style={{ font: "700 10px/1.4 Onest", color: "#8b8677", textAlign: "center" }}>Это тест-драйв: монеты и звёзды за дорогу — после 10‑го уровня мира «{show(g.driveFrom)}».</div>
           : <div style={{ display: "flex", alignItems: "center", gap: "6px", font: "800 13px/1 Unbounded", color: "#22190a" }}><CoinIcon size={17} /> +{res.coins}</div>}
         <div style={{ display: "flex", gap: "9px", alignSelf: "stretch" }}>
           <div className="btn btn-light" onClick={g.onDriveExit} style={{ flex: "1", height: "40px", borderRadius: "13px", font: "800 10.4px/1 Onest" }}>НА КАРТУ</div>
-          <div className="btn btn-primary" data-drive-again="1" onClick={() => g.worldNext?.onGo()} style={{ flex: "1", height: "40px", borderRadius: "13px", font: "800 10.4px/1 Onest" }}>ЕЩЁ РАЗ</div>
+          <div className="btn btn-light" data-drive-again="1" onClick={g.onDriveAgain} style={{ flex: "1", height: "40px", borderRadius: "13px", font: "800 10.4px/1 Onest" }}>ЕЩЁ РАЗ</div>
         </div>
+        <div className="btn btn-primary" data-drive-enter="1" onClick={g.onDriveEnter} style={{ alignSelf: "stretch", height: "42px", borderRadius: "13px", font: "800 11px/1 Unbounded", textTransform: "uppercase" }}>В мир «{show(g.driveTo)}»</div>
       </div>
     </div>
   );

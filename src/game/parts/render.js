@@ -245,7 +245,7 @@ export default {
         : 'Отвезено ' + g.delivered + ' из ' + goal + '. Не задерживай автобус на стоп-линиях — выбирай остановку заранее.',
       menuOpen: !!g.menuOpen,
       titleOpen: !!g.titleOpen,
-      progressLabel: 'Открыто: ' + Math.max(g.unlocked || 1, g.level),
+      progressLabel: 'Открыто: ' + ((g.unlocked || 1) + this.roadLevels().length),
       onPlay: () => this.play(),
       onMenu: () => this.openMenu(),
       onCloseMenu: () => this.closeMenu(),
@@ -264,11 +264,11 @@ export default {
         onToggle: () => this.toggleOption(o.key)
       })),
       adminOpen: !!g.adminOpen,
-      unlockedCount: Math.max(g.unlocked || 1, g.level),
+      unlockedCount: (g.unlocked || 1) + this.roadLevels().length,
       mapCount: Object.keys(this.MAPS).length,
       capInfo: this.cap + ' мест',
       adminLevels: this.pageLevels(g.adminPage ?? this.pageOf(g.level)).map(n => {
-        const hasMap = true, open = n <= Math.max(g.unlocked || 1, g.level);
+        const hasMap = true, open = n === g.level || this.levelOpen(n);
         const cfg = this.level(n), name = cfg.name;
         return { n, name,
           rules: cfg ? this.goalOf(n) + ' пас · ' + cfg.seconds + ' с' : 'правил нет',
@@ -298,7 +298,7 @@ export default {
       ...this.menuPageVals(g),
       levelPicker: this.pageLevels(g.menuPage ?? this.pageOf(g.level)).map(n => {
         const cfg = this.level(n), name = cfg.name;
-        const unlocked = n <= Math.max(g.unlocked || 1, g.level);
+        const unlocked = n === g.level || this.levelOpen(n);
         const bst = cfg ? this.best(n) : null;
         return { n, name,
           starsN: bst ? bst.stars : 0,
