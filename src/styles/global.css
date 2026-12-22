@@ -13,6 +13,7 @@ to{offset-distance:100%}}
 to{offset-distance:100%}}
 /* ночной фонарь, который иногда мигает (ui/scene/NightLights.jsx) */
 @keyframes lampflicker{0%,61%,64%,66%,100%{opacity:1}62%,65%{opacity:.25}}
+@keyframes neonflicker{0%,40%,43%,80%,81.5%,100%{opacity:1}41%,42%,80.7%{opacity:.15}}
 @keyframes paxstep{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.5px)}}
 @keyframes carleft{0%{transform:translateX(0)}62%{transform:translateX(-960px)}100%{transform:translateX(-960px)}}
 @keyframes carrun0{from{transform:translateX(var(--cx0))}
