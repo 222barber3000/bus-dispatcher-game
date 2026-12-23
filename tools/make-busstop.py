@@ -3,19 +3,25 @@
 Карман берём из старой картинки art-src/busstop/busstop.webp, платформа там же, где была (PLAT),
 чтобы не сдвинулись ни автобус, ни пешеходные дорожки. Карман и платформу заливаем фактурами
 asphalt.webp и paving.webp (tools/make-road.py), траву делаем прозрачной (под ней трава карты),
-ставим павильон public/art/kit/shelter.webp (tools/make-plants.py) за платформой.
+ставим павильон art-src/shelter-h.png (Gemini, со своей плиткой и знаком) за платформой.
 busstop_r — зеркальная копия (лестница справа), busstop_v — повёрнутая (дорога справа),
-у неё вместо павильона лавочка и знак (см. vertical()).
+у неё павильон, повёрнутый вдоль дороги, art-src/shelter-v.png (см. vertical()).
 
 Запуск: python3 tools/make-busstop.py (после make-road.py и make-plants.py)
 """
 from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
+import importlib.util
+
+_spec = importlib.util.spec_from_file_location('buses', 'tools/make-buses.py')
+buses = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(buses)
 
 KIT, SRC, S = Path('public/art/kit'), Path('art-src/busstop/busstop.webp'), 3   # S — во сколько раз крупнее показа
 W, H = 177, 65.5                     # размер на сцене (STAMPS.busstop)
-SHELTER_W = 46                       # павильон длиной с автобус (docs/style.md)
+SHELTER_W = 50                       # павильон с плиткой и знаком, сам навес длиной с автобус (docs/style.md)
+SHELTER_V = 36                       # ширина павильона у вертикальной остановки: слева от платформы 34 px травы
 CURB, LINE = (220, 209, 190, 255), (242, 193, 78, 255)
 
 
@@ -62,9 +68,13 @@ def build(shelter=True):
     for k in range(4):                                                               # ступени лестницы
         x = x0 + 8 + k * ((STAIRS - PLAT[0]) * S - 12) // 3
         d.line([(x, y0 + 16), (x, y1 - 8)], fill=(150, 142, 128, 255), width=3)
-    if shelter:   # павильон за платформой, по центру: крыша чуть заходит на платформу
-        shel = load('shelter.webp', SHELTER_W)
-        out.alpha_composite(shel, ((x0 + x1) // 2 - shel.width // 2, y1 - round(shel.height * 0.3)))
+    if shelter:   # павильон Gemini (art-src/shelter-h.png) за платформой, по центру: его плитка вплотную
+        # к платформе снизу, стеклянная крыша нависает над платформой
+        shel = buses.cutout('art-src/shelter-h.png')
+        k = SHELTER_W * S / shel.width
+        shel = shel.resize((round(shel.width * k), round(shel.height * k)), Image.LANCZOS)
+        pad_top = round(shel.height * 0.36)      # верх плитки на картинке
+        out.alpha_composite(shel, ((x0 + x1) // 2 - shel.width // 2, y1 - 2 * S - pad_top))
     return out
 
 
@@ -77,19 +87,16 @@ def load(name, w):
 
 
 def vertical():
-    """Остановка вдоль вертикальной дороги. Павильон под наклоном нельзя повернуть на бок,
-    а рядом с платформой ему не хватает места, поэтому здесь лавочка и столбик со знаком."""
+    """Остановка вдоль вертикальной дороги: павильон Gemini art-src/shelter-v.png (длинной стороной вдоль
+    дороги, открыт вправо, со своей плиткой, лавочкой и знаком) стоит на траве слева от платформы,
+    своей плиткой вплотную к ней."""
     img = build(shelter=False).transpose(Image.ROTATE_270)
-    bench = load("bench.webp", 17)
-    sign = Image.open(KIT / 'shelter.webp').convert('RGBA')
-    sign = sign.crop(sign.getbbox())
-    sign = sign.crop((round(sign.width * 0.895), 0, sign.width, sign.height))   # знак справа от павильона
-    k = 18 * S / Image.open(KIT / 'shelter.webp').height
-    sign = sign.resize((max(1, round(sign.width * k)), round(sign.height * k)), Image.LANCZOS)
+    shel = buses.cutout('art-src/shelter-v.png')
+    k = SHELTER_V * S / shel.width
+    shel = shel.resize((round(shel.width * k), round(shel.height * k)), Image.LANCZOS)
     x = round((H - PLAT[3]) * S) - 2            # левый край платформы после поворота
-    cy = img.height // 2
-    img.alpha_composite(bench, (x - bench.width - 6, cy - bench.height // 2))
-    img.alpha_composite(sign, (x - sign.width - 4, cy - bench.height // 2 - sign.height - 4))
+    pad = round(shel.height * 0.41)             # плитка — нижние 59 % картинки, выше нависает крыша
+    img.alpha_composite(shel, (x + 2 * S - shel.width, img.height // 2 - (shel.height + pad) // 2))
     return img
 
 
