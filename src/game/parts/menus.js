@@ -169,5 +169,11 @@ export default {
     g.menuOpen = false;
     this.setState({ g });
   },
-  play() { this.openMenu(); },
+  // «ИГРАТЬ»: новичок сразу попадает на первый уровень, остальные — в меню маршрутов
+  play() { if (this.isNewcomer()) this.startLevel(1); else this.openMenu(); },
+  // ещё не прошёл ни одного уровня и ничего не открыл
+  isNewcomer() {
+    const g = this.state.g;
+    return (g.unlocked || 1) <= 1 && (g.level || 1) === 1 && !this.roadLevels().length && !Object.keys(this.bestAll()).length;
+  },
 };

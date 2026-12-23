@@ -156,6 +156,15 @@ export function Stars({ n = 0, of = 3, size = 16, gap = 2, pop = false }) {
   );
 }
 
+// рука, которая показывает, куда нажать (кончик пальца — в точке 8,2)
+export const HandIcon = p => (
+  <Svg {...p}>
+    <path d="M6 12.8V4a2 2 0 0 1 4 0v5.6l7 1.3a3 3 0 0 1 2.4 3.3l-.6 4.3a4 4 0 0 1-4 3.4h-3.2a4 4 0 0 1-3.1-1.5L3.4 14.8a1.7 1.7 0 0 1 2.6-2.2z"
+      fill="#fff" stroke="#1b241d" strokeWidth="1.7" strokeLinejoin="round" />
+    <path d="M10 9.6v2.6M13.3 10.2v2.4M16.5 10.8v2.2" fill="none" stroke="#1b241d" strokeWidth="1.3" strokeLinecap="round" />
+  </Svg>
+);
+
 // значки подсказок обучения
 // молния — «супер-режим»
 export const BoltIcon = p => (<Svg {...p}><path d="M13.5 3 5.5 13.5h6L10.5 21l8-10.5h-6z" {...line} strokeWidth={2} fill={AMBER} /></Svg>);

@@ -37,6 +37,13 @@ to{transform:scale(1.12)}}
 @keyframes tutring{0%{transform:scale(.8);opacity:.9}100%{transform:scale(1.9);opacity:0}}
 @keyframes tutin{from{transform:translate(-50%,-6px);opacity:0}
 to{transform:translate(-50%,0);opacity:1}}
+/* первый уровень: облачко, рамка вокруг пассажиров и рука на кнопке (ui/scene/Tutorial.jsx) */
+.tut-bubble{animation:tutbubble .3s ease-out both}
+.tut-spot{box-sizing:border-box;border-radius:15px;border:2.5px solid #f2c14e;box-shadow:0 0 10px 2px rgba(242,193,78,.55);pointer-events:none;animation:tutspot 1.1s ease-in-out infinite alternate}
+.tut-hand{position:absolute;left:5px;top:13px;transform-origin:30% 10%;filter:drop-shadow(0 2px 3px rgba(20,30,20,.35));animation:tuthand 1.1s ease-in-out infinite}
+@keyframes tutbubble{from{transform:translateY(var(--from));opacity:0}to{transform:none;opacity:1}}
+@keyframes tutspot{from{opacity:.7}to{opacity:1}}
+@keyframes tuthand{0%,100%{transform:translate(6px,8px)}45%,60%{transform:translate(0,0) scale(.92)}}
 @keyframes heroin{0%{transform:translateX(120px);opacity:0}60%{opacity:1}100%{transform:translateX(0);opacity:1}}
 @keyframes herobob{0%,100%{transform:translateY(0) rotate(-.4deg)}50%{transform:translateY(-6px) rotate(.4deg)}}
 @keyframes heroshadow{0%,100%{transform:scaleX(1);opacity:.42}50%{transform:scaleX(.93);opacity:.3}}
