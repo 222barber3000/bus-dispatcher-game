@@ -123,8 +123,9 @@ export default {
     const tripsTxt = tripsTxtOf(trips);
     // меню и следующий уровень — на выбранной сложности, она могла поменяться посреди заезда
     const sel = this.difficulty(), nextCfg = this.level(g.level + 1, sel);
-    const nextTxt = nextCfg ? this.goalOf(g.level + 1, sel) + ' пас. за ' + Math.round(nextCfg.seconds / 60) + ' мин.' : '';
+    const nextTxt = nextCfg ? this.goalOf(g.level + 1, sel) + ' пас. за ' + fmtTime(nextCfg.seconds) : '';
     const diffVals = this.difficultyVals(g);
+    const tut = this.tutorial(g), tutTop = !!tut.tutShow && !tut.tutAt && (this.curMap.tutPos || [422, 58])[1] < 50;
     const vals = { g: {
       ...diffVals,
       ...mainCtl,
@@ -227,7 +228,7 @@ export default {
       forkLX: this.curMap.forkJ2 ? this.curMap.forkJ2.left[0] : -99, forkLY: this.curMap.forkJ2 ? this.curMap.forkJ2.left[1] : -99,
       nameALabel: this.curMap.nameALabel || 'СЕВЕРНАЯ', nameBLabel: this.curMap.nameBLabel || 'ЮЖНАЯ', nameCLabel: this.curMap.nameCLabel || 'ЦЕНТРАЛЬНАЯ',
       lifeOn: (g.level || 1) === 1,
-      ...this.tutorial(g),
+      ...tut,
       // подсказка сверху стоит между панелью уровня и кнопками справа (звук, пауза, уровни, меню)
       tutX: (this.curMap.tutPos || [422, 58])[1] < 50 ? 464 : (this.curMap.tutPos || [422, 58])[0], tutY: (this.curMap.tutPos || [422, 58])[1],
       tutW: (this.curMap.tutPos || [422, 58])[1] < 50 ? 268 : 340,
@@ -259,7 +260,8 @@ export default {
       busLoad: g.bus.load + '/' + this.cap,
       busBlocks: this.busView(g).blocks,
       nameShow: this.opts.stopNames ? 1 : 0,
-      hudScale: this.opts.bigFont ? 1.22 : 1,
+      // подсказка вверху карты стоит рядом с панелью: на это время панель обычного размера
+      hudTight: tutTop, hudScale: this.opts.bigFont && !tutTop ? 1.22 : 1,
       optionList: this.OPTIONS.map(o => ({
         name: o.name, hint: o.hint,
         trackBg: this.opts[o.key] ? '#3f9b5c' : '#d9d5c8',

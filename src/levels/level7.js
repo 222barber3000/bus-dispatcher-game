@@ -86,8 +86,8 @@ export default {
     // (и только они), рядом с зелёной конечной; у Общежития и Корпуса — по два старых цвета.
     colors: { a: ['green'], c: ['yellow', 'blue'], b: ['red', 'blue'] },
     terminals: [
-      { id: 'north', colors: ['green'], routes: ['upN', 'midN', 'downN'], sign: [575, 24], arrow: 'up' },
-      { id: 'top', colors: ['red'], routes: ['upU', 'midU', 'downU'], sign: [811, 60], arrow: 'up' },
+      { id: 'north', colors: ['green'], routes: ['upN', 'midN', 'downN'], sign: [592, 62], arrow: 'up' },
+      { id: 'top', colors: ['red'], routes: ['upU', 'midU', 'downU'], sign: [811, 64], arrow: 'up' },
       { id: 'right', colors: ['yellow'], routes: ['up', 'mid', 'down'], sign: [811, 150], arrow: 'right' },
       { id: 'bottom', colors: ['blue'], routes: ['upD', 'midD', 'downD'], sign: [811, 330], arrow: 'down' },
     ],

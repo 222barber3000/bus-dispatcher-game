@@ -75,7 +75,7 @@ export default {
     colors: { a: ['red', 'green'], b: ['blue', 'yellow'], c: ['green', 'yellow', 'red', 'blue'] },
     dStop: 'c', dAfterJ2: true, noMid: true,
     terminals: [
-      { id: 'top', colors: ['red'], routes: ['upU', 'downU'], sign: [811, 60], arrow: 'up' },
+      { id: 'top', colors: ['red'], routes: ['upU', 'downU'], sign: [811, 64], arrow: 'up' },
       { id: 'right', colors: ['yellow', 'green'], routes: ['up', 'down'], sign: [811, 150], arrow: 'right' },
       { id: 'bottom', colors: ['blue'], routes: ['upD', 'downD'], sign: [811, 330], arrow: 'down' },
     ],

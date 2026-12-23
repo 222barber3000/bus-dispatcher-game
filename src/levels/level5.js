@@ -81,7 +81,7 @@ export default {
     colors: { a: ['red', 'blue'], c: ['yellow', 'red'], b: ['blue', 'yellow'] },
     // цветные конечные за мостом: вверх — красная, прямо — жёлтая, вниз — синяя
     terminals: [
-      { id: 'top', colors: ['red'], routes: ['upU', 'midU', 'downU'], sign: [811, 60], arrow: 'up' },
+      { id: 'top', colors: ['red'], routes: ['upU', 'midU', 'downU'], sign: [811, 64], arrow: 'up' },
       { id: 'right', colors: ['yellow'], routes: ['up', 'mid', 'down'], sign: [811, 150], arrow: 'right' },
       { id: 'bottom', colors: ['blue'], routes: ['upD', 'midD', 'downD'], sign: [811, 330], arrow: 'down' },
     ],

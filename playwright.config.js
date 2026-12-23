@@ -32,6 +32,12 @@ export default defineConfig({
     trace: 'off',
     screenshot: 'only-on-failure',
   },
+  // размеры экранов на GitHub проверяем ещё и в WebKit — движке Safari: он есть в образе Playwright,
+  // а на своём компьютере его надо ставить отдельно (npx playwright install webkit)
+  projects: [
+    { name: 'chromium' },
+    ...(process.env.CI ? [{ name: 'safari', testMatch: 'devices.e2e.js', use: { browserName: 'webkit', userAgent: devices['Desktop Safari'].userAgent } }] : []),
+  ],
   webServer: {
     command: `npx vite --port ${PORT} --strictPort`,
     url: `http://localhost:${PORT}/`,

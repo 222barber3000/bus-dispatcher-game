@@ -49,7 +49,7 @@ export default function Stage({ children, sceneClass = '', sceneStyle }) {
     <div className="stage" ref={ref}>
       {/* внешняя коробка занимает уже увеличенный размер, чтобы сцена стояла ровно по центру */}
       <div className="stage-box" style={{ width: SCENE_W * s + 'px', height: SCENE_H * s + 'px' }}>
-        <div className={'stage-scene ' + sceneClass} style={{ ...sceneStyle, '--s': s, transform: `scale(${s})` }}>
+        <div className={'stage-scene ' + (s < 1 ? 'scene-small ' : '') + sceneClass} style={{ ...sceneStyle, '--s': s, transform: `scale(${s})` }}>
           {children}
         </div>
       </div>
