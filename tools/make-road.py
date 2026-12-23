@@ -42,9 +42,14 @@ def asphalt_tex():
     mid /= mid.std()
     big = wrap_blur(rng.normal(0, 1, (N, N)), 20)
     big /= big.std()
-    v = fine * 3.2 + mid * 2.2 + big * 2.0
-    # редкие светлые крошки
-    v += (rng.random((N, N)) > 0.992) * 10
+    v = fine * 3.2 + mid * 2.2 + big * 2.6
+    # крошка: светлые и тёмные зёрна по 1–2 px, как щебень в асфальте
+    grain = rng.random((N, N))
+    v += (grain > 0.985) * 13 - (grain < 0.012) * 9
+    v += (np.roll(grain, 1, 0) > 0.993) * 7
+    # потёртости: пара размытых светлых пятен, где ездят чаще
+    wear = wrap_blur((rng.random((N, N)) > 0.9994) * 255.0, 9)
+    v += wear / max(wear.max(), 1) * 6
     img = ASPHALT[None, None, :] + v[..., None]
     return np.clip(img, 0, 255)
 
@@ -103,14 +108,24 @@ def main():
         # внешний край тротуара (у травы, где клетка прозрачная): тонкая тёмная кромка
         rim = grow(~solid, 2) & side
         out[rim] = PAVE - 45
-        # тень бордюра на асфальте: 4 px, мягко
+        # блик на верхнем крае бордюра (свет сверху слева)
+        top = near_road & ~grow(dark, 3)
+        out[top] += 10
+        # тень бордюра на асфальте: 7 px, мягко, у бордюра асфальт темнее (там скапливается пыль)
         shade = np.zeros((N, N))
         ring = side.copy()
-        for k in range(1, 5):
+        for k in range(1, 8):
             nxt = grow(ring, 1)
-            shade[nxt & dark & (shade == 0)] = (5 - k) * 4.5
+            shade[nxt & dark & (shade == 0)] = (8 - k) * 3.2
             ring = nxt
         out = out - shade[..., None]
+        # боковая грань бордюра: камера наклонена, поэтому у бордюра над дорогой видна его стенка, 3 px
+        face = np.zeros((N, N), bool)
+        for k in range(1, 4):
+            sh = np.zeros_like(side); sh[k:] = side[:-k]
+            face |= sh & dark
+        out[face] = CURB - np.array([48, 50, 52])
+        out[face & ~np.roll(face, 1, 0)] = CURB - np.array([30, 32, 34])   # светлее у верха стенки
         # разметка: берём старую как есть, со сглаженным краем
         m = np.array(Image.fromarray((mark * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.6))) / 255
         out = out * (1 - m[..., None]) + np.array([240, 238, 226]) * m[..., None]
