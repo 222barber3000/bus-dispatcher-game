@@ -1,7 +1,8 @@
 // Панель сверху: цель, время, монеты, кнопки «Пауза», «Уровни» и «Меню».
 import VolumeControl from './VolumeControl.jsx';
 import { ClockIcon, CoinIcon, RoutesIcon, HomeIcon, PauseIcon } from './icons.jsx';
-import { show, str } from './helpers.js';
+import { show, str, each } from './helpers.js';
+import { bandClip } from '../game/colors.js';
 
 export default function Hud({ g }) {
   return (
@@ -55,7 +56,7 @@ export default function Hud({ g }) {
               <div style={{ display: "flex", alignItems: "center", gap: "4px", height: "11px" }}>
                 <div style={{ position: "relative", width: "22px" }}>
                   <img src={g?.nextImg} style={{ width: "22px", display: "block" }} />
-                  {g?.nextOverlay ? <div style={{ position: "absolute", inset: "0", background: g.nextOverlay, WebkitMaskImage: `url(${g.nextImg})`, maskImage: `url(${g.nextImg})`, WebkitMaskSize: "100% 100%", maskSize: "100% 100%" }}></div> : null}
+                  {each(g?.nextBands).map(b => <img key={b.c} src={b.img} style={{ position: "absolute", left: "0", top: "0", width: "22px", display: "block", clipPath: bandClip(b) }} />)}
                 </div>
               </div>
             </div>

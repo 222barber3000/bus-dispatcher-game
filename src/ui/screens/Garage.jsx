@@ -2,6 +2,7 @@
 import { Fragment, useRef, useEffect } from 'react';
 import { BackIcon, NextIcon, CoinIcon, LockIcon } from '../icons.jsx';
 import { show, each } from '../helpers.js';
+import { bandClip } from '../../game/colors.js';
 import './garage.css';
 
 const card = { background: "#fff", border: "2px solid #e4dfd0", borderRadius: "14px", padding: "10px 12px", boxSizing: "border-box", display: "flex", flexDirection: "column", gap: "6px" };
@@ -71,8 +72,8 @@ function MultiCard({ m }) {
   return (
     <div data-garage-multi="1" style={{ ...card, flexDirection: "row", alignItems: "center", gap: "14px", padding: "8px 12px" }}>
       <div style={{ position: "relative", width: "88px", height: "43px", flex: "none" }}>
-        <img src={m.img} style={{ position: "absolute", inset: "0", width: "100%", height: "100%" }} />
-        {m.overlay ? <div style={{ position: "absolute", inset: "0", background: m.overlay, WebkitMaskImage: `url(${m.img})`, maskImage: `url(${m.img})`, WebkitMaskSize: "100% 100%", maskSize: "100% 100%" }}></div> : null}
+        <img src={m.img} style={{ position: "absolute", inset: "0", width: "100%", height: "100%", objectFit: "contain" }} />
+        {m.bands.map(b => <img key={b.c} src={b.img} style={{ position: "absolute", inset: "0", width: "100%", height: "100%", objectFit: "contain", clipPath: bandClip(b) }} />)}
       </div>
       <div style={{ flex: "1", display: "flex", flexDirection: "column", gap: "4px" }}>
         <div style={{ font: "800 12px/1 Unbounded", color: "#1b241d" }}>{show(m.name)}</div>

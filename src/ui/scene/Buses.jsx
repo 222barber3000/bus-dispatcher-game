@@ -2,7 +2,8 @@
 import { Fragment } from 'react';
 import { show, str, each } from '../helpers.js';
 import { HeadBeam, HeadLamps } from './NightLights.jsx';
-import { REAR_PART } from '../../game/artic.js';
+import { REAR_PART, FRONT_PART } from '../../game/artic.js';
+import { bandClip } from '../../game/colors.js';
 
 export default function Buses({ g }) {
   return (
@@ -61,6 +62,8 @@ export default function Buses({ g }) {
 function BusBody({ b, half }) {
   const clip = half === 'front' ? 'inset(-20% 0 -20% 50%)' : half === 'rear' ? `inset(-20% ${100 - REAR_PART * 100}% -20% 0)` : undefined;
   const left = half === 'rear' ? (parseFloat(b?.busL) + parseFloat(b?.artic)) + 'px' : (b?.busL ?? '-22px');
+  // «Цветной кузов»: части других цветов — та же картинка автобуса в другом цвете, обрезанная по своей части
+  const bands = each(b?.bands).map(x => ({ ...x, clip: half === 'front' ? bandClip(x, FRONT_PART, 1) : half === 'rear' ? bandClip(x, 0, REAR_PART) : bandClip(x) })).filter(x => x.clip);
   const rot = half ? 'none' : `rotate(${str(b?.tdRot)})`;
   return (
     <>
@@ -68,7 +71,13 @@ function BusBody({ b, half }) {
       {b?.paintOverlay ? (
         <div data-bus-paint="1" style={{ position: "absolute", left, top: b?.busT ?? "-8px", width: b?.busW ?? "34px", height: b?.busH ?? "16.6px", background: b.paintOverlay, WebkitMaskImage: `url(${b.img})`, maskImage: `url(${b.img})`, WebkitMaskSize: "100% 100%", maskSize: "100% 100%", transform: rot, clipPath: clip, pointerEvents: "none" }}></div>
       ) : null}
+      {bands.map(x => (
+        <img key={x.c} src={x.img} data-bus-band={x.c} style={{ position: "absolute", left, top: b?.busT ?? "-8px", width: b?.busW ?? "34px", height: b?.busH ?? "16.6px", transform: rot, clipPath: x.clip, pointerEvents: "none" }} />
+      ))}
       <img src={b?.imgOpen} style={{ position: "absolute", left, top: b?.busT ?? "-8px", width: b?.busW ?? "34px", height: b?.busOpenH ?? "17.6px", opacity: b?.doorOpen, filter: b?.paintFilter, transition: "opacity .2s ease", transform: rot, clipPath: clip }} />
+      {bands.map(x => (
+        <img key={x.c} src={x.imgOpen} style={{ position: "absolute", left, top: b?.busT ?? "-8px", width: b?.busW ?? "34px", height: b?.busOpenH ?? "17.6px", opacity: b?.doorOpen, transition: "opacity .2s ease", transform: rot, clipPath: x.clip, pointerEvents: "none" }} />
+      ))}
     </>
   );
 }

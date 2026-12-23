@@ -3,7 +3,7 @@
 import { STAMPS, autoLamps } from '../gridMap.js';
 import { CAR_ART } from '../carArt.js';
 import { PER_WORLD, WORLDS } from '../worlds.js';
-import { stopPlan, hexOf, terminalsOf, terminalOfRoute, PALETTE, stripesOf, busColorsOf } from '../colors.js';
+import { stopPlan, hexOf, terminalsOf, terminalOfRoute, PALETTE, busColorsOf } from '../colors.js';
 import { modelOf } from '../garage.js';
 
 export default {
@@ -183,7 +183,7 @@ export default {
       coinFly: g.coinPop ? { k: g.runId + ':' + g.coinPop.k, bus: g.coinPop.bus ?? 0, n: g.coinPop.n } : null,
       won: g.status === 'win',
       nextShow: this.colorful, nextImg: this.busImg(g.nextCol),
-      nextOverlay: this.colorful && this.multiN() > 1 ? stripesOf(this.tripCols(g.nextCol, g.leftCol, busColorsOf(this.curMap))) : null,
+      nextBands: this.colorful && this.multiN() > 1 ? this.busBands(this.tripCols(g.nextCol, g.leftCol, busColorsOf(this.curMap))) : [],
       coinsLine: g.coinsRun ? '+' + g.coinsRun + ' монет за уровень' + (g.starBonus ? ' (из них ' + g.starBonus + ' за новые звёзды)' : '') : '',
       // экран победы: автобус, который открылся за этот уровень
       newBus: g.status === 'win' && g.newBuses && g.newBuses.length ? (() => {
