@@ -5,7 +5,7 @@
 asphalt.webp и paving.webp (tools/make-road.py), траву делаем прозрачной (под ней трава карты),
 ставим павильон public/art/kit/shelter.webp (tools/make-plants.py) за платформой.
 busstop_r — зеркальная копия (лестница справа), busstop_v — повёрнутая (дорога справа),
-у неё вместо павильона лавочка и знак (см. vertical()).
+у неё тот же павильон лицом к нам, поменьше, слева от платформы (см. vertical()).
 
 Запуск: python3 tools/make-busstop.py (после make-road.py и make-plants.py)
 """
@@ -16,6 +16,7 @@ from PIL import Image, ImageDraw, ImageFilter
 KIT, SRC, S = Path('public/art/kit'), Path('art-src/busstop/busstop.webp'), 3   # S — во сколько раз крупнее показа
 W, H = 177, 65.5                     # размер на сцене (STAMPS.busstop)
 SHELTER_W = 46                       # павильон длиной с автобус (docs/style.md)
+SHELTER_V = 36                       # он же у вертикальной остановки: слева от платформы 34 px травы
 CURB, LINE = (220, 209, 190, 255), (242, 193, 78, 255)
 
 
@@ -77,19 +78,13 @@ def load(name, w):
 
 
 def vertical():
-    """Остановка вдоль вертикальной дороги. Павильон под наклоном нельзя повернуть на бок,
-    а рядом с платформой ему не хватает места, поэтому здесь лавочка и столбик со знаком."""
+    """Остановка вдоль вертикальной дороги. Неподвижные предметы не поворачиваем (docs/style.md),
+    поэтому павильон тот же, что у горизонтальных, лицом к нам, только уже: слева от платформы
+    места меньше, павильон на 10 px заходит на платформу, чтобы стоял на ней, а не в траве."""
     img = build(shelter=False).transpose(Image.ROTATE_270)
-    bench = load("bench.webp", 17)
-    sign = Image.open(KIT / 'shelter.webp').convert('RGBA')
-    sign = sign.crop(sign.getbbox())
-    sign = sign.crop((round(sign.width * 0.895), 0, sign.width, sign.height))   # знак справа от павильона
-    k = 18 * S / Image.open(KIT / 'shelter.webp').height
-    sign = sign.resize((max(1, round(sign.width * k)), round(sign.height * k)), Image.LANCZOS)
+    shel = load('shelter.webp', SHELTER_V)
     x = round((H - PLAT[3]) * S) - 2            # левый край платформы после поворота
-    cy = img.height // 2
-    img.alpha_composite(bench, (x - bench.width - 6, cy - bench.height // 2))
-    img.alpha_composite(sign, (x - sign.width - 4, cy - bench.height // 2 - sign.height - 4))
+    img.alpha_composite(shel, (x + 10 * S - shel.width, img.height // 2 - shel.height // 2))
     return img
 
 
