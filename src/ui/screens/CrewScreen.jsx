@@ -1,6 +1,6 @@
 // «Автобусы на рейс»: перед уровнем, если в парке больше автобусов, чем можно взять на этот уровень.
 // Игрок отмечает, какие поедут (номер — порядок выезда из тоннеля), и жмёт «Поехали».
-import { show, each } from '../helpers.js';
+import { show, each, press } from '../helpers.js';
 import { PlayIcon } from '../icons.jsx';
 
 export default function CrewScreen({ g }) {
@@ -13,7 +13,7 @@ export default function CrewScreen({ g }) {
         <div style={{ font: "600 10.4px/1.4 Onest", color: "#6b675c", textAlign: "center" }}>{show(g?.crewLine)}</div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(5,1fr)", gap: "8px", alignSelf: "stretch", maxHeight: "170px", overflowY: "auto", padding: "2px" }}>
           {each(g?.crewList).map((b, i) => (
-            <div key={i} data-crew-bus={i} data-on={b.on ? 1 : 0} onClick={b.onToggle} className="hover-10"
+            <div key={i} data-crew-bus={i} data-on={b.on ? 1 : 0} {...press(b.onToggle)} aria-pressed={!!b.on} className="hover-10"
               style={{ position: "relative", background: b.on ? "#eef8ef" : "#fff", border: "2px solid " + (b.on ? "#3f9b5c" : "#e4dfd0"), borderRadius: "12px", padding: "8px 4px 6px", display: "flex", flexDirection: "column", alignItems: "center", gap: "4px", cursor: "pointer", opacity: b.on ? 1 : 0.72 }}>
               {b.on ? <div style={{ position: "absolute", left: "5px", top: "5px", width: "16px", height: "16px", borderRadius: "8px", background: "#3f9b5c", color: "#fff", font: "800 9px/16px Onest", textAlign: "center" }}>{b.no}</div> : null}
               <div style={{ height: "34px", display: "flex", alignItems: "flex-end" }}>
@@ -26,7 +26,7 @@ export default function CrewScreen({ g }) {
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: "14px", marginTop: "2px" }}>
           <div data-crew-count="1" style={{ font: "700 10px/1 Onest", color: "#4c4a41" }}>{show(g?.crewCount)}</div>
-          <div className="btn btn-primary" data-crew-go="1" onClick={g?.onCrewGo} style={{ "--d": "5px", padding: "12px 24px", borderRadius: "14px", font: "800 12px/1 Unbounded" }}>
+          <div className="btn btn-primary" data-crew-go="1" {...press(g?.onCrewGo)} style={{ "--d": "5px", padding: "12px 24px", borderRadius: "14px", font: "800 12px/1 Unbounded" }}>
             <PlayIcon size={15} />
             {show(g?.crewGoLabel)}
           </div>

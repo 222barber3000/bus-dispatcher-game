@@ -1,7 +1,7 @@
 // Настройки игры.
 import { Fragment } from 'react';
 import { BackIcon, HomeIcon } from '../icons.jsx';
-import { show, each } from '../helpers.js';
+import { show, each, press } from '../helpers.js';
 import DifficultyPicker from '../DifficultyPicker.jsx';
 import VolumeControl from '../VolumeControl.jsx';
 import FullscreenButton from '../stage/FullscreenButton.jsx';
@@ -13,7 +13,7 @@ export default function Settings({ g }) {
         <>
           <div className="ui-screen" style={{ zIndex: "12", padding: "20px 26px 16px", display: "flex", flexDirection: "column", gap: "12px" }}>
             <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-              <div className="btn btn-light btn-sm" onClick={g?.onCloseSettings} style={{ width: "34px", height: "34px", borderRadius: "11px", font: "800 13px/1 Onest" }} aria-label="Назад">
+              <div className="btn btn-light btn-sm" {...press(g?.onCloseSettings)} style={{ width: "34px", height: "34px", borderRadius: "11px", font: "800 13px/1 Onest" }} aria-label="Назад">
                 <BackIcon size={16} />
               </div>
               <div style={{ display: "flex", flexDirection: "column", gap: "3px" }}>
@@ -27,7 +27,7 @@ export default function Settings({ g }) {
               <div style={{ flex: "1" }}></div>
               <FullscreenButton compact />
               <VolumeControl g={g} where="settings" compact />
-              <div className="btn btn-light btn-sm" onClick={g?.onExit} style={{ height: "34px", padding: "0 14px", borderRadius: "11px", font: "800 9.6px/1 Onest" }}>
+              <div className="btn btn-light btn-sm" {...press(g?.onExit)} style={{ height: "34px", padding: "0 14px", borderRadius: "11px", font: "800 9.6px/1 Onest" }}>
                 <HomeIcon size={16} />
                 ГЛАВНОЕ МЕНЮ
               </div>
@@ -35,7 +35,7 @@ export default function Settings({ g }) {
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "8px 22px" }}>
               {each(g?.optionList).map((o, i12) => (
                 <Fragment key={i12}>
-                  <div className="hover-9" onClick={o?.onToggle} style={{ display: "flex", alignItems: "center", gap: "12px", background: "#fff", border: "2px solid #e4dfd0", borderRadius: "14px", padding: "8px 13px", cursor: "pointer" }}>
+                  <div className="hover-9" {...press(o?.onToggle)} role="switch" aria-checked={!!o?.on} style={{ display: "flex", alignItems: "center", gap: "12px", background: "#fff", border: "2px solid #e4dfd0", borderRadius: "14px", padding: "8px 13px", cursor: "pointer" }}>
                     <div style={{ flex: "1", display: "flex", flexDirection: "column", gap: "2px" }}>
                       <div style={{ font: "800 11.2px/1 Onest", color: "#1b241d" }}>
                         {show(o?.name)}

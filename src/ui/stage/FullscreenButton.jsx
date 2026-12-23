@@ -2,6 +2,7 @@
 // Сам полный экран и его включение при первом касании — в fullscreen.js.
 import { useEffect, useState } from 'react';
 
+import { press } from '../helpers.js';
 import { canFull, isFull, toggleFullscreen } from './fullscreen.js';
 
 const doc = typeof document !== 'undefined' ? document : null;
@@ -35,7 +36,7 @@ export default function FullscreenButton({ compact = false }) {
   const label = on ? 'Свернуть' : 'На весь экран';
   if (compact) {
     return (
-      <div className="btn btn-light btn-sm" data-fullscreen-button onClick={toggleFullscreen} title={label} aria-label={label}
+      <div className="btn btn-light btn-sm" data-fullscreen-button {...press(toggleFullscreen)} title={label} aria-label={label}
         style={{ height: "34px", padding: "0 12px", borderRadius: "11px", font: "800 9.6px/1 Onest" }}>
         <Icon on={on} size={16} />
         {on ? 'СВЕРНУТЬ' : 'ВЕСЬ ЭКРАН'}
@@ -43,7 +44,7 @@ export default function FullscreenButton({ compact = false }) {
     );
   }
   return (
-    <div className="btn btn-light" data-fullscreen-button onClick={toggleFullscreen} title={label} aria-label={label}
+    <div className="btn btn-light" data-fullscreen-button {...press(toggleFullscreen)} title={label} aria-label={label}
       style={{ width: "46px", height: "46px", borderRadius: "15px" }}>
       <Icon on={on} />
     </div>

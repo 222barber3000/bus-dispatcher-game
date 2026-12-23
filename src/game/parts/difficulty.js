@@ -21,7 +21,7 @@ export default {
   difficultyVals(g) {
     const sel = this.difficulty(), run = this.curDiff();
     // уровень уже идёт на другой сложности: новая начнётся со следующего заезда
-    const later = sel !== run && g.status === 'play' && !g.titleOpen && !g.fromTitle && !g.fromTitleS;
+    const later = sel !== run && this.runOn(g);
     return {
       difficulties: DIFFICULTIES.map(d => ({ id: d.id, name: d.name, on: d.id === sel, onPick: () => this.setDifficulty(d.id) })),
       difficultyHint: later ? 'начнёт действовать, когда уровень начнётся заново' : difficultyOf(sel).hint,

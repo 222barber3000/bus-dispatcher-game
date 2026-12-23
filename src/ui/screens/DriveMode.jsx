@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import { DRIVE, newDrive, steer, stepDrive, busLaneF, itemX, laneY, metersOf, driveStars } from '../../game/drive.js';
 import { play } from '../../audio/sound.js';
 import { BackIcon, CoinIcon, Stars, UpIcon, DownIcon, CrashIcon } from '../icons.jsx';
-import { show } from '../helpers.js';
+import { show, press } from '../helpers.js';
 import SideBus from '../SideBus.jsx';
 
 const W = 844, H = 390, READY_MS = 1100;
@@ -145,7 +145,7 @@ function Drive({ seed, g }) {
       {/* верхняя панель: назад, шкала метров, удары и монеты */}
       <div style={{ position: "absolute", left: "14px", right: "14px", top: "10px", display: "flex", alignItems: "center", gap: "12px" }}
         onPointerDown={e => e.stopPropagation()} onPointerUp={e => e.stopPropagation()}>
-        <div className="btn btn-light btn-sm" onClick={g.onDriveExit} aria-label="Назад" style={{ width: "34px", height: "34px", borderRadius: "11px" }}><BackIcon size={16} /></div>
+        <div className="btn btn-light btn-sm" {...press(g.onDriveExit)} aria-label="Назад" style={{ width: "34px", height: "34px", borderRadius: "11px" }}><BackIcon size={16} /></div>
         <div data-drive-progress="1" style={{ flex: "1", height: "34px", background: "#fff", borderRadius: "12px", boxShadow: "0 2px 0 rgba(0,0,0,.08)", display: "flex", alignItems: "center", gap: "18px", padding: "0 12px" }}>
           <div style={{ font: "800 8px/1 Onest", color: "#8b8677", letterSpacing: ".12em", textTransform: "uppercase" }}>{show(g.driveFrom)}</div>
           <div style={{ position: "relative", flex: "1", height: "8px", borderRadius: "4px", background: "repeating-linear-gradient(90deg,#e4dfd0 0 8px,transparent 8px 13px)" }}>
@@ -196,10 +196,10 @@ function Finish({ d, res, g }) {
         {res.test ? <div style={{ font: "700 10px/1.4 Onest", color: "#8b8677", textAlign: "center" }}>Это тест-драйв: монеты и звёзды за дорогу — после 10‑го уровня мира «{show(g.driveFrom)}».</div>
           : <div style={{ display: "flex", alignItems: "center", gap: "6px", font: "800 13px/1 Unbounded", color: "#22190a" }}><CoinIcon size={17} /> +{res.coins}</div>}
         <div style={{ display: "flex", gap: "9px", alignSelf: "stretch" }}>
-          <div className="btn btn-light" onClick={g.onDriveExit} style={{ flex: "1", height: "40px", borderRadius: "13px", font: "800 10.4px/1 Onest" }}>НА КАРТУ</div>
-          <div className="btn btn-light" data-drive-again="1" onClick={g.onDriveAgain} style={{ flex: "1", height: "40px", borderRadius: "13px", font: "800 10.4px/1 Onest" }}>ЕЩЁ РАЗ</div>
+          <div className="btn btn-light" {...press(g.onDriveExit)} style={{ flex: "1", height: "40px", borderRadius: "13px", font: "800 10.4px/1 Onest" }}>НА КАРТУ</div>
+          <div className="btn btn-light" data-drive-again="1" {...press(g.onDriveAgain)} style={{ flex: "1", height: "40px", borderRadius: "13px", font: "800 10.4px/1 Onest" }}>ЕЩЁ РАЗ</div>
         </div>
-        <div className="btn btn-primary" data-drive-enter="1" onClick={g.onDriveEnter} style={{ alignSelf: "stretch", height: "42px", borderRadius: "13px", font: "800 11px/1 Unbounded", textTransform: "uppercase" }}>В мир «{show(g.driveTo)}»</div>
+        <div className="btn btn-primary" data-drive-enter="1" {...press(g.onDriveEnter)} style={{ alignSelf: "stretch", height: "42px", borderRadius: "13px", font: "800 11px/1 Unbounded", textTransform: "uppercase" }}>В мир «{show(g.driveTo)}»</div>
       </div>
     </div>
   );

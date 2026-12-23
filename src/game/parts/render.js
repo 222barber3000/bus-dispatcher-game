@@ -254,6 +254,8 @@ export default {
       onMenu: () => this.openMenu(),
       onCloseMenu: () => this.closeMenu(),
       onExit: () => this.exitToTitle(),
+      runGoesOn: this.canContinue(g),
+      onContinue: () => this.continueRun(),
       settingsOpen: !!g.settingsOpen,
       slShow: this.opts.stopLines && this.curMap.hideStopLines !== true ? 1 : 0,
       loadShow: this.opts.loadBadge ? 1 : 0,
@@ -263,7 +265,7 @@ export default {
       // подсказка вверху карты стоит рядом с панелью: на это время панель обычного размера
       hudTight: tutTop, hudScale: this.opts.bigFont && !tutTop ? 1.22 : 1,
       optionList: this.OPTIONS.map(o => ({
-        name: o.name, hint: o.hint,
+        name: o.name, hint: o.hint, on: !!this.opts[o.key],
         trackBg: this.opts[o.key] ? '#3f9b5c' : '#d9d5c8',
         knobLeft: this.opts[o.key] ? '21px' : '3px',
         onToggle: () => this.toggleOption(o.key)
@@ -314,7 +316,7 @@ export default {
           border: n === g.level ? '#3f9b5c' : '#e4dfd0',
           cursor: unlocked ? 'pointer' : 'default',
           opacity: unlocked ? 1 : 0.5,
-          onPick: unlocked ? () => this.startLevel(n) : () => {} };
+          onPick: unlocked ? () => (n === g.level && this.canContinue(g) ? this.continueRun() : this.startLevel(n)) : () => {} };
       }),
 
     } };
