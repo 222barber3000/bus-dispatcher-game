@@ -8,7 +8,7 @@ export default function MapLayer({ g }) {
   return (
     <>
       <div style={{ position: "absolute", left: "0", top: "0", width: "844px", height: "390px", backgroundImage: g?.bgUrl, backgroundSize: "844px 390px", backgroundRepeat: "no-repeat" }}></div>
-      <div style={{ position: "absolute", left: "0", top: "0", width: "844px", height: "390px", backgroundImage: g?.grassUrl, backgroundSize: "140px 70px", backgroundRepeat: "repeat" }}></div>
+      <div style={{ position: "absolute", left: "0", top: "0", width: "844px", height: "390px", backgroundImage: g?.grassUrl, backgroundSize: "160px 160px", backgroundRepeat: "repeat" }}></div>
       {each(g?.mapTiles).map((t, i8) => (
         <Fragment key={i8}>
           <div style={{ position: "absolute", left: `${str(t?.x)}px`, top: `${str(t?.y)}px`, width: `${str(t?.w)}px`, height: `${str(t?.h)}px`, backgroundImage: t?.img, backgroundColor: t?.bg, borderRadius: t?.br, backgroundSize: t?.bs, backgroundRepeat: t?.rep, clipPath: t?.clip, transform: t?.tf, filter: t?.fl, pointerEvents: "none" }}></div>
