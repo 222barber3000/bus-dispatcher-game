@@ -26,16 +26,20 @@ export default function NightLights({ g }) {
             animation: n.flicker ? "neonflicker 5s steps(1) infinite" : "none" }}></div>
         </Fragment>
       ))}
-      {/* фонари: пятно света на асфальте и сам фонарь; горят ровно, без мигания */}
-      {each(g?.lamps).map((l, i) => (
-        <Fragment key={'l' + i}>
-          <div data-night-lamp="1" style={{ position: "absolute", left: `${str(l.x - 42)}px`, top: `${str(l.y - 42)}px`, width: "84px", height: "84px", borderRadius: "50%", pointerEvents: "none",
-            background: "radial-gradient(circle, rgba(255,214,140,.6) 0%, rgba(255,200,120,.3) 38%, rgba(255,190,110,0) 70%)", mixBlendMode: "screen" }}></div>
-          {/* сам фонарь (art/kit/lamp_single_on.webp, tools/make-lamps.py): плафон — в точке [x, y], основание ниже */}
-          <img data-lamp="1" src="art/kit/lamp_single_on.webp" alt="" style={{ position: "absolute", left: `${str(l.x - LAMP.w / 2)}px`, top: `${str(l.y - LAMP.w / 2)}px`,
-            width: `${LAMP.w}px`, height: `${LAMP.h}px`, pointerEvents: "none", filter: "drop-shadow(0 0 3px rgba(255,214,140,.9))" }} />
-        </Fragment>
-      ))}
+      {/* фонари (art/kit/lamp_single_on.webp, tools/make-lamps.py): нарисованы с наклоном, основание столба — в точке [x, y].
+          Плафон смотрит в сторону дороги (l.road), пятно света ложится на асфальт под плафоном. Горят ровно, без мигания. */}
+      {each(g?.lamps).map((l, i) => {
+        const flip = l.road === 'w', arm = LAMP.hx - LAMP.bx;
+        const px = l.x + (flip ? -arm : arm) + (l.road === 'e' ? 6 : l.road === 'w' ? -6 : 0), py = l.y + (l.road === 's' ? 8 : l.road === 'n' ? -8 : 0);
+        return (
+          <Fragment key={'l' + i}>
+            <div data-night-lamp="1" style={{ position: "absolute", left: `${str(px - 42)}px`, top: `${str(py - 42)}px`, width: "84px", height: "84px", borderRadius: "50%", pointerEvents: "none",
+              background: "radial-gradient(circle, rgba(255,214,140,.6) 0%, rgba(255,200,120,.3) 38%, rgba(255,190,110,0) 70%)", mixBlendMode: "screen" }}></div>
+            <img data-lamp="1" src="art/kit/lamp_single_on.webp" alt="" style={{ position: "absolute", left: `${str(l.x - (flip ? LAMP.w - LAMP.bx : LAMP.bx))}px`, top: `${str(l.y - LAMP.h + 1)}px`,
+              width: `${LAMP.w}px`, height: `${LAMP.h}px`, pointerEvents: "none", transform: flip ? "scaleX(-1)" : "none", filter: "drop-shadow(1px 1px 1px rgba(0,0,0,.35))" }} />
+          </Fragment>
+        );
+      })}
     </>
   );
 }
