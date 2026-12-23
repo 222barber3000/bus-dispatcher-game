@@ -2,10 +2,10 @@
 /* Скорость дороги 110 px/с: колёса (радиус 19 px) делают оборот за 1,1 с, разметка с шагом 48 px проходит за 0,44 с.
    Город едет в 0,18 раза медленнее дороги: так получается глубина. */
 .hero-scene { position: absolute; inset: 0; overflow: hidden; background: linear-gradient(#a1d8ed, #d6eef5 70%); /* небо как на картинках Gemini */ }
-.hero-scene::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 44px; background: #cfdcc2; }
+.hero-scene::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 44px; background: #dcd4c1; box-shadow: inset 0 3px 0 #ada290; } /* тротуар под дорогой, как у домов */
 .hero-layer { position: absolute; left: 0; will-change: transform; }
-/* город (tools/make-title-city.py): дома Gemini в ракурсе автобуса на тротуаре, плитка 2525×392 → на экране 870×135 */
-.hero-city { bottom: 104px; height: 135px; width: calc(100% + 870px); background-repeat: repeat-x; background-size: 870px 135px; /* картинка — в HeroBus.jsx (путь от страницы) */ animation: hero-scroll-city 44s linear infinite; }
+/* город (tools/make-title-city.py): дома Gemini в ракурсе автобуса на тротуаре, деревья и кусты из игры, фонари; плитка 4135×392 → на экране 1424×135 */
+.hero-city { bottom: 104px; height: 135px; width: calc(100% + 1424px); background-repeat: repeat-x; background-size: 1424px 135px; /* картинка — в HeroBus.jsx (путь от страницы) */ animation: hero-scroll-city 72s linear infinite; }
 /* облака (оттуда же): 1493×240 → 498×80, плывут медленнее города */
 .hero-clouds { top: 14px; height: 80px; width: calc(100% + 498px); background-repeat: repeat-x; background-size: 498px 80px; animation: hero-scroll-clouds 90s linear infinite; }
 .hero-road { position: absolute; left: 0; right: 0; bottom: 44px; height: 64px; background: #4f5850; box-shadow: inset 0 4px 0 #eef2e6, inset 0 -3px 0 rgba(0,0,0,.12); overflow: hidden; }
@@ -18,7 +18,7 @@
 .hero-wheel { position: absolute; }
 .hero-wheel img { display: block; transform: scaleX(var(--sx)); animation: hero-wheel 1.1s linear infinite; }
 
-@keyframes hero-scroll-city { to { transform: translateX(-870px); } }
+@keyframes hero-scroll-city { to { transform: translateX(-1424px); } }
 @keyframes hero-scroll-clouds { to { transform: translateX(-498px); } }
 @keyframes hero-scroll-dash { to { transform: translateX(-48px); } }
 @keyframes hero-drive-in { from { transform: translateX(-380px); } to { transform: translateX(0); } }
