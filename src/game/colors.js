@@ -101,7 +101,7 @@ export function addCargo(cargo, color, n = 1) {
 }
 
 // высадка в узле: кто выходит здесь и кто едет дальше
-// anywhere — цвета, которые выходят на любой конечной (пассажиры «на полосе» цветного кузова)
+// anywhere — цвета, которые выходят на любой конечной (добавленные цвета «Цветного кузова»)
 export function unloadAt(map, node, cargo, anywhere) {
   const off = {}, stay = {};
   let n = 0;
@@ -130,14 +130,6 @@ export function tripColors(main, left, cols, n) {
   const lf = left || {}, rest = (cols || []).filter(c => c !== main);
   rest.sort((x, y) => (lf[y] || 0) - (lf[x] || 0));
   return [main, ...rest].slice(0, Math.max(1, n || 1));
-}
-// мест для пассажиров дополнительных цветов («на полосе»): четверть автобуса за каждый доп. цвет
-export const STRIPE_SHARE = 0.25;
-export function stripeSeats(cap, n) { return Math.max(1, Math.round(cap * STRIPE_SHARE)) * Math.max(0, (n || 1) - 1); }
-// сколько уже едет пассажиров дополнительных цветов
-export function stripeLoad(busCols, cargo) {
-  let k = 0; for (const c of (busCols || []).slice(1)) k += (cargo || {})[c] || 0;
-  return k;
 }
 // раскраска кузова в несколько цветов: автобус делится поперёк на равные части.
 // Нос (справа на картинке) — основной цвет, он нарисован целиком; здесь — части остальных цветов,
