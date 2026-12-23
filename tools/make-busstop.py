@@ -3,7 +3,7 @@
 Карман берём из старой картинки art-src/busstop/busstop.webp, платформа там же, где была (PLAT),
 чтобы не сдвинулись ни автобус, ни пешеходные дорожки. Карман и платформу заливаем фактурами
 asphalt.webp и paving.webp (tools/make-road.py), траву делаем прозрачной (под ней трава карты),
-ставим павильон public/art/kit/shelter.webp (tools/make-plants.py) за платформой.
+ставим павильон art-src/shelter-h.png (Gemini, со своей плиткой и знаком) за платформой.
 busstop_r — зеркальная копия (лестница справа), busstop_v — повёрнутая (дорога справа),
 у неё павильон, повёрнутый вдоль дороги, art-src/shelter-v.png (см. vertical()).
 
@@ -20,7 +20,7 @@ _spec.loader.exec_module(buses)
 
 KIT, SRC, S = Path('public/art/kit'), Path('art-src/busstop/busstop.webp'), 3   # S — во сколько раз крупнее показа
 W, H = 177, 65.5                     # размер на сцене (STAMPS.busstop)
-SHELTER_W = 46                       # павильон длиной с автобус (docs/style.md)
+SHELTER_W = 50                       # павильон с плиткой и знаком, сам навес длиной с автобус (docs/style.md)
 SHELTER_V = 36                       # ширина павильона у вертикальной остановки: слева от платформы 34 px травы
 CURB, LINE = (220, 209, 190, 255), (242, 193, 78, 255)
 
@@ -68,9 +68,13 @@ def build(shelter=True):
     for k in range(4):                                                               # ступени лестницы
         x = x0 + 8 + k * ((STAIRS - PLAT[0]) * S - 12) // 3
         d.line([(x, y0 + 16), (x, y1 - 8)], fill=(150, 142, 128, 255), width=3)
-    if shelter:   # павильон за платформой, по центру: крыша чуть заходит на платформу
-        shel = load('shelter.webp', SHELTER_W)
-        out.alpha_composite(shel, ((x0 + x1) // 2 - shel.width // 2, y1 - round(shel.height * 0.3)))
+    if shelter:   # павильон Gemini (art-src/shelter-h.png) за платформой, по центру: его плитка вплотную
+        # к платформе снизу, стеклянная крыша нависает над платформой
+        shel = buses.cutout('art-src/shelter-h.png')
+        k = SHELTER_W * S / shel.width
+        shel = shel.resize((round(shel.width * k), round(shel.height * k)), Image.LANCZOS)
+        pad_top = round(shel.height * 0.36)      # верх плитки на картинке
+        out.alpha_composite(shel, ((x0 + x1) // 2 - shel.width // 2, y1 - 2 * S - pad_top))
     return out
 
 
