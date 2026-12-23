@@ -13,6 +13,7 @@ const KEYS = {
   install: 'busdisp.install',
   level: 'busdisp.level',
   trophies: 'busdisp.trophies',
+  difficulty: 'busdisp.difficulty',
 };
 
 function read(key) {
@@ -38,8 +39,14 @@ export function loadLevel() { return Math.max(1, Math.floor(+read(KEYS.level) ||
 export function saveLevel(n) { write(KEYS.level, String(n)); }
 
 // Лучшие результаты: { [уровень]: { stars, trips, timeLeft } }.
-export function loadBest() { return readJSON(KEYS.best, {}); }
-export function saveBest(all) { write(KEYS.best, JSON.stringify(all)); }
+// У каждой сложности свои рекорды; у «Любителя» (amateur) — под старым ключом, как до появления сложностей.
+const bestKey = diff => (!diff || diff === 'amateur' ? KEYS.best : KEYS.best + '.' + diff);
+export function loadBest(diff) { return readJSON(bestKey(diff), {}); }
+export function saveBest(all, diff) { write(bestKey(diff), JSON.stringify(all)); }
+
+// Выбранная сложность (см. game/difficulty.js); null — игрок ещё не выбирал.
+export function loadDifficulty() { return read(KEYS.difficulty); }
+export function saveDifficulty(id) { write(KEYS.difficulty, id); }
 
 // Настройки: берём только известные ключи с булевыми значениями, остальное — из defaults.
 export function loadOpts(defaults) {

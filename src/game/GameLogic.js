@@ -24,13 +24,18 @@ import fleet from './parts/fleet.js';
 import trophies from './parts/trophies.js';
 import autopilot from './parts/autopilot.js';
 import superMode from './parts/super.js';
+import difficulty from './parts/difficulty.js';
+import { tuneLevel, tuneMap } from './difficulty.js';
 import { DOORS_STEP, MOTOR_BOOST } from './garage.js';
 
 export default class GameLogic extends Logic {
   get MAPS() { return MAPS; }
   map(lv) {
-    const n = Math.max(1, lv || 1), m = levelAt(n).map;
-    return m.grid ? this.gridMap(n, m) : m;
+    const n = Math.max(1, lv || 1), m = levelAt(n).map, key = n + ':' + this.curDiff();
+    // карта на сложности заезда: торопыги и машины (см. difficulty.js)
+    this._maps = this._maps || {};
+    if (!this._maps[key]) this._maps[key] = tuneMap(m.grid ? this.gridMap(n, m) : m, this.curDiff());
+    return this._maps[key];
   }
   // Карта из сетки строится один раз на уровень (см. gridMap.js)
   gridMap(n, m) {
@@ -59,7 +64,8 @@ export default class GameLogic extends Logic {
 
   get LEVELS() { return LEVELS; }
   // уровень по номеру: 1–10 нарисованы вручную, дальше — бесконечные (src/levels/generate.js)
-  level(lv) { return levelAt(lv || 1); }
+  // числа — для сложности diff (по умолчанию — идущего заезда)
+  level(lv, diff = this.curDiff()) { return tuneLevel(levelAt(lv || 1), diff); }
   ALL_NAMES = ALL_NAMES;
   OPTIONS = [
     { key: 'stopLines', name: 'Метки стоп-линий', hint: 'подсвечивать разметку на перекрёстках' },
@@ -85,6 +91,7 @@ export default class GameLogic extends Logic {
     this.saveLevel(win ? lv + 1 : lv);
   }
   newGame(lv) {
+    this.runDiff = this.difficulty();   // новый заезд — на выбранной сложности
     const level = lv || 1, cfg = this.level(level);
     const crowd = this.props.stopCrowd ?? cfg.crowd;
     const g = { level, unlocked: this.reached(this.unlockedN(), level, false), menuOpen: false, titleOpen: !(this.state && this.state.g), turn: 1, delivered: 0, timeLeft: this.limit(level), dir: 'up', waitA: this.map(level).spawn ? 0 : crowd, waitB: this.map(level).spawn ? 0 : crowd, waitC: (cfg.stops === 3 && !this.map(level).spawn ? crowd : 0),
@@ -139,9 +146,9 @@ export default class GameLogic extends Logic {
   }
   get goal() { return this.goalOf(this.state.g ? this.state.g.level : 1); }
   // цель уровня: пассажиры на каждой остановке × число остановок (одна формула для игры и меню)
-  goalOf(lv) {
+  goalOf(lv, diff) {
     if (this.props.passengerGoal) return this.props.passengerGoal;
-    const cfg = this.level(lv);
+    const cfg = this.level(lv, diff);
     const crowd = this.props.stopCrowd ?? cfg.crowd;
     return crowd * (cfg.stops || 2);
   }
@@ -229,7 +236,7 @@ export default class GameLogic extends Logic {
 
 // Подключаем методы из тематических файлов к классу игры.
 // Если два файла объявят метод с одним именем, сразу будет ошибка.
-const PARTS = { bus, traffic, zebra, passengers, tutorial, progress, menus, render, garage, sound, bonus, volume, world, fleet, trophies, autopilot, super: superMode };
+const PARTS = { bus, traffic, zebra, passengers, tutorial, progress, menus, render, garage, sound, bonus, volume, world, fleet, trophies, autopilot, super: superMode, difficulty };
 for (const [part, methods] of Object.entries(PARTS)) {
   for (const [name, desc] of Object.entries(Object.getOwnPropertyDescriptors(methods))) {
     if (Object.prototype.hasOwnProperty.call(GameLogic.prototype, name)) {

@@ -121,9 +121,12 @@ export default {
     const plural = (n, a, b, c) => { const m10 = n % 10, m100 = n % 100; return m10 === 1 && m100 !== 11 ? a : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? b : c; };
     const tripsTxtOf = n => n + ' ' + plural(n, 'рейс', 'рейса', 'рейсов');
     const tripsTxt = tripsTxtOf(trips);
-    const nextCfg = this.level(g.level + 1);
-    const nextTxt = nextCfg ? this.goalOf(g.level + 1) + ' пас. за ' + Math.round(nextCfg.seconds / 60) + ' мин.' : '';
+    // меню и следующий уровень — на выбранной сложности, она могла поменяться посреди заезда
+    const sel = this.difficulty(), nextCfg = this.level(g.level + 1, sel);
+    const nextTxt = nextCfg ? this.goalOf(g.level + 1, sel) + ' пас. за ' + Math.round(nextCfg.seconds / 60) + ' мин.' : '';
+    const diffVals = this.difficultyVals(g);
     const vals = { g: {
+      ...diffVals,
       ...mainCtl,
       slA: perBus.some(p => p.ctl.slA) ? 1 : 0, slB: perBus.some(p => p.ctl.slB) ? 1 : 0,
       // кнопки только одного автобуса — того, что ждёт дольше всех: решения по одному, без леса стрелок.
@@ -232,7 +235,7 @@ export default {
       clockColor: g.timeLeft <= 15 ? '#c2453f' : g.timeLeft <= 40 ? '#d88a1f' : '#1b241d',
       over: g.status !== 'play' && (!g.crash || !!g.crashCard),
       stars: g.status === 'win' ? sr.count : 0,
-      levelKicker: 'УРОВЕНЬ ' + g.level + ' · ' + this.level(g.level).name.toUpperCase(),
+      levelKicker: 'УРОВЕНЬ ' + g.level + ' · ' + this.level(g.level).name.toUpperCase() + diffVals.difficultyTag,
       taskLabel: 'УРОВЕНЬ ' + g.level,
       overTitle: g.status === 'win' ? 'Все на работе!' : g.crash ? 'Авария!' : 'Время вышло!',
       overBtn: g.status === 'win'
@@ -269,9 +272,9 @@ export default {
       capInfo: this.cap + ' мест',
       adminLevels: this.pageLevels(g.adminPage ?? this.pageOf(g.level)).map(n => {
         const hasMap = true, open = n === g.level || this.levelOpen(n);
-        const cfg = this.level(n), name = cfg.name;
+        const cfg = this.level(n, sel), name = cfg.name;
         return { n, name,
-          rules: cfg ? this.goalOf(n) + ' пас · ' + cfg.seconds + ' с' : 'правил нет',
+          rules: cfg ? this.goalOf(n, sel) + ' пас · ' + cfg.seconds + ' с' : 'правил нет',
           stateLabel: n === g.level ? 'ИДЁТ' : open ? 'OPEN' : 'LOCK',
           stateColor: n === g.level ? '#f2c14e' : open ? '#69c47f' : '#5f7367',
           border: n === g.level ? '#f2c14e' : open ? '#33453a' : '#26332a',
@@ -297,12 +300,12 @@ export default {
       onResetProgress: () => this.resetProgress(),
       ...this.menuPageVals(g),
       levelPicker: this.pageLevels(g.menuPage ?? this.pageOf(g.level)).map(n => {
-        const cfg = this.level(n), name = cfg.name;
+        const cfg = this.level(n, sel), name = cfg.name;
         const unlocked = n === g.level || this.levelOpen(n);
-        const bst = cfg ? this.best(n) : null;
+        const bst = cfg ? this.best(n, sel) : null;
         return { n, name,
           starsN: bst ? bst.stars : 0,
-          goalLabel: cfg ? this.goalOf(n) + ' пас. · ' + cfg.seconds + ' с' : 'скоро',
+          goalLabel: cfg ? this.goalOf(n, sel) + ' пас. · ' + cfg.seconds + ' с' : 'скоро',
           busesLabel: cfg ? 'автобусов: до ' + this.busLimit(n) : '',
           badge: n === g.level ? 'ИДЁТ' : unlocked ? 'ОТКРЫТ' : '', locked: !unlocked && n !== g.level,
           badgeColor: n === g.level ? '#3f9b5c' : unlocked ? '#8b8677' : '#b0aa9c',

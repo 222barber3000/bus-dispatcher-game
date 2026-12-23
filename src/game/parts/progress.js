@@ -3,6 +3,7 @@
 import * as save from '../../storage/save.js';
 import { minTripsOf, STOP_KEYS } from '../colors.js';
 import { modelsOpenedBy } from '../garage.js';
+import { DIFFICULTIES, DEFAULT_DIFFICULTY } from '../difficulty.js';
 
 export default {
   // настройки и открытые уровни хранятся в этом браузере, как монеты и подсказки
@@ -31,15 +32,27 @@ export default {
     this._lvSaved = n;
     save.saveLevel(n);
   },
-  // лучшие результаты по уровням: { [уровень]: { stars, trips, timeLeft } }
-  bestAll() {
-    if (this._best == null) this._best = save.loadBest();
-    return this._best;
+  // лучшие результаты по уровням: { [уровень]: { stars, trips, timeLeft } }, у каждой сложности свои
+  bestBy(diff) {
+    this._best = this._best || {};
+    if (!this._best[diff]) this._best[diff] = save.loadBest(diff);
+    return this._best[diff];
   },
-  best(lv) { return this.bestAll()[lv] || null; },
-  saveBest(all) {
-    this._best = all;
-    save.saveBest(all);
+  // лучшее со всех сложностей: для открытых уровней, дорог между мирами и Зала славы
+  bestAll() {
+    if (this._bestSum) return this._bestSum;
+    const out = {};
+    for (const d of DIFFICULTIES) for (const [lv, b] of Object.entries(this.bestBy(d.id))) {
+      const o = out[lv];
+      out[lv] = o ? { stars: Math.max(o.stars, b.stars), trips: Math.min(o.trips, b.trips), timeLeft: Math.max(o.timeLeft, b.timeLeft) } : b;
+    }
+    return (this._bestSum = out);
+  },
+  best(lv, diff = this.curDiff()) { return this.bestBy(diff)[lv] || null; },
+  saveBest(all, diff = DEFAULT_DIFFICULTY) {
+    this._best = Object.assign({}, this._best, { [diff]: all });
+    this._bestSum = null;
+    save.saveBest(all, diff);
   },
   // победа: запоминаем лучший результат и даём 50 монет за каждую новую звезду
   recordWin(g) {
@@ -51,7 +64,7 @@ export default {
       ? { stars: Math.max(prev.stars, r.count), trips: Math.min(prev.trips, r.trips), timeLeft: Math.max(prev.timeLeft, g.timeLeft) }
       : { stars: r.count, trips: r.trips, timeLeft: g.timeLeft };
     const record = !prev || r.trips < prev.trips || g.timeLeft > prev.timeLeft;
-    this.saveBest(Object.assign({}, this.bestAll(), { [lv]: next }));
+    this.saveBest(Object.assign({}, this.bestBy(this.curDiff()), { [lv]: next }), this.curDiff());
     save.keepSaves();
     // уровень пройден впервые — открываются автобусы, которые ждали этот уровень (замок в гараже)
     const opened = this.savedUnlocked() <= lv ? modelsOpenedBy(lv).map(m => m.id) : [];
