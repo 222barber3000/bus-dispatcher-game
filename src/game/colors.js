@@ -7,7 +7,7 @@
 //   • Автобусы бывают тех цветов, что есть у пассажиров уровня (busColorsOf).
 //   • Автобус везёт пассажира, если цвет пассажира есть среди цветов автобуса (canBoard).
 //     Обычно у автобуса один цвет. В гараже можно купить «Цветной кузов» (garage.js, MULTI):
-//     тогда на рейс автобус получает ещё цвета (tripColors) и рисует их полосами по крыше (stripesOf).
+//     тогда на рейс автобус получает ещё цвета (tripColors) и делит кузов поровну между цветами (bandsOf).
 //   • Каждый пассажир едет в свою конечную (destOf). Без конечных на карте — все в тоннель 'OUT'.
 //     Цветные конечные — map.terminals: [{ id: 'top', colors: ['red'], routes: ['up', ...], sign: [x, y] }].
 //     Выезд с карты по маршруту из routes приводит на эту конечную; там выходят только
@@ -139,12 +139,22 @@ export function stripeLoad(busCols, cargo) {
   let k = 0; for (const c of (busCols || []).slice(1)) k += (cargo || {})[c] || 0;
   return k;
 }
-// рисунок поверх кузова: полосы дополнительных цветов вдоль крыши
-export function stripesOf(cols) {
-  const extra = (cols || []).slice(1);
-  if (!extra.length) return null;
-  const top = 30, h = 40 / extra.length, parts = ['transparent ' + top + '%'];
-  extra.forEach((c, i) => parts.push(hexOf(c) + ' ' + (top + i * h) + '% ' + (top + (i + 1) * h) + '%'));
-  parts.push('transparent ' + (top + 40) + '%');
-  return 'linear-gradient(to bottom,' + parts.join(',') + ') 16% 0/66% 100% no-repeat';
+// раскраска кузова в несколько цветов: автобус делится поперёк на равные части.
+// Нос (справа на картинке) — основной цвет, он нарисован целиком; здесь — части остальных цветов,
+// от носа к хвосту: [{ c, from, to }] в долях длины картинки. Рисуются картинкой автобуса этого цвета,
+// обрезанной по границам части, поэтому окна, колёса и двери остаются на месте.
+// joint — [начало, конец] гофры у гармошки: её в долях не считаем, иначе части секций вышли бы неравными.
+export function bandsOf(cols, joint) {
+  const n = (cols || []).length;
+  if (n < 2) return [];
+  const [ja, jb] = joint || [0, 0], gap = jb - ja, len = 1 - gap;
+  // граница на k/n длины без гофры; если она почти на гофре — ровно по гофре
+  const edge = k => { const x = len * k / n; return gap && Math.abs(x - ja) < 0.05 ? (ja + jb) / 2 : x > ja && gap ? x + gap : x; };
+  return cols.slice(1).map((c, i) => ({ c, from: edge(n - 2 - i), to: edge(n - 1 - i) }));
+}
+// обрезка картинки по части [from, to]; lo и hi — видимый кусок картинки (секция гармошки).
+// null — в этом куске части нет
+export function bandClip(b, lo = 0, hi = 1) {
+  const a = Math.max(b.from, lo), z = Math.min(b.to, hi), pc = x => +(x * 100).toFixed(2) + '%';
+  return z - a > 0.001 ? `inset(-20% ${pc(1 - z)} -20% ${pc(a)})` : null;
 }

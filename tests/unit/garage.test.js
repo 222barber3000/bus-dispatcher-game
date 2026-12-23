@@ -119,7 +119,7 @@ describe('гараж', () => {
     const g = game();
     g.state = { g: g.newGame(4) };
     expect(g.busCols).toHaveLength(1);
-    expect(g.paintNow().overlay).toBeNull();
+    expect(g.busBands(g.busCols)).toEqual([]);
     g.buyUpgrade('duo');
     expect(g.coinsTotal()).toBe(5000 - 900);
     g.state = { g: g.newGame(4) };
@@ -128,7 +128,7 @@ describe('гараж', () => {
     expect(cols[0]).toBe(g.busColor);
     expect(cols[1]).not.toBe(cols[0]);
     expect(g.canTake(cols[1])).toBe(true);
-    expect(g.paintNow().overlay).toContain('linear-gradient');
+    expect(g.busBands(g.busCols)).toMatchObject([{ c: cols[1], from: 0, to: 0.5 }]);
     g.buyUpgrade('duo');
     g.state = { g: g.newGame(4) };
     expect(new Set(g.busCols).size).toBe(3);

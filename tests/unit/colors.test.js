@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   PALETTE, paxColorAt, levelColorsOf, isColorLevel, busColorsOf, countByColor,
-  canBoard, destOf, terminalOfRoute, addCargo, unloadAt, minTripsOf, hasBusArt, tripColors, stripesOf, hexOf,
+  canBoard, destOf, terminalOfRoute, addCargo, unloadAt, minTripsOf, hasBusArt, tripColors, bandsOf, bandClip,
 } from '../../src/game/colors.js';
 import GameLogic from '../../src/game/GameLogic.js';
 import { DEFAULT_PROPS } from '../../src/game/constants.js';
@@ -100,8 +100,24 @@ describe('цвета: уровни', () => {
     expect(tripColors('red', { red: 3, yellow: 1, blue: 5 }, ['red', 'yellow', 'blue'], 2)).toEqual(['red', 'blue']);
     expect(tripColors('red', { red: 3, yellow: 1, blue: 5 }, ['red', 'yellow', 'blue'], 3)).toEqual(['red', 'blue', 'yellow']);
     expect(tripColors('red', {}, ['red', 'yellow'], 1)).toEqual(['red']);
-    expect(stripesOf(['red'])).toBeNull();
-    expect(stripesOf(['red', 'blue'])).toContain(hexOf('blue'));
+  });
+
+  it('раскраска: кузов поделён поровну, основной цвет спереди', () => {
+    expect(bandsOf(['red'])).toEqual([]);
+    expect(bandsOf(['red', 'blue'])).toEqual([{ c: 'blue', from: 0, to: 0.5 }]);
+    const [mid, tail] = bandsOf(['red', 'blue', 'yellow']);
+    expect(mid).toMatchObject({ c: 'blue' });
+    expect(tail).toMatchObject({ c: 'yellow', from: 0 });
+    expect(mid.to - mid.from).toBeCloseTo(1 / 3);
+    expect(tail.to).toBeCloseTo(1 / 3);
+    // гармошка: два цвета — по секции, три — равные части без гофры
+    const joint = [0.42, 0.5];
+    expect(bandsOf(['red', 'blue'], joint)[0].to).toBeCloseTo(0.46);
+    const [m3, t3] = bandsOf(['red', 'blue', 'yellow'], joint);
+    expect(m3.to - m3.from - 0.08).toBeCloseTo(t3.to - t3.from);
+    expect(1 - m3.to).toBeCloseTo(t3.to);
+    expect(bandClip({ from: 0, to: 0.5 })).toBe('inset(-20% 50% -20% 0%)');
+    expect(bandClip({ from: 0, to: 0.3 }, 0.5, 1)).toBeNull();
   });
 });
 
