@@ -58,7 +58,7 @@ describe('миры', () => {
     expect(worldDone(0, { 10: {} })).toBe(true);
   });
 
-  it('тест-драйв по закрытой дороге: без монет и рекорда', () => {
+  it('тест-драйв: без монет и рекорда', () => {
     const g = game();
     g.state = { g: g.newGame(1) };
     g.startDrive(ROADS[0].id);
@@ -67,6 +67,49 @@ describe('миры', () => {
     expect(g.driveDone({ hits: 0, coins: 15 })).toMatchObject({ test: true, coins: 0 });
     expect(g.coinsTotal()).toBe(before);
     expect(g.roads()).toEqual({});
+  });
+
+  it('тест-драйв открывает следующий мир, но пропущенные уровни не засчитывает', () => {
+    const g = game();
+    g.state = { g: g.newGame(3) };
+    expect(g.levelOpen(11)).toBe(false);
+    g.enterWorld(1);
+    expect(g.state.g.menuOpen).toBe(false);   // закрытый мир не открыть
+    g.startDrive(ROADS[1].id);
+    expect(g.state.g.driveOpen).toBeFalsy();     // и дальше, чем в соседний мир, не уехать
+    g.startDrive(ROADS[0].id);
+    expect(g.driveDone({ hits: 2, coins: 3 })).toMatchObject({ test: true, opened: true });
+    expect([3, 4, 10, 11, 12].map(n => g.levelOpen(n))).toEqual([true, false, false, true, false]);
+    expect(g.worldVals().worldNext.id).toBe(ROADS[1].id);
+    g.worldVals().onDriveEnter();
+    expect(g.state.g).toMatchObject({ menuOpen: true, menuPage: 1, worldOpen: false, driveOpen: false });
+    expect(g.lastPage()).toBe(1);
+
+    // победа на 11-м открывает 12-й, счёт открытых подряд — прежний
+    g.state = { g: { ...g.newGame(11), status: 'win' } };
+    g.componentDidUpdate();
+    expect(g.levelOpen(12)).toBe(true);
+    expect(g.levelOpen(4)).toBe(false);
+    expect(g.savedUnlocked()).toBe(3);
+
+    // после перезагрузки всё на месте: уровень 12, мир открыт
+    const h = game();
+    expect(h.state.g).toMatchObject({ level: 12, unlocked: 3 });
+    expect(h.levelOpen(11)).toBe(true);
+    expect(h.levelOpen(4)).toBe(false);
+
+    // сброс прогресса закрывает мир
+    h.resetProgress();
+    expect(h.levelOpen(11)).toBe(false);
+    expect(game().worldOpened(1)).toBe(false);
+  });
+
+  it('прежний прогресс не пропадает: кто открыл уровни подряд, у того миры открыты и без дороги', () => {
+    localStorage.setItem('busdisp.unlocked', '23');
+    localStorage.setItem('busdisp.level', '22');
+    const g = game();
+    expect(g.state.g).toMatchObject({ level: 22, unlocked: 23 });
+    expect([0, 1, 2, 3].map(i => g.worldOpened(i))).toEqual([true, true, true, false]);
   });
 
   it('на дороге играет своя музыка, после неё — снова музыка меню', () => {

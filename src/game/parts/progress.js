@@ -11,8 +11,9 @@ export default {
     return save.loadOpts({ stopLines: true, stopNames: true, loadBadge: true, autopause: true, bigFont: false, busShadow: true, colorMarks: false, chipMusic: true, chipSfx: false });
   },
   savedUnlocked() {
-    // открыт и уровень после самого дальнего пройденного (раньше после 10-го уровня дальше не было)
-    if (this._unl == null) this._unl = Math.max(save.loadUnlocked(), 1 + Math.max(0, ...Object.keys(this.bestAll()).map(Number).filter(n => n > 0)));
+    // открыт и уровень после самого дальнего пройденного (раньше после 10-го уровня дальше не было);
+    // победы в мире, куда приехали по дороге, не в счёт: уровни перед ним не пройдены
+    if (this._unl == null) this._unl = Math.max(save.loadUnlocked(), 1 + Math.max(0, ...Object.keys(this.bestAll()).map(Number).filter(n => n > 0 && !this.inRoadWorld(n))));
     return this._unl;
   },
   saveUnlocked(n) {
@@ -23,7 +24,8 @@ export default {
   },
   // уровень, где игрок остановился: не дальше открытых
   savedLevel() {
-    return Math.max(1, Math.min(save.loadLevel(), this.savedUnlocked()));
+    const lv = save.loadLevel();
+    return this.levelOpen(lv) ? lv : Math.max(1, Math.min(lv, this.savedUnlocked()));
   },
   saveLevel(n) {
     if (!(n >= 1) || n === this._lvSaved) return;
