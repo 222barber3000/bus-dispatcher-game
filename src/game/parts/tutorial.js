@@ -36,42 +36,69 @@ export default {
       : hurryLow && !this.tipSeen('hurry') ? 'hurry' : null;
     if (this._traitTip && this._traitTip !== key) this.markTip(this._traitTip);
     this._traitTip = key;
-    if (key === 'old') return T('walk', 'Седые — пожилые пассажиры: они садятся втрое медленнее и задерживают посадку.');
+    if (key === 'old') return T('walk', 'Седые пассажиры садятся медленнее. Подожди их.');
     if (key === 'hurry') return T('!', 'У торопыги над головой кольцо: он ждёт недолго. Кольцо покраснело — скоро уйдёт домой и вернётся не сразу.', '#e8a33d');
     return off;
   },
-  // first-trip coaching: level 1 — the basics, level 2 — turns across oncoming traffic
+  // какая подсказка у этого уровня: 1 — основы, 2 — повороты через встречку, дальше — новое на уровне
   tutorialLevel(g) {
     const off = { tutShow: false, tutRing: false, tutText: '', tutStep: '', tutBadge: '#f2c14e' };
     if ((g.level || 1) === 2 && this.curMap.cars) return this.tutorial2(g, off);
     if ((g.level || 1) === 3) return this.tutorial3(g, off);
     if ((g.level || 1) === 4) return this.tutorial4(g, off);
     if (this.curMap.tip) return this.tutorialTip(g, off);
-    if ((g.level || 1) !== 1 || g.status !== 'play' || this.paused(g)) return off;
-    if (g.bus.no > 2 || (g.bus.no === 2 && g.bus.node !== 'IN' && !(g.bus.node === 'j1' && g.moving))) return off;
-    const atStop = g.bus.node === 'a';
-    if (g.bus.no === 2) return { tutShow: true, tutRing: false, tutStep: '✓', tutText: 'Отлично! Едет следующий автобус — забери остальных.' };
-    if (atStop && g.boarding) return { tutShow: true, tutRing: false, tutStep: '2', tutText: 'Пассажиры садятся по очереди. Мест в автобусе — ' + this.cap + '.' };
-    if (atStop && g.waiting) return { tutShow: true, tutRing: true, tutStep: '3', tutText: 'Нажми «ВПЕРЁД», чтобы увезти пассажиров на работу.' };
-    if (atStop && !g.moving) return off;
-    const approaching = g.bus.node === 'IN' || g.bus.node === 'j1' || (atStop && g.moving);
-    if (approaching) return { tutShow: true, tutRing: false, tutStep: '1', tutText: 'Автобус едет к остановке. Отвези всех жёлтых пассажиров.' };
-    return { tutShow: true, tutRing: false, tutStep: '→', tutText: 'Автобус везёт пассажиров на работу.' };
+    if ((g.level || 1) === 1) return this.lesson1(g, off);
+    return off;
   },
+  // Первый уровень — урок по ходу игры: короткое облачко стоит там, где всё происходит, и показывает на это хвостиком.
+  // Люди на остановке → посадка → рука нажимает на кнопку → поездка → счётчик отвезённых. Второй рейс игрок ведёт сам.
+  // tutAt: точка сцены, на которую показывает хвостик; side — с какой стороны от неё облачко ('up' — сверху, 'down' — снизу)
+  LESSON_IDLE: 3000,   // мс: сколько ждать нажатия на следующих рейсах, прежде чем снова показать руку
+  lesson1(g, off) {
+    if (g.status !== 'play' || this.paused(g)) return off;
+    const T = (step, text, x, y, more) => Object.assign({}, off, { tutShow: true, tutStep: step, tutText: text, tutAt: { x, y, side: 'up' } }, more);
+    const first = g.bus.no === 1, atStop = g.bus.node === 'a' && !g.moving, spot = this.goSpot(g);
+    const tap = () => T('3', 'Нажми на стрелку!', spot[0], spot[1] - 20, { tutRing: true, tutHand: true });
+    if (!this.lessonTap(g)) this._lessonWait = null;
+    else {
+      if (first) return tap();
+      // дальше сам: рука возвращается, только если игрок долго не нажимает
+      const now = this.actNow();
+      if (!this._lessonWait || this._lessonWait.no !== g.bus.no || this._lessonWait.run !== g.runId) this._lessonWait = { run: g.runId, no: g.bus.no, at: now };
+      return now - this._lessonWait.at >= this.LESSON_IDLE ? tap() : off;
+    }
+    if (first) {
+      const bus = this.pointAt(g.route || 'up', this.visDist(g));
+      if (atStop) return T('2', 'Садятся сами. Мест — ' + this.cap, bus[0], bus[1] - 38);
+      if (['IN', 'j1', 'a'].includes(g.bus.node)) return T('1', 'Здесь ждут автобус', 429, 170, { tutSpot: { x: 429, y: 235, w: 136, h: 24 } });
+      return T('→', 'Едем на работу!', 690, 158);
+    }
+    // первый рейс закончен: показываем на счётчик, пока второй автобус едет к остановке
+    if (g.bus.no === 2 && (['IN', 'j1'].includes(g.bus.node) || (g.bus.node === 'a' && g.moving)))
+      return T('✓', 'Уже ' + g.delivered + ' из ' + this.goal + '. Вези остальных!', 60, 10 + 38 * (this.opts.bigFont ? 1.22 : 1), { tutAt: { x: 60, y: 10 + 38 * (this.opts.bigFont ? 1.22 : 1), side: 'down' } });
+    return off;
+  },
+  // автобус у остановки ждёт нажатия, и ждать больше некого: он полный или все уже сели
+  lessonTap(g) {
+    return (g.level || 1) === 1 && g.status === 'play' && g.waiting && g.bus.node === 'a' && g.bus.load > 0
+      && (g.bus.load >= this.cap || !((g.waitA || 0) + (g.flyA || 0) + (g.pendA || 0)));
+  },
+  // пока новичок ищет кнопку в первый раз, часы уровня стоят
+  lessonHold(g) { return g.bus.no === 1 && this.lessonTap(g); },
   // подсказки второго уровня: первые два автобуса учат поворотам через встречку
   tutorial2(g, off) {
     if (g.status !== 'play' || this.paused(g)) return off;
     const T = (step, text, danger, ring) => ({ tutShow: true, tutRing: !!ring, tutStep: step, tutText: text, tutBadge: danger ? '#e8524a' : '#f2c14e' });
-    if (g.moving && g.hold && g.hold.at) return T('walk', 'На переходе пешеходы — автобус их пропускает.');
+    if (g.moving && g.hold && g.hold.at) return T('walk', 'Автобус пропускает пешеходов.');
     if (g.bus.no > 2 || !g.waiting) return off;
     const dz = this.dangers(g);
     if (g.bus.node === 'j1') return dz.up
-      ? T('!', 'Машина близко! Подожди, пока она проедет, — потом поворачивай вверх.', true)
-      : T('1', 'Выбери путь стрелкой. Вверх — через встречку: красная стрелка — опасно! Прямо — пустой рейс.');
+      ? T('!', 'Красная стрелка: едет машина. Подожди!', true)
+      : T('1', 'Выбери дорогу: пассажиры ждут вверху и внизу.');
     if (g.bus.node === 'j2' && g.route === 'up') return dz.merge
-      ? T('!', 'Машина справа! Пропусти её, потом жми «ВПЕРЁД».', true)
-      : T('2', 'Выезд через встречку: жми «ВПЕРЁД», когда рядом нет машин.', false, true);
-    if (g.bus.node === 'j2') return T('2', 'Поворот направо встречку не пересекает — можно ехать.', false, true);
+      ? T('!', 'Едет машина. Пропусти её!', true)
+      : T('2', 'Нет машин — жми на стрелку.', false, true);
+    if (g.bus.node === 'j2') return T('2', 'Здесь машины не мешают. Жми на стрелку!', false, true);
     return off;
   },
   // подсказки третьего уровня: две развилки, вторая — через встречку
