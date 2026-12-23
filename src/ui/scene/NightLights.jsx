@@ -26,16 +26,14 @@ export default function NightLights({ g }) {
             animation: n.flicker ? "neonflicker 5s steps(1) infinite" : "none" }}></div>
         </Fragment>
       ))}
-      {/* фонари: пятно света на асфальте и сам фонарь — светящаяся точка */}
+      {/* фонари: пятно света на асфальте и сам фонарь; горят ровно, без мигания */}
       {each(g?.lamps).map((l, i) => (
         <Fragment key={'l' + i}>
           <div data-night-lamp="1" style={{ position: "absolute", left: `${str(l.x - 42)}px`, top: `${str(l.y - 42)}px`, width: "84px", height: "84px", borderRadius: "50%", pointerEvents: "none",
-            background: "radial-gradient(circle, rgba(255,214,140,.6) 0%, rgba(255,200,120,.3) 38%, rgba(255,190,110,0) 70%)", mixBlendMode: "screen",
-            animation: l.flicker ? "lampflicker 7s steps(1) infinite" : "none" }}></div>
+            background: "radial-gradient(circle, rgba(255,214,140,.6) 0%, rgba(255,200,120,.3) 38%, rgba(255,190,110,0) 70%)", mixBlendMode: "screen" }}></div>
           {/* сам фонарь (art/kit/lamp_single_on.webp, tools/make-lamps.py): плафон — в точке [x, y], основание ниже */}
           <img data-lamp="1" src="art/kit/lamp_single_on.webp" alt="" style={{ position: "absolute", left: `${str(l.x - LAMP.w / 2)}px`, top: `${str(l.y - LAMP.w / 2)}px`,
-            width: `${LAMP.w}px`, height: `${LAMP.h}px`, pointerEvents: "none", filter: "drop-shadow(0 0 3px rgba(255,214,140,.9))",
-            animation: l.flicker ? "lampflicker 7s steps(1) infinite" : "none" }} />
+            width: `${LAMP.w}px`, height: `${LAMP.h}px`, pointerEvents: "none", filter: "drop-shadow(0 0 3px rgba(255,214,140,.9))" }} />
         </Fragment>
       ))}
     </>

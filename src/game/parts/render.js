@@ -74,7 +74,7 @@ export default {
       return { img: 'art/kit/lit/' + d[0] + '.png', x: Math.round(d[1] - sz[0] / 2), y: Math.round(d[2] - sz[1] / 2), w: sz[0], h: sz[1], op: 1 };
     });
     // свои фонари уровня, а если их нет — расставленные по тротуарам (gridMap.autoLamps)
-    const lamps = (G.lamps || (G.rows ? autoLamps(G) : [])).map(l => ({ x: l[0], y: l[1], flicker: !!l[2] }));
+    const lamps = (G.lamps || (G.rows ? autoLamps(G) : [])).map(l => ({ x: l[0], y: l[1] }));
     // неон: светящаяся трубка по переднему краю крыши у магазина и кафе и цветное пятно на тротуаре перед ними.
     // Доли — где на картинке (art/kit/house_*.webp) передний край крыши
     const NEON = { house_shop: { color: '#ff5fb0', x0: 0.07, x1: 0.94, y: 0.43 }, house_cafe: { color: '#4fe3ff', x0: 0.16, x1: 0.92, y: 0.42 } };

@@ -43,7 +43,7 @@ export function autoLamps(G) {
       const nc = c + dc, nr = r + dr;
       if (road(nc, nr) || nc < 0 || nc >= W || nr < 0 || nr >= H) continue;    // у края карты дорога уходит дальше
       if (x < 8 || x > 836 || y < 8 || y > 382 || nearStop(x, y)) continue;
-      out.push([Math.round(x), Math.round(y), out.length % 7 === 3 ? 1 : 0]);
+      out.push([Math.round(x), Math.round(y)]);
     }
   }
   return out;
