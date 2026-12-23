@@ -2,7 +2,7 @@
 /* Скорость дороги 110 px/с: колёса (радиус 19 px) делают оборот за 1,1 с, разметка с шагом 48 px проходит за 0,44 с.
    Город едет в 0,18 раза медленнее дороги: так получается глубина. */
 .hero-scene { position: absolute; inset: 0; overflow: hidden; background: linear-gradient(#a1d8ed, #d6eef5 70%); /* небо как на картинках Gemini */ }
-.hero-scene::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 44px; background: #cfdcc2; }
+.hero-scene::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 44px; background: #dcd4c1; box-shadow: inset 0 3px 0 #ada290; } /* тротуар под дорогой, как у домов */
 .hero-layer { position: absolute; left: 0; will-change: transform; }
 /* город (tools/make-title-city.py): дома Gemini в ракурсе автобуса на тротуаре, плитка 2525×392 → на экране 870×135 */
 .hero-city { bottom: 104px; height: 135px; width: calc(100% + 870px); background-repeat: repeat-x; background-size: 870px 135px; /* картинка — в HeroBus.jsx (путь от страницы) */ animation: hero-scroll-city 44s linear infinite; }
