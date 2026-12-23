@@ -21,7 +21,7 @@ spec.loader.exec_module(mb)
 # рамки домов на листе (x0, y0, x1, y1) в порядке на улице
 BOXES = [(43, 20, 342, 376), (375, 20, 651, 376), (683, 20, 962, 376), (998, 20, 1300, 376),
          (138, 386, 428, 738), (523, 386, 826, 738), (914, 386, 1200, 738)]
-GAP = 70          # промежуток между домами, px исходника
+GAP = 300         # промежуток между домами, px исходника: в нём деревья, кусты и фонарь
 WALK = 70         # высота тротуара под домами
 SINK = 34         # насколько низ дома заходит на тротуар
 LAWN = 120        # высота газона за домами над тротуаром
@@ -34,6 +34,21 @@ def houses():
         h = sheet.crop(box)
         out.append(h.crop(h.getbbox()))
     return out
+
+
+def street_lamp():
+    """Фонарь сбоку, в цвет фонарей игры (тёмно-зелёный, тёплое стекло): 60×270."""
+    im = Image.new('RGBA', (60, 270), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    ink, body, hi = (40, 52, 44, 255), (62, 85, 70, 255), (98, 124, 104, 255)
+    d.rounded_rectangle((14, 250, 46, 268), 5, fill=body, outline=ink, width=3)     # основание
+    d.rectangle((25, 60, 35, 252), fill=body, outline=ink, width=3)                  # столб
+    d.line((28, 64, 28, 248), fill=hi, width=2)
+    d.polygon([(12, 22), (48, 22), (42, 56), (18, 56)], fill=(255, 226, 150, 255), outline=ink)  # стекло
+    d.line((30, 24, 30, 54), fill=ink, width=2)
+    d.polygon([(6, 24), (30, 4), (54, 24)], fill=body, outline=ink)                  # крышка
+    d.rectangle((16, 56, 44, 64), fill=body, outline=ink, width=3)
+    return im
 
 
 def city():
@@ -55,8 +70,25 @@ def city():
     for x in range(0, W, 90):                                       # швы плитки
         d.line((x, y0 + 4, x, H - 10), fill=(206, 197, 177, 255), width=2)
     d.rectangle((0, H - 10, W, H), fill=(173, 162, 144, 255))      # бордюр
+    def kit(n, k):
+        im = np.array(Image.open(f'public/art/kit/{n}.webp').convert('RGBA')).astype(np.int16)
+        ds = np.clip(np.minimum(im[..., 0], im[..., 2]) - im[..., 1], 0, None)   # пурпурная кайма по краю
+        im[..., 0] -= ds
+        im[..., 2] -= ds
+        im = Image.fromarray(np.clip(im, 0, 255).astype(np.uint8), 'RGBA')
+        return im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS)
+    trees = [kit(n, 1.8) for n in ('tree_dark', 'tree_light', 'tree_dark2', 'pine2')]
+    bushes = [kit(n, 1.3) for n in ('shrubs', 'shrubs2')]
+    lamp = street_lamp()
     x = GAP // 2
-    for h in hs:
+    for i, h in enumerate(hs):
+        # в промежутке перед домом: дерево на газоне, куст у тротуара, фонарь на тротуаре
+        gx = x - GAP
+        t = trees[i % len(trees)]
+        tile.alpha_composite(t, ((gx + 40) % W, g0 + LAWN // 2 - t.height + 14))
+        b = bushes[i % 2]
+        tile.alpha_composite(b, ((gx + 120) % W, y0 - b.height + 26))
+        tile.alpha_composite(lamp, ((gx + 250) % W, H - 14 - lamp.height))
         tile.alpha_composite(h, (x, top - h.height))   # низ дома на SINK px ниже края тротуара
         x += h.width + GAP
     tile.save('public/art/hero-city.webp', 'WEBP', quality=88, method=6)
