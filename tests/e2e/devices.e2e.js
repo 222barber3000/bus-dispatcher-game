@@ -68,10 +68,14 @@ test('самый тяжёлый уровень (ночь, дождь, четыр
   const errors = await openGame(page, { garage: { buses: ['city', 'long', 'dd', 'van'] } });
   await startLevel(page, 10);
   const before = await gameState(page);
+  // gameState показывает только тот автобус, чей ход был последним, — он может ещё стоять в очереди на въезде.
+  // Поэтому смотрим на все сразу: выехал тот, кто уже не на въезде или пошёл на следующий рейс (номер больше 4)
+  const left = () => page.evaluate(() => window.__game.busStates().filter(s => s.g.bus.node !== 'IN' || s.g.bus.no > 4).length);
   await drive(page, 12_000);
+  for (let i = 0; i < 6 && await left() < 4; i++) await drive(page, 3_000);
   const after = await gameState(page);
   expect(after.status).toBe('play');
   expect(after.timeLeft).toBeLessThan(before.timeLeft);
-  expect([after.node, Math.round(after.dist)]).not.toEqual([before.node, Math.round(before.dist)]);
+  expect(await left(), 'выехали все четыре автобуса').toBe(4);
   expect(errors).toEqual([]);
 });
