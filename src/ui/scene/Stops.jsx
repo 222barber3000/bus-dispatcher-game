@@ -74,7 +74,7 @@ export default function Stops({ g }) {
         </>
       ) : null}
       <div style={{ position: "absolute", left: `${str(g?.nameAX)}px`, top: `${str(g?.nameAY)}px`, height: "16px", opacity: g?.nameShow, transition: "opacity .2s", zIndex: "5", display: "flex", alignItems: "center", gap: "6px", padding: "0 7px", borderRadius: "5px", background: "#fff", boxShadow: "0 1px 3px rgba(30,45,25,.35)" }}>
-        <div style={{ font: "800 7.2px/1 Onest", color: "#1b241d", letterSpacing: ".04em" }}>
+        <div className="stop-name" style={{ font: "800 7.2px/1 Onest", color: "#1b241d", letterSpacing: ".04em" }}>
           {show(g?.nameALabel)}
         </div>
         <StopCount chips={g?.chipsA} n={g?.waitA} />
@@ -97,7 +97,7 @@ export default function Stops({ g }) {
         </Fragment>
       ))}
       <div style={{ position: "absolute", left: `${str(g?.nameBX)}px`, top: `${str(g?.nameBY)}px`, height: "16px", opacity: g?.nameShow, transition: "opacity .2s", zIndex: "5", display: "flex", alignItems: "center", gap: "6px", padding: "0 7px", borderRadius: "5px", background: "#fff", boxShadow: "0 1px 3px rgba(30,45,25,.35)" }}>
-        <div style={{ font: "800 7.2px/1 Onest", color: "#1b241d", letterSpacing: ".04em" }}>
+        <div className="stop-name" style={{ font: "800 7.2px/1 Onest", color: "#1b241d", letterSpacing: ".04em" }}>
           {show(g?.nameBLabel)}
         </div>
         <StopCount chips={g?.chipsB} n={g?.waitB} />
@@ -120,7 +120,7 @@ export default function Stops({ g }) {
         </Fragment>
       ))}
       <div style={{ position: "absolute", left: `${str(g?.nameCX)}px`, top: `${str(g?.nameCY)}px`, height: "16px", opacity: g?.nameCShow, transition: "opacity .2s", zIndex: "5", display: "flex", alignItems: "center", gap: "6px", padding: "0 7px", borderRadius: "5px", background: "#fff", boxShadow: "0 1px 3px rgba(30,45,25,.35)" }}>
-        <div style={{ font: "800 7.2px/1 Onest", color: "#1b241d", letterSpacing: ".04em" }}>
+        <div className="stop-name" style={{ font: "800 7.2px/1 Onest", color: "#1b241d", letterSpacing: ".04em" }}>
           {show(g?.nameCLabel)}
         </div>
         <StopCount chips={g?.chipsC} n={g?.waitC} />

@@ -66,14 +66,14 @@ export default function LevelMenu({ g }) {
                         {lv?.locked ? <LockIcon size={13} color="#b0aa9c" /> : show(lv?.badge)}
                       </div>
                     </div>
-                    <div style={{ font: "800 9.6px/1.15 Onest", color: "#1b241d" }}>
+                    <div style={{ font: "800 11.2px/1.15 Onest", color: "#1b241d" }}>
                       {show(lv?.name)}
                     </div>
-                    <div style={{ font: "700 8px/1 Onest", color: "#8b8677" }}>
+                    <div style={{ font: "700 9.6px/1 Onest", color: "#7a7567" }}>
                       {show(lv?.goalLabel)}
                     </div>
                     {lv?.busesLabel && !lv?.locked ? (
-                      <div data-level-buses={lv?.n} style={{ font: "700 8px/1 Onest", color: "#3f6f4c" }}>
+                      <div data-level-buses={lv?.n} style={{ font: "700 9.6px/1 Onest", color: "#3f6f4c" }}>
                         {show(lv.busesLabel)}
                       </div>
                     ) : null}
