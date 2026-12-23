@@ -126,7 +126,7 @@ export default class GameLogic extends Logic {
   stopClock() { clearInterval(this.clock); this.clock = null; }
   clockTick() {
     const g0 = this.state.g;
-    if (!g0 || g0.status !== 'play' || this.paused(g0)) return;
+    if (!g0 || g0.status !== 'play' || this.paused(g0) || this.lessonHold(g0)) return;
     if (this._clkRun !== g0.runId) { this._clkRun = g0.runId; this._clkMs = 0; }
     this._clkMs += 250;
     if (this._clkMs < 1000) return;
