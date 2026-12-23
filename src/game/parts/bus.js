@@ -254,7 +254,7 @@ export default {
       if (node === 'OUT') {
         // высадка на конечной: без цветных конечных — все в тоннель; с ними — только пассажиры цветов
         // этой конечной, остальные остаются в автобусе и едут на второй круг (см. colors.js).
-        // Пассажиры «на полосе» цветного кузова выходят на любой конечной.
+        // Пассажиры добавленных цветов («Цветной кузов») выходят на любой конечной.
         const term = terminalOfRoute(this.curMap, g.route);
         const un = terminalsOf(this.curMap).length ? unloadAt(this.curMap, term, g.cargo, this.busCols.slice(1)) : { n: load, stay: {} };
         const off = Math.min(load, un.n), stay = load - off;
