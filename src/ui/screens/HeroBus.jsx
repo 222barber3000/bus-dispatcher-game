@@ -13,6 +13,7 @@ const WHEELS = [[wheelRear, 90, 252, 52, 67], [wheelFront, 406, 265, 58, 72]];
 export default function HeroBus() {
   return (
     <div className="hero-scene">
+      <div className="hero-layer hero-clouds" style={{ backgroundImage: "url(art/hero-clouds.webp)" }} />
       <div className="hero-layer hero-city" style={{ backgroundImage: "url(art/hero-city.webp)" }} />
       <div className="hero-road"><div className="hero-dash" /></div>
       <div className="hero-bus">
