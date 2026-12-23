@@ -7,21 +7,22 @@ import { bandClip } from '../game/colors.js';
 export default function Hud({ g }) {
   return (
     <>
-      <div style={{ position: "absolute", left: "14px", top: "10px", zIndex: "8", transform: `scale(${str(g?.hudScale)})`, transformOrigin: "top left", background: "rgba(255,255,255,.96)", borderRadius: "12px", padding: "6px 10px", display: "flex", alignItems: "center", gap: "9px", boxShadow: "0 4px 10px rgba(20,30,20,.18)" }}>
+      {/* --hud: на телефоне панель крупнее (stage.css); пока сверху висит подсказка — обычная и без полоски, чтобы встать рядом */}
+      <div data-hud="1" className={g?.hudTight ? "hud-tight" : undefined} style={{ position: "absolute", left: "14px", top: "10px", zIndex: "8", transform: `scale(calc(${str(g?.hudScale)} * var(--hud, 1)))`, transformOrigin: "top left", background: "rgba(255,255,255,.96)", borderRadius: "12px", padding: "6px 10px", display: "flex", alignItems: "center", gap: "9px", boxShadow: "0 4px 10px rgba(20,30,20,.18)" }}>
         <div style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
-          <div style={{ font: "800 5.6px/1 Onest", color: "#9aa0a6", letterSpacing: ".12em" }}>
+          <div style={{ font: "800 7px/1 Onest", color: "#7d848a", letterSpacing: ".04em" }}>
             {show(g?.taskLabel)}
           </div>
           <div style={{ font: "800 11px/1 Unbounded", color: "#1b241d" }}>
             {show(g?.delivered)} / {show(g?.goal)} пас.
           </div>
         </div>
-        <div style={{ width: "34px", height: "5px", borderRadius: "3px", background: "#e8eae6" }}>
+        <div className="hud-bar" style={{ width: "34px", height: "5px", borderRadius: "3px", background: "#e8eae6" }}>
           <div style={{ height: "5px", borderRadius: "3px", background: "#3f9b5c", transition: "width .4s", width: g?.pct }}></div>
         </div>
         <div style={{ width: "1px", height: "20px", background: "#e4e8e0" }}></div>
         <div style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
-          <div style={{ font: "800 5.6px/1 Onest", color: "#9aa0a6", letterSpacing: ".12em" }}>
+          <div style={{ font: "800 7px/1 Onest", color: "#7d848a", letterSpacing: ".04em" }}>
             ВРЕМЯ
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: "4px" }}>
@@ -33,7 +34,7 @@ export default function Hud({ g }) {
         </div>
         <div style={{ width: "1px", height: "20px", background: "#e4e8e0" }}></div>
         <div style={{ display: "flex", flexDirection: "column", gap: "2px", position: "relative" }}>
-          <div style={{ font: "800 5.6px/1 Onest", color: "#9aa0a6", letterSpacing: ".12em" }}>
+          <div style={{ font: "800 7px/1 Onest", color: "#7d848a", letterSpacing: ".04em" }}>
             МОНЕТЫ
           </div>
           <div data-hud-coins="1" className="hud-coins" style={{ display: "flex", alignItems: "center", gap: "4px" }}>
@@ -50,7 +51,7 @@ export default function Hud({ g }) {
           <>
             <div style={{ width: "1px", height: "20px", background: "#e4e8e0" }}></div>
             <div style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
-              <div style={{ font: "800 5.6px/1 Onest", color: "#9aa0a6", letterSpacing: ".12em" }}>
+              <div style={{ font: "800 7px/1 Onest", color: "#7d848a", letterSpacing: ".04em" }}>
                 СЛЕДУЮЩИЙ
               </div>
               <div style={{ display: "flex", alignItems: "center", gap: "4px", height: "11px" }}>

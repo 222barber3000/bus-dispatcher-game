@@ -79,8 +79,8 @@ export default {
     // с Центра — только на красную и жёлтую.
     colors: { a: ['green', 'red'], c: ['yellow', 'red'], b: ['blue', 'yellow'] },
     terminals: [
-      { id: 'north', colors: ['green'], routes: ['upN'], sign: [640, 24], arrow: 'up' },
-      { id: 'top', colors: ['red'], routes: ['upU', 'midU', 'downU'], sign: [811, 60], arrow: 'up' },
+      { id: 'north', colors: ['green'], routes: ['upN'], sign: [538, 24], arrow: 'up' },
+      { id: 'top', colors: ['red'], routes: ['upU', 'midU', 'downU'], sign: [811, 64], arrow: 'up' },
       { id: 'right', colors: ['yellow'], routes: ['up', 'mid', 'down'], sign: [811, 150], arrow: 'right' },
       { id: 'south', colors: ['blue'], routes: ['downS'], sign: [640, 368], arrow: 'down' },
     ],

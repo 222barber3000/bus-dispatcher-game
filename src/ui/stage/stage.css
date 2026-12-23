@@ -6,6 +6,13 @@
 .stage-box { position: relative; flex: none; }
 .stage-scene { position: absolute; left: 0; top: 0; width: 844px; height: 390px; transform-origin: 0 0; overflow: hidden; }
 
+/* Телефон: сцена меньше своих 844×390, поэтому панель уровня и таблички остановок делаем крупнее,
+   иначе подписи на них мельче 5 точек. На планшете и компьютере сцена и так больше. */
+.scene-small { --hud: 1.15; }
+.hud-tight { --hud: 1; }
+.hud-tight .hud-bar { display: none; }
+.scene-small .stop-name { font-size: 8.4px !important; }
+
 /* Большой экран с мышью (ПК, ноутбук): небольшой отступ от краёв, скругление и тень,
    чтобы игра смотрелась аккуратной карточкой. На телефоне и планшете — во весь экран. */
 @media (hover: hover) and (pointer: fine) and (min-width: 1000px) and (min-height: 560px) {
@@ -13,7 +20,7 @@
   .stage-scene { border-radius: calc(22px / var(--s, 1)); box-shadow: 0 14px 38px rgba(0,0,0,.18); }
 }
 
-/* Экран «Поверните телефон»: только для сенсорных экранов в вертикальном положении. */
+/* Экран «Поверните экран»: только для сенсорных экранов в вертикальном положении. */
 .rotate-hint { display: none; }
 @media (orientation: portrait) and (pointer: coarse) {
   .rotate-hint { position: fixed; inset: 0; z-index: 2000; display: flex; flex-direction: column; align-items: center; justify-content: center;

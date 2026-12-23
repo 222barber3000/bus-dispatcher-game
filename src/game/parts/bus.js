@@ -3,6 +3,9 @@
 import { busColorsOf, unloadAt, hexOf, terminalOfRoute, terminalsOf } from '../colors.js';
 import { BUS_ART, VIS } from '../busArt.js';
 
+// Полоса автобуса и длины пути по точкам маршрута. Маршруты карты не меняются, а спрашивают их тысячи раз
+// в секунду (опасные стрелки, машины, автобусы), поэтому считаем один раз и храним, пока жив сам маршрут.
+const LANES = new WeakMap(), CUM = new WeakMap();
 
 export default {
   // где нарисовать автобус сейчас: в движении — по времени от начала отрезка, стоя — в своей точке
@@ -26,9 +29,14 @@ export default {
     }, ms);
     this.timer = id;
   },
+  // длина пути до каждой точки маршрута; считается один раз на маршрут (см. lanePts)
   cum(dir) {
-    const pts = this.lanePts ? this.lanePts(dir) : this.ROUTES[dir], out = [0];
+    const pts = this.lanePts ? this.lanePts(dir) : this.ROUTES[dir];
+    let out = CUM.get(pts);
+    if (out) return out;
+    out = [0];
     for (let i = 1; i < pts.length; i++) out.push(out[i - 1] + Math.hypot(pts[i][0] - pts[i-1][0], pts[i][1] - pts[i-1][1]));
+    CUM.set(pts, out);
     return out;
   },
   pointAt(dir, dist) {
@@ -287,7 +295,9 @@ export default {
   lanePts(dir) {
     const m = this.curMap, baked = m['lane' + dir.charAt(0).toUpperCase() + dir.slice(1)];
     if (baked) return baked;
-    const pts = this.ROUTES[dir], out = [];
+    const pts = this.ROUTES[dir], ready = LANES.get(pts);
+    if (ready) return ready;
+    const out = [];
     for (let i = 0; i < pts.length; i++) {
       const a = pts[Math.max(0, i - 1)], c = pts[Math.min(pts.length - 1, i + 1)];
       const dx = c[0] - a[0], dy = c[1] - a[1], len = Math.hypot(dx, dy) || 1;
@@ -300,6 +310,7 @@ export default {
       const off = this.LANE * k;
       out.push([pts[i][0] - dy / len * off, pts[i][1] + dx / len * off]);
     }
+    LANES.set(pts, out);
     return out;
   },
   pathStr(dir) { return this.lanePts(dir).map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' '); },

@@ -3,12 +3,15 @@ import { show, each } from '../helpers.js';
 import { Stars, StarIcon, CoinIcon, HomeIcon, LockIcon } from '../icons.jsx';
 
 export default function ResultScreen({ g }) {
+  // много строк (новый автобус, бонусные монеты, ушедшие торопыги): окно шире и плотнее,
+  // чтобы целиком поместиться в высоту сцены, 390 точек
+  const tight = [g?.newBus, g?.bestLine, g?.bonusLine, g?.goneLine, g?.coinsLine].filter(Boolean).length > 2;
   return (
     <>
       {g?.over ? (
         <>
           <div className="ui-dim" style={{ background: "rgba(15,20,16,.74)" }}>
-            <div className="ui-window" style={{ padding: "28px 36px", display: "flex", flexDirection: "column", alignItems: "center", gap: "10px", width: "350px" }}>
+            <div className="ui-window" data-result="1" style={{ padding: tight ? "15px 30px 17px" : "26px 34px", display: "flex", flexDirection: "column", alignItems: "center", gap: tight ? "6px" : "10px", width: tight ? "440px" : "390px" }}>
               <div style={{ font: "800 9.6px/1 ui-monospace,Menlo,monospace", color: "#8b8677", letterSpacing: ".14em" }}>
                 {show(g?.levelKicker)}
               </div>
@@ -34,9 +37,18 @@ export default function ResultScreen({ g }) {
                   {show(g?.bestLine)}
                 </div>
               ) : null}
-              {g?.bonusLine ? (
-                <div style={{ font: "700 9.6px/1.3 Onest", color: "#b07d14", textAlign: "center" }}>
-                  {show(g?.bonusLine)}
+              {g?.bonusLine || g?.goneLine ? (
+                <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: tight ? "4px 16px" : "10px 16px" }}>
+                  {g?.bonusLine ? (
+                    <div style={{ font: "700 9.6px/1.3 Onest", color: "#b07d14", textAlign: "center" }}>
+                      {show(g?.bonusLine)}
+                    </div>
+                  ) : null}
+                  {g?.goneLine ? (
+                    <div style={{ font: "700 9.6px/1.3 Onest", color: "#c0453e", textAlign: "center" }}>
+                      {show(g?.goneLine)}
+                    </div>
+                  ) : null}
                 </div>
               ) : null}
               {g?.newBus ? (
@@ -53,20 +65,15 @@ export default function ResultScreen({ g }) {
                   </div>
                 </div>
               ) : null}
-              {g?.goneLine ? (
-                <div style={{ font: "700 9.6px/1.3 Onest", color: "#c0453e", textAlign: "center" }}>
-                  {show(g?.goneLine)}
-                </div>
-              ) : null}
               {g?.coinsLine ? (
                 <>
-                  <div style={{ display: "flex", alignItems: "center", gap: "6px", font: "800 12px/1 Unbounded", color: "#b07d14" }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: "6px", font: `800 ${tight ? 10 : 12}px/1.25 Unbounded`, color: "#b07d14" }}>
                     <CoinIcon size={16} />
                     {show(g?.coinsLine)}
                   </div>
                 </>
               ) : null}
-              <div style={{ marginTop: "6px", display: "flex", alignItems: "center", gap: "10px" }}>
+              <div style={{ marginTop: tight ? "2px" : "6px", display: "flex", alignItems: "center", gap: "10px" }}>
                 <div className="btn btn-primary" onClick={g?.onReset} style={{ "--d": "5px", padding: "13px 28px", borderRadius: "14px", font: "800 12px/1 Unbounded" }}>
                   {show(g?.overBtn)}
                 </div>

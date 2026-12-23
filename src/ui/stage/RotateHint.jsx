@@ -1,4 +1,4 @@
-// Экран «Поверните телефон»: виден только на сенсорном экране в вертикальном положении
+// Экран «Поверните экран»: виден только на сенсорном экране в вертикальном положении
 // (показ и скрытие целиком в stage.css, без логики игры).
 export default function RotateHint() {
   return (
@@ -7,7 +7,7 @@ export default function RotateHint() {
         <rect x="22" y="8" width="30" height="58" rx="6" fill="#fff" stroke="#1b241d" strokeWidth="4" />
         <rect x="33" y="14" width="8" height="3" rx="1.5" fill="#1b241d" />
       </svg>
-      <div className="rotate-title">Поверните телефон</div>
+      <div className="rotate-title">Поверните экран</div>
       <div className="rotate-text">Игра идёт в горизонтальном положении</div>
     </div>
   );
