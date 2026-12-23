@@ -9,6 +9,7 @@ const KEYS = {
   garage: 'busdisp.garage',
   audio: 'busdisp.audio',
   roads: 'busdisp.roads',
+  worlds: 'busdisp.worlds',
   install: 'busdisp.install',
   level: 'busdisp.level',
   trophies: 'busdisp.trophies',
@@ -104,6 +105,13 @@ export function loadRoads() {
   return out;
 }
 export function saveRoads(all) { write(KEYS.roads, JSON.stringify(all)); }
+
+// Миры, открытые поездкой по дороге (тест-драйвом): список id миров.
+export function loadWorlds() {
+  const saved = readJSON(KEYS.worlds, []);
+  return Array.isArray(saved) ? [...new Set(saved.filter(x => typeof x === 'string'))] : [];
+}
+export function saveWorlds(ids) { write(KEYS.worlds, JSON.stringify(ids)); }
 
 // Зал славы: { got: { [id]: время получения }, seen: [id, ...] — уже показаны в Зале славы,
 // stats: счётчики (см. TROPHY_STATS в game/trophies.js) }. Неизвестные и испорченные значения отбрасываются.
