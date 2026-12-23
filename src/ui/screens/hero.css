@@ -1,11 +1,11 @@
 /* Заставка: автобус едет по городу (HeroBus.jsx). */
 /* Скорость дороги 110 px/с: колёса (радиус 19 px) делают оборот за 1,1 с, разметка с шагом 48 px проходит за 0,44 с.
    Город едет в 0,18 раза медленнее дороги: так получается глубина. */
-.hero-scene { position: absolute; inset: 0; overflow: hidden; background: linear-gradient(#bde0ef, #dcedf1 60%); }
+.hero-scene { position: absolute; inset: 0; overflow: hidden; background: #a1d8ed; /* цвет неба вверху картинки города */ }
 .hero-scene::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 44px; background: #cfdcc2; }
 .hero-layer { position: absolute; left: 0; will-change: transform; }
-/* город (tools/make-title-city.py): плитка = картинка Gemini + зеркальная копия, 2986×640 → на экране 933×200 */
-.hero-city { bottom: 104px; height: 200px; width: calc(100% + 933px); background-repeat: repeat-x; background-size: 933px 200px; /* картинка — в HeroBus.jsx (путь от страницы) */ animation: hero-scroll-city 47s linear infinite; }
+/* город (tools/make-title-city.py): плитка = картинка Gemini + зеркальная копия, 2986×605 → на экране 987×200 */
+.hero-city { bottom: 104px; height: 200px; width: calc(100% + 987px); background-repeat: repeat-x; background-size: 987px 200px; /* картинка — в HeroBus.jsx (путь от страницы) */ animation: hero-scroll-city 50s linear infinite; }
 .hero-road { position: absolute; left: 0; right: 0; bottom: 44px; height: 64px; background: #4f5850; box-shadow: inset 0 4px 0 #eef2e6, inset 0 -3px 0 rgba(0,0,0,.12); overflow: hidden; }
 .hero-dash { position: absolute; left: 0; top: 34px; height: 4px; width: calc(100% + 48px); background: repeating-linear-gradient(90deg, #f3d27a 0 26px, transparent 26px 48px); animation: hero-scroll-dash .436s linear infinite; will-change: transform; }
 .hero-bus { position: absolute; left: 66px; bottom: 58px; width: 280px; animation: hero-drive-in 1.3s cubic-bezier(.2,.7,.3,1) both; }
@@ -16,7 +16,7 @@
 .hero-wheel { position: absolute; }
 .hero-wheel img { display: block; transform: scaleX(var(--sx)); animation: hero-wheel 1.1s linear infinite; }
 
-@keyframes hero-scroll-city { to { transform: translateX(-933px); } }
+@keyframes hero-scroll-city { to { transform: translateX(-987px); } }
 @keyframes hero-scroll-dash { to { transform: translateX(-48px); } }
 @keyframes hero-drive-in { from { transform: translateX(-380px); } to { transform: translateX(0); } }
 @keyframes hero-ride { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1.5px); } }
