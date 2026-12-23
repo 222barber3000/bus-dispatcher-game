@@ -5,18 +5,23 @@
 asphalt.webp и paving.webp (tools/make-road.py), траву делаем прозрачной (под ней трава карты),
 ставим павильон public/art/kit/shelter.webp (tools/make-plants.py) за платформой.
 busstop_r — зеркальная копия (лестница справа), busstop_v — повёрнутая (дорога справа),
-у неё тот же павильон лицом к нам, поменьше, слева от платформы (см. vertical()).
+у неё павильон, повёрнутый вдоль дороги, art-src/shelter-v.png (см. vertical()).
 
 Запуск: python3 tools/make-busstop.py (после make-road.py и make-plants.py)
 """
 from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
+import importlib.util
+
+_spec = importlib.util.spec_from_file_location('buses', 'tools/make-buses.py')
+buses = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(buses)
 
 KIT, SRC, S = Path('public/art/kit'), Path('art-src/busstop/busstop.webp'), 3   # S — во сколько раз крупнее показа
 W, H = 177, 65.5                     # размер на сцене (STAMPS.busstop)
 SHELTER_W = 46                       # павильон длиной с автобус (docs/style.md)
-SHELTER_V = 36                       # он же у вертикальной остановки: слева от платформы 34 px травы
+SHELTER_V = 36                       # ширина павильона у вертикальной остановки: слева от платформы 34 px травы
 CURB, LINE = (220, 209, 190, 255), (242, 193, 78, 255)
 
 
@@ -78,13 +83,16 @@ def load(name, w):
 
 
 def vertical():
-    """Остановка вдоль вертикальной дороги. Неподвижные предметы не поворачиваем (docs/style.md),
-    поэтому павильон тот же, что у горизонтальных, лицом к нам, только уже: слева от платформы
-    места меньше, павильон на 10 px заходит на платформу, чтобы стоял на ней, а не в траве."""
+    """Остановка вдоль вертикальной дороги: павильон Gemini art-src/shelter-v.png (длинной стороной вдоль
+    дороги, открыт вправо, со своей плиткой, лавочкой и знаком) стоит на траве слева от платформы,
+    своей плиткой вплотную к ней."""
     img = build(shelter=False).transpose(Image.ROTATE_270)
-    shel = load('shelter.webp', SHELTER_V)
+    shel = buses.cutout('art-src/shelter-v.png')
+    k = SHELTER_V * S / shel.width
+    shel = shel.resize((round(shel.width * k), round(shel.height * k)), Image.LANCZOS)
     x = round((H - PLAT[3]) * S) - 2            # левый край платформы после поворота
-    img.alpha_composite(shel, (x + 10 * S - shel.width, img.height // 2 - shel.height // 2))
+    pad = round(shel.height * 0.41)             # плитка — нижние 59 % картинки, выше нависает крыша
+    img.alpha_composite(shel, (x + 2 * S - shel.width, img.height // 2 - (shel.height + pad) // 2))
     return img
 
 
