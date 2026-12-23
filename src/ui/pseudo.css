@@ -38,6 +38,9 @@
 .btn-dark-off { --face:#1f2a22; --hover:#1f2a22; --edge:#111813; --line:#1f2a22; --ink:#5f7367; cursor:default; }
 .btn-dark-off:active { transform:none; box-shadow:0 var(--d) 0 var(--edge); }
 
+/* клавиатура: рамка видна только при переходе по Tab, мышь и палец её не вызывают */
+:focus-visible { outline:3px solid #2f9bab; outline-offset:2px; }
+
 /* пауза: все анимации на сцене уровня замирают там, где были (см. pauseVals в parts/menus.js) */
 .scene-frozen *, .scene-frozen *::before, .scene-frozen *::after { animation-play-state: paused !important; }
 
@@ -51,9 +54,10 @@
 .ui-screen { position:absolute; inset:0; background:#f7f3e8; box-sizing:border-box; }
 @keyframes ui-pop { from { transform:scale(.9); opacity:0; } }
 @keyframes ui-fade { from { opacity:0; } }
-/* окно паузы лежит внутри замороженной сцены — его появление замораживать нельзя */
-.scene-frozen .ui-dim, .scene-frozen .ui-window, .scene-frozen .ui-screen,
-.scene-frozen .star-pop, .scene-frozen .star-pop::after { animation-play-state:running !important; }
+/* окна, экраны меню и плашка достижения лежат внутри замороженной сцены — их замораживать нельзя */
+.scene-frozen :is(.ui-dim, .ui-screen, [data-drive], [data-trophy-toast], .ih-back),
+.scene-frozen :is(.ui-dim, .ui-screen, [data-drive], [data-trophy-toast], .ih-back) *,
+.scene-frozen :is(.ui-dim, .ui-screen, [data-drive]) *::before, .scene-frozen :is(.ui-dim, .ui-screen, [data-drive]) *::after { animation-play-state:running !important; }
 @media (prefers-reduced-motion: reduce) { .ui-dim, .ui-window { animation:none; } }
 
 /* Живость: летящие в счётчик монеты (ui/scene/CoinFlight.jsx) и «подпрыгивание» счётчика */

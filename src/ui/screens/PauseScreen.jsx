@@ -1,6 +1,6 @@
 // Пауза посреди уровня: время, автобус, машины и пешеходы стоят, пока игрок не нажмёт «Продолжить».
 // Открывается кнопкой «Пауза» на панели, клавишами Пробел / P / Esc и сама, если свернуть вкладку.
-import { show } from '../helpers.js';
+import { show, press } from '../helpers.js';
 import { PlayIcon, RestartIcon, HomeIcon } from '../icons.jsx';
 
 export default function PauseScreen({ g }) {
@@ -17,16 +17,16 @@ export default function PauseScreen({ g }) {
         <div style={{ font: "600 10.4px/1.4 Onest", color: "#6b675c", textAlign: "center" }}>
           {show(g?.pauseLine)}
         </div>
-        <div className="btn btn-primary" data-resume="1" onClick={g?.onResume} style={{ "--d": "5px", marginTop: "6px", padding: "13px 30px", borderRadius: "14px", font: "800 12px/1 Unbounded" }}>
+        <div className="btn btn-primary" data-resume="1" {...press(g?.onResume)} style={{ "--d": "5px", marginTop: "6px", padding: "13px 30px", borderRadius: "14px", font: "800 12px/1 Unbounded" }}>
           <PlayIcon size={15} />
           ПРОДОЛЖИТЬ
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-          <div className="btn btn-light" onClick={g?.onRestart} style={{ padding: "11px 16px", borderRadius: "14px", font: "800 9.6px/1 Onest" }}>
+          <div className="btn btn-light" {...press(g?.onRestart)} style={{ padding: "11px 16px", borderRadius: "14px", font: "800 9.6px/1 Onest" }}>
             <RestartIcon size={15} />
             ЗАНОВО
           </div>
-          <div className="btn btn-light" onClick={g?.onExit} style={{ padding: "11px 16px", borderRadius: "14px", font: "800 9.6px/1 Onest" }}>
+          <div className="btn btn-light" {...press(g?.onExit)} style={{ padding: "11px 16px", borderRadius: "14px", font: "800 9.6px/1 Onest" }}>
             <HomeIcon size={15} />
             В МЕНЮ
           </div>

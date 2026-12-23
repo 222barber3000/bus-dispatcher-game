@@ -1,5 +1,5 @@
 // Итоги уровня: победа или поражение, звёзды, рекорд.
-import { show, each } from '../helpers.js';
+import { show, each, press } from '../helpers.js';
 import { Stars, StarIcon, CoinIcon, HomeIcon, LockIcon } from '../icons.jsx';
 
 export default function ResultScreen({ g }) {
@@ -74,10 +74,10 @@ export default function ResultScreen({ g }) {
                 </>
               ) : null}
               <div style={{ marginTop: tight ? "2px" : "6px", display: "flex", alignItems: "center", gap: "10px" }}>
-                <div className="btn btn-primary" onClick={g?.onReset} style={{ "--d": "5px", padding: "13px 28px", borderRadius: "14px", font: "800 12px/1 Unbounded" }}>
+                <div className="btn btn-primary" {...press(g?.onReset)} style={{ "--d": "5px", padding: "13px 28px", borderRadius: "14px", font: "800 12px/1 Unbounded" }}>
                   {show(g?.overBtn)}
                 </div>
-                <div className="btn btn-light" onClick={g?.onExit} style={{ padding: "13px 18px", borderRadius: "14px", font: "800 9.6px/1 Onest" }}>
+                <div className="btn btn-light" {...press(g?.onExit)} style={{ padding: "13px 18px", borderRadius: "14px", font: "800 9.6px/1 Onest" }}>
                   <HomeIcon size={16} />
                   В МЕНЮ
                 </div>

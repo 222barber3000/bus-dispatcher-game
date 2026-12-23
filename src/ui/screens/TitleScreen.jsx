@@ -1,6 +1,6 @@
 // Заставка с автобусом и кнопками «Играть», «Гараж», «Настройки».
-import { show } from '../helpers.js';
-import { BusIcon, GearIcon, TrophyIcon } from '../icons.jsx';
+import { show, press, covered } from '../helpers.js';
+import { BusIcon, RoutesIcon, GearIcon, TrophyIcon } from '../icons.jsx';
 import VolumeControl from '../VolumeControl.jsx';
 import HeroBus from './HeroBus.jsx';
 import FullscreenButton from '../stage/FullscreenButton.jsx';
@@ -10,7 +10,7 @@ export default function TitleScreen({ g }) {
     <>
       {g?.titleOpen ? (
         <>
-          <div className="ui-screen" style={{ zIndex: "10", display: "flex" }}>
+          <div className="ui-screen" {...covered(g?.garageOpen || g?.hallOpen)} style={{ zIndex: "10", display: "flex" }}>
             <div style={{ flex: "1", padding: "26px 28px", display: "flex", flexDirection: "column", justifyContent: "center", gap: "14px" }}>
               <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
                 <div style={{ width: "9px", height: "9px", borderRadius: "50%", background: "#e8a33d" }}></div>
@@ -25,15 +25,24 @@ export default function TitleScreen({ g }) {
                 Ты диспетчер автопарка. На стоп-линии выбери стрелкой, куда свернёт микроавтобус, забери пассажиров и увези их в туннель.
               </div>
               <div style={{ display: "flex", flexDirection: "column", gap: "9px", width: "350px", marginTop: "4px" }}>
-                <div className="btn btn-primary" onClick={g?.onPlay} style={{ "--d": "5px", height: "50px", borderRadius: "16px", font: "800 16.8px/1 Unbounded" }}>
-                  ИГРАТЬ
+                {/* уровень не закончен — сначала предлагаем вернуться в него */}
+                <div style={{ display: "flex", gap: "9px" }}>
+                  <div className="btn btn-primary" {...press(g?.runGoesOn ? g?.onContinue : g?.onPlay)} style={{ "--d": "5px", flex: "1", height: "50px", borderRadius: "16px", font: "800 16.8px/1 Unbounded" }}>
+                    {g?.runGoesOn ? 'ПРОДОЛЖИТЬ' : 'ИГРАТЬ'}
+                  </div>
+                  {g?.runGoesOn ? (
+                    <div className="btn btn-cream" {...press(g?.onMenu)} style={{ "--d": "5px", padding: "0 16px", height: "50px", borderRadius: "16px", font: "800 10.4px/1 Onest" }}>
+                      <RoutesIcon size={17} />
+                      МАРШРУТЫ
+                    </div>
+                  ) : null}
                 </div>
                 <div style={{ display: "flex", gap: "9px" }}>
-                  <div className="btn btn-cream" onClick={g?.onGarage} style={{ flex: "1", height: "40px", borderRadius: "13px", font: "800 10.4px/1 Onest" }}>
+                  <div className="btn btn-cream" {...press(g?.onGarage)} style={{ flex: "1", height: "40px", borderRadius: "13px", font: "800 10.4px/1 Onest" }}>
                     <BusIcon size={17} />
                     ГАРАЖ
                   </div>
-                  <div className="btn btn-cream" data-hall-btn="1" onClick={g?.onHall} style={{ flex: "1.1", height: "40px", borderRadius: "13px", font: "800 10.4px/1 Onest", position: "relative" }}>
+                  <div className="btn btn-cream" data-hall-btn="1" {...press(g?.onHall)} style={{ flex: "1.1", height: "40px", borderRadius: "13px", font: "800 10.4px/1 Onest", position: "relative" }}>
                     <TrophyIcon size={17} />
                     ЗАЛ СЛАВЫ
                     {g?.hallNew ? (
@@ -42,13 +51,13 @@ export default function TitleScreen({ g }) {
                       </div>
                     ) : null}
                   </div>
-                  <div className="btn btn-light" onClick={g?.onSettings} style={{ flex: "1", height: "40px", borderRadius: "13px", font: "800 10.4px/1 Onest" }}>
+                  <div className="btn btn-light" {...press(g?.onSettings)} style={{ flex: "1", height: "40px", borderRadius: "13px", font: "800 10.4px/1 Onest" }}>
                     <GearIcon size={17} />
                     НАСТРОЙКИ
                   </div>
                 </div>
                 {g?.adminShow ? (
-                  <div className="hover-6" onClick={g?.onAdmin} style={{ alignSelf: "flex-start", marginTop: "2px", padding: "4px 8px", borderRadius: "7px", background: "rgba(27,36,29,.06)", font: "800 7.2px/1 Onest", color: "#a8a294", letterSpacing: ".14em", cursor: "pointer" }}>
+                  <div className="hover-6" {...press(g?.onAdmin)} style={{ alignSelf: "flex-start", marginTop: "2px", padding: "4px 8px", borderRadius: "7px", background: "rgba(27,36,29,.06)", font: "800 7.2px/1 Onest", color: "#a8a294", letterSpacing: ".14em", cursor: "pointer" }}>
                     ADMIN
                   </div>
                 ) : null}

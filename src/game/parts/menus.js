@@ -39,15 +39,26 @@ export default {
     return {
       pauseOpen: !!g.pauseOpen && g.status === 'play',
       // на паузе замирают все анимации сцены: шаги людей, машины, монета, жители
-      frozen: g.status === 'play' && this.paused(g) && !cover,
+      // (под заставкой и гаражом — только если уровень начат и в него ещё вернутся)
+      frozen: g.status === 'play' && this.paused(g) && (!cover || this.runOn(g)),
       pauseLine: 'Отвезено ' + g.delivered + ' из ' + this.goal + ' пас. · осталось ' + fmt(g.timeLeft),
       onPause: () => this.openPause(),
       onResume: () => this.closePause(),
       onRestart: () => this.restartLevel(),
     };
   },
+  // Esc закрывает то, что открыто поверх остального; true — было что закрыть
+  closeTop() {
+    const g = this.state.g;
+    const close = g.volOpen ? 'closeVolPanel' : g.hallOpen ? 'closeHall' : g.garageOpen ? 'closeGarage' : g.adminOpen ? 'closeAdmin'
+      : g.settingsOpen ? 'closeSettings' : g.worldOpen ? 'closeWorld' : g.menuOpen ? 'closeMenu' : null;
+    if (close) this[close]();
+    return !!close;
+  },
   pauseKey(e) {
-    if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+    // на дороге между мирами свои клавиши (ui/screens/DriveMode.jsx)
+    if (e.code === 'Escape' && this.state.g && !this.state.g.driveOpen && this.closeTop()) { e.preventDefault(); return; }
     const t = e.target && e.target.tagName;
     if (t === 'INPUT' || t === 'TEXTAREA' || t === 'SELECT') return;
     const k = e.code, g = this.state.g;
@@ -118,6 +129,7 @@ export default {
     const g = this.newGame(1);
     g.unlocked = 1;
     g.titleOpen = true;
+    g.started = false;
     g.settingsOpen = false;
     this.setState({ g });
   },
@@ -156,16 +168,31 @@ export default {
     this.startClock();
     this.schedule(700);
   },
+  // заезд начат и не закончен: из меню в него можно вернуться
+  runOn(g) { return !!g.started && g.status === 'play' && !g.crewOpen; },
+  // «ПРОДОЛЖИТЬ» на заставке и нажатие на маршрут «ИДЁТ». Выбрал другую сложность — уровень начнётся заново
+  canContinue(g) { return this.runOn(g) && this.difficulty() === this.curDiff(); },
+  continueRun() {
+    this.setState(s => ({ g: Object.assign({}, s.g, { titleOpen: false, menuOpen: false, fromTitle: false }) }), () => { if (!this.paused()) this.resume(); });
+  },
+  // «В МЕНЮ»: посреди уровня заезд ждёт на паузе, после победы игра стоит на следующем уровне
   exitToTitle() {
     this.stopClock();
+    if (this.runOn(this.state.g)) {
+      clearTimeout(this.timer); this.timer = null;
+      this.setState(s => ({ g: Object.assign({}, s.g, { titleOpen: true, menuOpen: false, settingsOpen: false, pauseOpen: false, volOpen: null, fromTitle: false, fromTitleS: false }) }));
+      return;
+    }
     this.stopT('boardTimer'); this.boardTimer = null;
     this.stopT('moveTimer'); this.moveTimer = null;
     clearTimeout(this.arriveTimer); this.stopT('crashTimer');
     clearTimeout(this.timer); this.timer = null;
     const cur = this.state.g;
-    const g = this.newGame(cur.level || 1);
-    g.unlocked = this.reached(cur.unlocked, cur.level || 1, cur.status === 'win');
+    const lv = cur.level || 1, win = cur.status === 'win';
+    const g = this.newGame(win ? lv + 1 : lv);
+    g.unlocked = this.reached(cur.unlocked, lv, win);
     g.titleOpen = true;
+    g.started = false;
     g.menuOpen = false;
     this.setState({ g });
   },

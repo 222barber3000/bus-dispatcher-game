@@ -3,7 +3,7 @@
 // Нажатие на открытый мир — его маршруты. Внизу — следующая дорога: что она даёт и кнопка.
 // Миры и дороги описаны в src/game/worlds.js, значения готовит src/game/parts/world.js.
 import { BackIcon, Stars, LockIcon, PlayIcon, CheckIcon } from '../icons.jsx';
-import { show, each } from '../helpers.js';
+import { show, each, press, covered } from '../helpers.js';
 import SideBus from '../SideBus.jsx';
 
 // плавная дуга между двумя точками
@@ -18,7 +18,7 @@ export default function WorldMap({ g }) {
   if (!g?.worldOpen) return null;
   const nx = g.worldNext;
   return (
-    <div data-world="1" className="ui-screen" style={{ zIndex: "13", overflow: "hidden" }}>
+    <div data-world="1" className="ui-screen" {...covered(g.driveOpen)} style={{ zIndex: "13", overflow: "hidden" }}>
       <svg width="844" height="390" viewBox="0 0 844 390" style={{ position: "absolute", inset: "0" }} aria-hidden="true">
         <defs>
           <pattern id="wmdots" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.3" fill="#e4dfd0" /></pattern>
@@ -35,7 +35,7 @@ export default function WorldMap({ g }) {
         const [x, y] = mid(r.from, r.to);
         const bg = r.done ? "#3f9b5c" : r.can ? "#e8a33d" : "#cfc9b8";
         return (
-          <div key={r.id} data-world-dot={r.id} role="button" aria-disabled={!r.can} aria-label={`${r.label}: ${r.title}`} onClick={r.onGo}
+          <div key={r.id} data-world-dot={r.id} aria-disabled={!r.can} aria-label={`${r.label}: ${r.title}`} {...press(r.onGo)}
             style={{ position: "absolute", left: x - 45 + "px", top: y - DOT / 2 + "px", width: "90px", display: "flex", flexDirection: "column", alignItems: "center", gap: "5px", cursor: r.can ? "pointer" : "default" }}>
             <div style={{ width: DOT + "px", height: DOT + "px", boxSizing: "border-box", borderRadius: "50%", background: bg, border: "4px solid #fff", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center",
               boxShadow: r.next && r.can ? "0 0 0 4px rgba(232,163,61,.35), 0 4px 0 4px rgba(0,0,0,.08)" : "0 3px 0 rgba(0,0,0,.12)" }}>
@@ -47,7 +47,7 @@ export default function WorldMap({ g }) {
         );
       })}
       {each(g.worlds).map((w, i) => (
-        <div key={i} data-world-node={i} onClick={w.onEnter} role="button" aria-disabled={!w.open} style={{ cursor: w.open ? "pointer" : "default", position: "absolute", left: w.x - 62 + "px", top: w.y - 40 + "px", width: "124px", display: "flex", flexDirection: "column", alignItems: "center", gap: "5px", opacity: w.soon || !w.open ? 0.8 : 1 }}>
+        <div key={i} data-world-node={i} {...press(w.onEnter)} aria-disabled={!w.open} style={{ cursor: w.open ? "pointer" : "default", position: "absolute", left: w.x - 62 + "px", top: w.y - 40 + "px", width: "124px", display: "flex", flexDirection: "column", alignItems: "center", gap: "5px", opacity: w.soon || !w.open ? 0.8 : 1 }}>
           <div style={{ position: "relative", width: "70px", height: "70px", borderRadius: "50%", background: "#fff", border: `4px solid ${w.color}`, display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 4px 0 rgba(0,0,0,.08)" }}>
             <img src={w.icon} alt="" style={{ width: "52px", filter: w.soon || !w.open ? `grayscale(.7) ${w.filter === 'none' ? '' : w.filter}` : w.filter }} />
             {!w.open ? (
@@ -62,7 +62,7 @@ export default function WorldMap({ g }) {
         </div>
       ))}
       <div style={{ position: "absolute", left: "26px", top: "22px", display: "flex", alignItems: "center", gap: "12px" }}>
-        <div className="btn btn-light btn-sm" onClick={g.onCloseWorld} aria-label="Назад" style={{ width: "34px", height: "34px", borderRadius: "11px" }}><BackIcon size={16} /></div>
+        <div className="btn btn-light btn-sm" {...press(g.onCloseWorld)} aria-label="Назад" style={{ width: "34px", height: "34px", borderRadius: "11px" }}><BackIcon size={16} /></div>
         <div style={{ display: "flex", flexDirection: "column", gap: "3px" }}>
           <div style={{ font: "800 20px/1 Unbounded", color: "#1b241d" }}>Карта мира</div>
           <div style={{ font: "600 9.6px/1 Onest", color: "#a8a294" }}>Проедь дорогу между мирами — откроется следующий. Нажми на открытый мир, чтобы выбрать маршрут</div>
@@ -76,7 +76,7 @@ export default function WorldMap({ g }) {
             </div>
             <div style={{ font: "600 9px/1.3 Onest", color: nx.open ? "#3f9b5c" : "#8b8677" }}>{show(nx.note)}</div>
           </div>
-          <div className={"btn " + (nx.open ? "btn-primary" : "btn-cream")} data-world-go="1" onClick={nx.onGo} style={{ "--d": "4px", width: "144px", flex: "none", whiteSpace: "nowrap", height: "38px", borderRadius: "12px", font: "800 11px/1 Unbounded" }}>{show(nx.btn)}</div>
+          <div className={"btn " + (nx.open ? "btn-primary" : "btn-cream")} data-world-go="1" {...press(nx.onGo)} style={{ "--d": "4px", width: "144px", flex: "none", whiteSpace: "nowrap", height: "38px", borderRadius: "12px", font: "800 11px/1 Unbounded" }}>{show(nx.btn)}</div>
         </div>
       ) : null}
     </div>

@@ -1,6 +1,6 @@
 // Кнопка «ЗВУК» и панель громкости: музыка, звуки, «выключить всё».
 // where — где стоит кнопка ('title', 'hud', 'settings'): панель открыта только у одной.
-import { show } from './helpers.js';
+import { show, press } from './helpers.js';
 
 // динамик со скруглёнными линиями: high — две волны, low — одна, off — крестик
 export function SpeakerIcon({ state, size = 16, color = "#1b241d" }) {
@@ -44,13 +44,13 @@ export default function VolumeControl({ g, where, align = 'right', compact = fal
   return (
     <div style={{ position: "relative" }} onClick={e => e.stopPropagation()}>
       {variant === 'play' ? (
-        <div className="btn btn-primary" data-vol-btn={where} onClick={() => g.onVolToggle(where)} title="Звук (клавиша M)"
+        <div className="btn btn-primary" data-vol-btn={where} {...press(() => g.onVolToggle(where))} title="Звук (клавиша M)"
           aria-label="Звук"
           style={{ width: "46px", height: "46px", borderRadius: "15px", ...(open ? { "--face": "#f0ae48" } : null) }}>
           <SpeakerIcon state={g.volIcon} size={24} color="#22190a" />
         </div>
       ) : (
-        <div className={"btn btn-sm " + (open ? "btn-cream" : "btn-light")} data-vol-btn={where} onClick={() => g.onVolToggle(where)} title="Звук (клавиша M)"
+        <div className={"btn btn-sm " + (open ? "btn-cream" : "btn-light")} data-vol-btn={where} {...(where === 'hud' ? { onClick: () => g.onVolToggle(where) } : press(() => g.onVolToggle(where)))} title="Звук (клавиша M)"
           style={{ flexDirection: compact ? "row" : "column", gap: compact ? "6px" : "3px",
             padding: compact ? "0 12px" : "5px 8px", height: compact ? "34px" : "auto", borderRadius: compact ? "11px" : "12px" }}>
           <SpeakerIcon state={g.volIcon} />
@@ -63,7 +63,7 @@ export default function VolumeControl({ g, where, align = 'right', compact = fal
           <div data-vol-panel={where} style={{ ...panel, [align]: "0" }}>
             <Row label="Музыка" value={g.volMusic} onChange={g.onVolMusic} dim={g.volMuted} />
             <Row label="Звуки" value={g.volSfx} onChange={g.onVolSfx} dim={g.volMuted} />
-            <div className={"btn btn-sm " + (g.volMuted ? "btn-green" : "btn-light")} data-vol-mute="1" onClick={g.onMute}
+            <div className={"btn btn-sm " + (g.volMuted ? "btn-green" : "btn-light")} data-vol-mute="1" {...press(g.onMute)}
               style={{ height: "32px", borderRadius: "10px", font: "800 9.6px/1 Onest" }}>
               {show(g.volMuted ? 'ВКЛЮЧИТЬ ЗВУК' : 'ВЫКЛЮЧИТЬ ВСЁ')}
             </div>

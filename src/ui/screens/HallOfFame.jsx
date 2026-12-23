@@ -1,6 +1,6 @@
 // Зал славы: все достижения, медали и прогресс до платины. Открывается с заставки.
 // Значения — из parts/trophies.js (trophyVals).
-import { show, each } from '../helpers.js';
+import { show, each, press } from '../helpers.js';
 import { BackIcon, CoinIcon, Medal } from '../icons.jsx';
 
 function Card({ t }) {
@@ -50,7 +50,7 @@ export default function HallOfFame({ g }) {
   return (
     <div className="ui-screen" style={{ zIndex: '13', padding: '16px 22px 0', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: '10px' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-        <div className="btn btn-light btn-sm" onClick={g?.onCloseHall} style={{ width: '34px', height: '34px', borderRadius: '11px', font: '800 13px/1 Onest' }} aria-label="Назад">
+        <div className="btn btn-light btn-sm" {...press(g?.onCloseHall)} style={{ width: '34px', height: '34px', borderRadius: '11px', font: '800 13px/1 Onest' }} aria-label="Назад">
           <BackIcon size={16} />
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
