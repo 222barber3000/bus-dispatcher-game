@@ -1,6 +1,6 @@
 // Автобус на заставке едет по городу: дорога, деревья и дома уезжают назад, колёса крутятся.
 // Всё на CSS-анимациях (styles в hero.css), без перерисовок React.
-// Скорости слоёв согласованы: дорога и колёса движутся с одной скоростью, деревья медленнее, дома ещё медленнее.
+// Скорости слоёв согласованы: дорога и колёса движутся с одной скоростью, город за ними (картинка Gemini) — медленнее.
 import wheelRear from '../../art/hero-wheel-rear.webp';
 import wheelFront from '../../art/hero-wheel-front.webp';
 import './hero.css';
@@ -13,8 +13,7 @@ const WHEELS = [[wheelRear, 90, 252, 52, 67], [wheelFront, 406, 265, 58, 72]];
 export default function HeroBus() {
   return (
     <div className="hero-scene">
-      <div className="hero-layer hero-city" />
-      <div className="hero-layer hero-trees" />
+      <div className="hero-layer hero-city" style={{ backgroundImage: "url(art/hero-city.webp)" }} />
       <div className="hero-road"><div className="hero-dash" /></div>
       <div className="hero-bus">
         <img className="hero-puff" src="art/hero-exhaust.png" alt="" />
