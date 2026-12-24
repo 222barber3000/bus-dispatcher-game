@@ -133,7 +133,7 @@
   `make-plants.py` (деревья, кусты, клумбы, дома, лавочка, беседка, фонтан, пруд, павильон),
   `make-lamps.py` (фонари и `src/game/lampArt.js`), `make-busstop.py` (остановки), `night-windows.py` (ночные окна).
   Порядок и правила — в [docs/style.md](docs/style.md).
-- `tests/unit/` — тесты (Vitest; `bot.js` — бот, который проходит уровни), `tests/smoke.mjs` — автопроверка запуска,
+- `tests/unit/` — тесты (Vitest; `bot.js` — бот, который проходит уровни, `human.js` — игрок, который думает и ошибается, для баланса), `tests/smoke.mjs` — автопроверка запуска,
   `tests/e2e/` — браузерные автотесты (Playwright, настройка в `playwright.config.js`).
 
 ## Проверка перед слиянием
