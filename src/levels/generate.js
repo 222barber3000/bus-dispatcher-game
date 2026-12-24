@@ -26,7 +26,7 @@ export const GEN = {
   PRESSURE_MAX: 1.12,     // потолок: дальше уровни не становятся теснее по времени
   // какую долю времени уровня-основы тратит безошибочный бот (см. docs/levels.md). Трудные основы
   // сжимаются меньше: бот должен тратить не больше shareMax времени, человеку нужен запас
-  baseShare: { 3: 0.28, 4: 0.24, 5: 0.36, 6: 0.41, 7: 0.36, 8: 0.46, 9: 0.40, 10: 0.52 },
+  baseShare: { 3: 0.28, 4: 0.29, 5: 0.38, 6: 0.36, 7: 0.33, 8: 0.39, 9: 0.40, 10: 0.45 },
   shareMax: 0.5,
   // больше пассажиров на остановке: +1 за мир, но не больше crowdMax сверху
   crowdMax: 4,
@@ -85,14 +85,17 @@ const clone = o => JSON.parse(JSON.stringify(o));
 const placeOf = n => ({ w: Math.floor((n - 1) / PER_WORLD), slot: (n - 1) % PER_WORLD });
 const themeOf = w => WORLDS[Math.min(w, WORLDS.length - 1)].id;
 
-// карта-основа для уровня n: по трудности места, не та же, что у прошлого уровня
+// карта-основа для уровня n: по трудности места, не та же, что у двух прошлых уровней:
+// иначе знакомая карта возвращается через один уровень, и это скучно
+const bases = [];   // уже выбранные карты по порядку, с 11-го уровня
 export function baseOf(n) {
   if (n <= PER_WORLD) return n;
-  const { slot } = placeOf(n), tier = GEN.tiers[GEN.slots[slot]];
-  const prev = n - 1 > PER_WORLD ? baseOf(n - 1) : null;
-  const r = rng(n * 7919);
-  const pool = tier.filter(b => b !== prev);
-  return pick(r, pool.length ? pool : tier);
+  while (bases.length < n - PER_WORLD) {
+    const k = PER_WORLD + bases.length + 1, prev = bases.slice(-2);
+    const tier = GEN.tiers[GEN.slots[placeOf(k).slot]];
+    bases.push(pick(rng(k * 7919), tier.filter(b => !prev.includes(b))));
+  }
+  return bases[n - PER_WORLD - 1];
 }
 
 // «давление» уровня n: 1 — как на уровне-основе, больше — теснее по времени

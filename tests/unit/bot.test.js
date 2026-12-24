@@ -15,6 +15,7 @@ describe.each(LEVELS.map(l => [l.n, l.name]))('уровень %i (%s) прохо
   it.each([1, 2])('игра %i: победа с запасом времени, без аварий', seed => {
     const r = play(n, seed);
     expect(r.crash, 'авария').toBe(false);
+    expect(r.risky, 'автопилот поехал на красную стрелку').toBe(0);
     expect(r.status, `отвезено ${r.delivered} из ${r.goal}`).toBe('win');
     expect((r.seconds - r.timeLeft) / r.seconds, `боту понадобилось ${r.seconds - r.timeLeft} с из ${r.seconds}`).toBeLessThanOrEqual(MAX_SHARE);
   }, 60_000);

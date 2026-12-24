@@ -74,8 +74,11 @@ function score(G, g, plan) {
   return dropped * 10 + picked;
 }
 
-// опасно ли сейчас сделать это нажатие
+// опасно ли сейчас сделать это нажатие: впереди машина или игрок видит красную стрелку.
+// На уровнях 2–3 стрелка краснеет по своему правилу (map.danger), раньше, чем это становится опасно:
+// без этой проверки супер-режим ехал на красную и отнимал у игрока третью звезду
 function risky(G, g, pick) {
+  if (G.riskyMove(g, pick === 'go' ? undefined : pick)) return true;
   if (pick[0] === 'x') return !!G.exitDangers(g)[pick.slice(1)];
   if (pick === 'straight') return G.legDanger('down', 'j2');
   if (pick === 'left') return G.legDanger('downLeft', 'j2');

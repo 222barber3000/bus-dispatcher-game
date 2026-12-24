@@ -8,7 +8,7 @@ import GameLogic from '../../src/game/GameLogic.js';
 import { DEFAULT_PROPS } from '../../src/game/constants.js';
 import { plans } from '../../src/game/parts/autopilot.js';
 
-function fakeStorage() {
+export function fakeStorage() {
   const data = {};
   return { getItem: k => (k in data ? data[k] : null), setItem: (k, v) => { data[k] = String(v); }, data };
 }
@@ -65,7 +65,7 @@ export function playLevel(n, { seed = 1, props = {}, garage = null, difficulty =
     loops.forEach(clearInterval);
     clearInterval(G.clock);
     const g = G.state.g;
-    const res = { status: g.status, timeLeft: g.timeLeft, seconds, trips: G.starsOf(g).trips, crash: !!g.crash, gone: g.gone || 0,
+    const res = { status: g.status, timeLeft: g.timeLeft, seconds, trips: G.starsOf(g).trips, crash: !!g.crash, gone: g.gone || 0, risky: g.risky || 0,
       delivered: g.delivered, goal: G.goal, minTrips: G.starsOf(g).minTrips };
     G.forBuses(() => { G.stopT('moveTimer'); G.stopT('boardTimer'); G.stopT('crashTimer'); clearTimeout(G.timer); });
     return res;
