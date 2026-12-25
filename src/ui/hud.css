@@ -5,7 +5,7 @@
 /* слово для программ чтения с экрана: на экране вместо него иконка */
 .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
 
-.hud { display:flex; align-items:center; gap:9px; height:30px; padding:0 11px; box-sizing:border-box; border-radius:9px;
+.hud { display:flex; align-items:center; gap:8px; height:30px; padding:0 10px; box-sizing:border-box; border-radius:9px;
   font:600 11.5px/1 Onest; font-variant-numeric:tabular-nums; white-space:nowrap; }
 .hud > i { width:1px; height:13px; background:currentColor; opacity:.18; }
 .hud-item { position:relative; display:flex; align-items:center; gap:5px; }

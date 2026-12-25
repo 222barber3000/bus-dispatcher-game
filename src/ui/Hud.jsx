@@ -34,7 +34,7 @@ export default function Hud({ g }) {
           <>
             <i></i>
             <div className="hud-item">
-              <span className="hud-mute" style={{ font: "500 9.5px/1 Onest" }}>Следующий</span>
+              <span className="hud-mute" title="Следующий автобус" style={{ font: "500 9.5px/1 Onest" }}>След.</span>
               <div style={{ position: "relative", width: "24px" }}>
                 <img src={g?.nextImg} style={{ width: "24px", display: "block" }} />
                 {each(g?.nextBands).map(b => <img key={b.c} src={b.img} style={{ position: "absolute", left: "0", top: "0", width: "24px", display: "block", clipPath: bandClip(b) }} />)}
