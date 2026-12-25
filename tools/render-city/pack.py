@@ -37,7 +37,9 @@ def night(src, dst):
 
 for f in sorted(SRC.glob('map-*.png')):
     n = f.stem.split('-')[1]
-    Image.open(f).convert('RGB').save(out(f'maps/{n}.webp'), quality=80, method=6)
+    full = Image.open(f).convert('RGB')
+    full.save(out(f'maps/{n}.webp'), quality=80, method=6)
+    full.resize((460, 213), Image.LANCZOS).save(out(f'maps/thumb-{n}.webp'), quality=78, method=6)   # карточка в списке маршрутов
     night(SRC / f'lit-{n}.png', out(f'maps/lit-{n}.webp'))
 for f in sorted(SRC.glob('bus-*.png')):
     Image.open(f).save(out(f'spin/{f.stem[4:]}.webp'), quality=82, method=6)

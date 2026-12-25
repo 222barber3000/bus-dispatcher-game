@@ -1,38 +1,32 @@
 /* Гараж: витрина моделей. Автобус на подсвеченной платформе, модели листаются. */
-.gar-stage { position:absolute; left:0; right:0; top:0; height:262px; overflow:hidden; background:#efe7d3; touch-action:pan-y; }
-.gar-wall { position:absolute; left:0; right:0; top:58px; height:94px; background:repeating-linear-gradient(90deg,transparent 0 118px,rgba(120,100,60,.12) 118px 121px); }
-.gar-floor { position:absolute; left:0; right:0; top:152px; bottom:0; background:linear-gradient(#e6dbc1,#d9ccae); }
-.gar-lamp { position:absolute; left:50%; top:-6px; width:120px; height:16px; margin-left:-60px; background:#3b3a33; border-radius:0 0 10px 10px; }
-.gar-lamp::after { content:''; position:absolute; left:30px; right:30px; bottom:-5px; height:6px; border-radius:0 0 6px 6px; background:#fff6cf; box-shadow:0 0 18px 6px rgba(255,232,150,.9); }
-.gar-beam { position:absolute; left:50%; top:10px; width:460px; height:240px; margin-left:-230px; background:linear-gradient(rgba(255,240,180,.55),rgba(255,236,160,.08)); clip-path:polygon(43% 0,57% 0,100% 100%,0 100%); pointer-events:none; }
-.gar-plat { position:absolute; left:50%; top:208px; width:400px; height:58px; margin-left:-200px; }
-.gar-plat::before { content:''; position:absolute; inset:14px 0 0; border-radius:50%; background:#6b604a; }
-.gar-plat::after { content:''; position:absolute; inset:0 0 12px; border-radius:50%; background:radial-gradient(ellipse at 50% 45%,#fff3c4 0,#f6d36e 42%,#e7b23e 70%,#c58f26 100%); box-shadow:0 0 0 3px #f8df8e inset,0 0 28px 6px rgba(255,214,110,.55); }
-.gar-bus { position:absolute; left:50%; bottom:36px; transform:translateX(-50%); }
-.gar-bus img { display:block; filter:drop-shadow(0 6px 4px rgba(60,40,0,.25)); user-select:none; -webkit-user-drag:none; }
+.gar-stage { position:absolute; left:0; right:0; top:0; height:262px; overflow:hidden; background:#c9bfae; touch-action:pan-y; }
+/* точка (--fx, --fy) картинки — земля под серединой автобуса — стоит в центре круглой площадки зала */
+.gar-bus { position:absolute; left:422px; top:203px; transform:translate(var(--fx),var(--fy)); }
+.gar-bus img { position:relative; display:block; user-select:none; -webkit-user-drag:none; }
+.gar-bus .gar-shadow { position:absolute; left:-15%; width:130%; top:50%; transform:translateY(-50%); }
 .gar-in-1 { animation:gar-in-r .38s cubic-bezier(.2,.7,.3,1) both; }
 .gar-in--1 { animation:gar-in-l .38s cubic-bezier(.2,.7,.3,1) both; }
-@keyframes gar-in-r { from { opacity:0; transform:translateX(-50%) translateX(150px); } to { opacity:1; transform:translateX(-50%); } }
-@keyframes gar-in-l { from { opacity:0; transform:translateX(-50%) translateX(-150px); } to { opacity:1; transform:translateX(-50%); } }
-.gar-arr { position:absolute; top:150px; width:44px; height:44px; border-radius:14px; font:800 20px/1 Onest; z-index:2; }
-.gar-name { position:absolute; left:24px; top:62px; z-index:2; font:800 22px/1 Unbounded; color:#1b241d; }
-.gar-chip { display:inline-block; margin-top:6px; font:800 9px/1 Onest; background:#1b241d; color:#fff; border-radius:6px; padding:4px 7px; }
+@keyframes gar-in-r { from { opacity:0; transform:translate(calc(var(--fx) + 150px),calc(var(--fy) + 33px)); } to { opacity:1; transform:translate(var(--fx),var(--fy)); } }
+@keyframes gar-in-l { from { opacity:0; transform:translate(calc(var(--fx) - 150px),calc(var(--fy) - 33px)); } to { opacity:1; transform:translate(var(--fx),var(--fy)); } }
+.gar-arr { position:absolute; top:168px; width:44px; height:44px; border-radius:14px; font:800 20px/1 Onest; z-index:2; }
+.gar-name { position:absolute; left:18px; top:58px; z-index:2; padding:9px 12px; border-radius:10px; font:700 17px/1 Unbounded; }
+.gar-chip { display:inline-block; margin-top:7px; font:800 9px/1 Onest; background:rgba(246,242,234,.16); color:#fff; border-radius:6px; padding:4px 7px; }
 .gar-chip.new { background:#d6342c; }
 .gar-chip.have { background:#3f9b5c; }
 .gar-chip.lock { background:#6b675c; display:inline-flex; align-items:center; gap:4px; }
 /* закрытая модель: силуэт автобуса и замок поверх */
-.gar-locked img { filter:grayscale(1) brightness(.55) contrast(.9) opacity(.75); }
+.gar-locked img:not(.gar-shadow) { filter:grayscale(1) brightness(.55) contrast(.9) opacity(.75); }
 .gar-lock { position:absolute; left:50%; top:50%; transform:translate(-50%,-58%); display:flex; flex-direction:column; align-items:center; gap:5px; pointer-events:none; }
 .gar-lock-ic { width:54px; height:54px; border-radius:50%; background:#1b241d; color:#ffd765; display:flex; align-items:center; justify-content:center; box-shadow:0 0 0 4px rgba(255,255,255,.85),0 6px 14px rgba(0,0,0,.3); }
 .gar-lock-t { font:800 10px/1 Onest; color:#fff; background:rgba(27,36,29,.88); border-radius:7px; padding:5px 8px; white-space:nowrap; }
-.gar-fleet { position:absolute; right:78px; top:86px; width:196px; z-index:2; background:rgba(255,255,255,.86); border:2px solid #e4dfd0; border-radius:12px; padding:7px 9px; box-sizing:border-box; display:flex; flex-direction:column; gap:5px; }
-.gar-fleet-t { font:800 10px/1 Unbounded; color:#1b241d; }
+.gar-fleet { position:absolute; right:18px; top:58px; width:186px; z-index:2; border-radius:10px; padding:8px 10px; box-sizing:border-box; display:flex; flex-direction:column; gap:5px; }
+.gar-fleet-t { font:600 10px/1 Unbounded; }
 .gar-fleet-pics { display:flex; flex-wrap:wrap; align-items:flex-end; gap:3px 4px; min-height:14px; }
 .gar-fleet-pics img { display:block; height:auto; user-select:none; -webkit-user-drag:none; }
-.gar-fleet-h { font:600 8.4px/1.3 Onest; color:#6b675c; }
+.gar-fleet-h { font:600 8.6px/1.3 Onest; color:#cdd2d5; }
 .gar-price { font:700 8.8px/1.2 Onest; color:#4c4a41; }
-.gar-dots { position:absolute; right:24px; top:70px; display:flex; gap:5px; z-index:2; }
-.gar-dots i { width:8px; height:8px; border-radius:4px; background:#cfc4a8; transition:width .2s; }
+.gar-dots { position:absolute; right:18px; bottom:14px; display:flex; gap:5px; z-index:2; }
+.gar-dots i { width:8px; height:8px; border-radius:4px; background:rgba(27,36,29,.28); transition:width .2s; }
 .gar-dots i.on { background:#1b241d; width:20px; }
 .gar-panel { position:absolute; left:18px; right:18px; bottom:12px; height:110px; background:#fff; border:2px solid #e4dfd0; border-radius:16px; display:grid; grid-template-columns:1.55fr 1fr; gap:16px; padding:12px 14px; box-sizing:border-box; }
 .gar-stats { display:grid; grid-template-columns:1fr 1fr; gap:9px 18px; align-content:center; }

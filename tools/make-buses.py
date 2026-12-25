@@ -1,7 +1,7 @@
 """Обработка листов Gemini: убрать розовый фон, обрезать, перекрасить, сохранить в нужном размере.
 
 Раньше скрипт собирал и автобусы сверху; теперь их снимает tools/render-city, а эти функции берут
-make-plants.py, make-lamps.py, make-busstop.py и make-title-city.py."""
+make-plants.py, make-lamps.py и make-busstop.py."""
 import colorsys
 import importlib.util
 import json

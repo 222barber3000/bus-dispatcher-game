@@ -57,13 +57,13 @@ export default function LevelMenu({ g }) {
             <div style={{ flex: "1", display: "grid", gridTemplateColumns: "repeat(5,1fr)", gridTemplateRows: "repeat(2,1fr)", gap: "11px" }}>
               {each(g?.levelPicker).map((lv, i12) => (
                 <Fragment key={i12}>
-                  <div className="hover-10" data-level={lv?.n} {...press(lv?.locked ? undefined : lv?.onPick)} style={{ position: "relative", borderRadius: "14px", overflow: "hidden", background: "#fff", border: `2px solid ${str(lv?.border)}`, padding: "10px 11px", display: "flex", flexDirection: "column", gap: "5px", cursor: lv?.cursor, opacity: lv?.opacity }}>
-                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-                      <div style={{ width: "20px", height: "20px", borderRadius: "7px", background: "#1b241d", color: "#fff", font: "800 9.6px/20px Onest", textAlign: "center" }}>
-                        {show(lv?.n)}
-                      </div>
-                      <div style={{ font: "800 8.8px/1 Onest", color: lv?.badgeColor }}>
-                        {lv?.locked ? <LockIcon size={13} color="#b0aa9c" /> : show(lv?.badge)}
+                  <div className="hover-10" data-level={lv?.n} {...press(lv?.locked ? undefined : lv?.onPick)} style={{ position: "relative", borderRadius: "14px", overflow: "hidden", background: "#fff", border: `2px solid ${str(lv?.border)}`, padding: "7px 10px", display: "flex", flexDirection: "column", gap: "4.5px", cursor: lv?.cursor, opacity: lv?.opacity }}>
+                    {/* сверху кусочек карты уровня: видно, куда поедем */}
+                    <div className={"lv-map" + (lv?.locked ? " lv-map-off" : lv?.night ? " lv-map-night" : "")} style={{ backgroundImage: lv?.thumb }}></div>
+                    <div style={{ position: "relative", display: "flex", justifyContent: "space-between", height: "54px", flex: "none", alignSelf: "stretch", alignItems: "flex-start" }}>
+                      <div className="glass lv-n">{show(lv?.n)}</div>
+                      <div className="lv-badge" style={{ color: lv?.badgeColor }}>
+                        {lv?.locked ? <LockIcon size={13} color="#8b8677" /> : show(lv?.badge)}
                       </div>
                     </div>
                     <div style={{ font: "800 11.2px/1.15 Onest", color: "#1b241d" }}>
@@ -78,7 +78,7 @@ export default function LevelMenu({ g }) {
                       </div>
                     ) : null}
                     {lv?.starsN ? (
-                      <div style={{ display: "flex" }}>
+                      <div style={{ display: "flex", position: "absolute", right: "9px", bottom: "8px" }}>
                         <Stars n={lv.starsN} size={12} gap={1} />
                       </div>
                     ) : null}

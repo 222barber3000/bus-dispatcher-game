@@ -31,3 +31,13 @@
 /* названия остановок в уровнях записаны прописными, на табличке — обычными буквами */
 .stop-name { text-transform:lowercase; }
 .stop-name::first-letter { text-transform:uppercase; }
+
+/* карточка маршрута: сверху кусочек карты уровня */
+.lv-map { position:absolute; left:0; right:0; top:0; height:62px; background-size:205px auto; background-position:50% 46%; }
+.lv-map-night { filter:brightness(.62) saturate(.8) hue-rotate(12deg); }
+.lv-map-off { filter:grayscale(.85) opacity(.55); }
+.lv-n { min-width:20px; height:20px; padding:0 4px; box-sizing:border-box; border-radius:6px; font:600 10px/20px Unbounded; text-align:center; }
+.lv-badge { display:flex; align-items:center; height:18px; padding:0 7px; border-radius:6px; background:rgba(255,255,255,.93); font:800 8.8px/1 Onest; }
+
+/* «назад» поверх картинки: дорога между мирами */
+.bar-tool { width:34px; height:34px; border-radius:10px; display:grid; place-items:center; cursor:pointer; flex:none; }

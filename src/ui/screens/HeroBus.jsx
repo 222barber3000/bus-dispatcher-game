@@ -1,30 +1,25 @@
-// Автобус на заставке едет по городу: дорога, деревья и дома уезжают назад, колёса крутятся.
-// Всё на CSS-анимациях (styles в hero.css), без перерисовок React.
-// Скорости слоёв согласованы: дорога и колёса движутся с одной скоростью, город за ними (картинка Gemini) — медленнее.
-import wheelRear from '../../art/hero-wheel-rear.webp';
-import wheelFront from '../../art/hero-wheel-front.webp';
+// Автобус на заставке едет по объёмной улице: улица уезжает назад по диагонали, колёса крутятся.
+// Картинки готовит tools/render-city (hero.js, pack-hero.py). Всё на CSS-анимациях (hero.css), без перерисовок React.
+import { HERO } from '../../game/heroArt.js';
 import './hero.css';
 
-const W = 280;            // ширина автобуса на экране
-const S = W / 700;        // масштаб относительно исходной картинки hero-bus.png (700×362)
-// где диски на исходной картинке: x, y, ширина, высота
-const WHEELS = [[wheelRear, 90, 252, 52, 67], [wheelFront, 406, 265, 58, 72]];
+const PX = 6;                             // px на единицу модели, как у улицы
+const W = HERO.unit * PX;                 // ширина автобуса
+const { foot, ratio } = HERO.bus.city;
+const AT = [193, 281];                    // где стоит середина автобуса: правая полоса
+const { street } = HERO;
 
 export default function HeroBus() {
   return (
     <div className="hero-scene">
-      <div className="hero-layer hero-clouds" style={{ backgroundImage: "url(art/hero-clouds.webp)" }} />
-      <div className="hero-layer hero-city" style={{ backgroundImage: "url(art/hero-city.webp)" }} />
-      <div className="hero-road"><div className="hero-dash" /></div>
-      <div className="hero-bus">
+      <div className="hero-street" style={{ backgroundImage: "url(art/title/street.webp)", width: street.w + 'px', height: street.h + 'px', '--dx': -street.dx + 'px', '--dy': -street.dy + 'px' }} />
+      <div className="hero-bus" style={{ left: AT[0] - W * foot[0] + 'px', top: AT[1] - W * ratio * foot[1] + 'px', width: W + 'px', height: W * ratio + 'px' }}>
+        <img className="hero-shadow" src="art/garage/shadow-city.webp" alt="" />
         <img className="hero-puff" src="art/hero-exhaust.png" alt="" />
-        <img className="hero-shadow" src="art/hero-shadow.png" alt="" />
         <div className="hero-body">
-          <img src="art/hero-bus.png" alt="" width={W} draggable="false" />
-          {WHEELS.map(([src, x, y, w, h]) => (
-            <div key={src} className="hero-wheel" style={{ left: x * S + 'px', top: y * S + 'px', width: w * S + 'px', height: h * S + 'px' }}>
-              <img src={src} alt="" draggable="false" style={{ width: h * S + 'px', height: h * S + 'px', marginLeft: (w - h) / 2 * S + 'px', '--sx': w / h }} />
-            </div>
+          <img src="art/garage/city-v3.webp" alt="" draggable="false" />
+          {HERO.wheels.map(([x, y, w, h], i) => (
+            <div key={i} className="hero-wheel" style={{ left: x + '%', top: y + '%', width: w + '%', height: h + '%', backgroundImage: "url(art/title/wheels.webp)", '--row': i * 100 + '%' }} />
           ))}
         </div>
       </div>
