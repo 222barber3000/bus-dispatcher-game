@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
-import { preloadAssets } from '../../src/loading/preload.js';
+import { preloadAssets, imagesReady } from '../../src/loading/preload.js';
+import { LAYERS, SLAB, STEPS, phrase } from '../../src/loading/city.js';
 import { listAssets } from '../../tools/vite-asset-manifest.js';
 
 // Поддельный ответ сервера: тело приходит кусками по chunk байт.
@@ -68,5 +69,29 @@ describe('список файлов для прелоадера', () => {
     for (let n = 1; n <= 10; n++) { expect(list).toContain(`art/maps/${n}.webp`); expect(list).toContain(`art/maps/lit-${n}.webp`); }
     for (const c of ['yellow', 'red', 'blue', 'green']) { expect(list).toContain(`art/spin/city-${c}.webp`); expect(list).toContain(`art/pax/${c}.webp`); }
     expect(list.some(u => u.startsWith('art/b/') || u.startsWith('art/park/') || u.startsWith('art/tiles/'))).toBe(false);
+  });
+});
+
+describe('город на экране загрузки', () => {
+  it('у каждой части есть картинка и место, автобус появляется последним', () => {
+    for (const l of [SLAB, ...LAYERS]) {
+      expect(l.src, l.part).toBeTruthy();
+      expect(l.box, l.part).toHaveLength(4);
+    }
+    expect(LAYERS.filter(l => l.kind !== 'shade').map(l => l.part).sort()).toEqual(STEPS.map(s => s[0]).sort());
+    const at = STEPS.map(s => s[1]);
+    expect(at).toEqual([...at].sort((a, b) => a - b));
+    expect(STEPS.at(-1)[0]).toBe('bus');
+    expect(at.at(-1)).toBeLessThan(1);
+  });
+
+  it('подпись меняется вместе с загрузкой', () => {
+    expect(phrase(0)).toBe('Прокладываем дорогу…');
+    expect(phrase(0.6)).toBe('Строим дома…');
+    expect(phrase(1)).toBe('Город готов!');
+  });
+
+  it('зависшая картинка не останавливает загрузку', async () => {
+    await imagesReady(['x.webp'], 10, () => new Promise(() => {}));
   });
 });

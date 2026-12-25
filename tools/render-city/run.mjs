@@ -1,6 +1,7 @@
 // Рендер карт уровней 1–10, автобусов и людей. Запуск: node tools/render-city/run.mjs [что через запятую] [масштаб] [проходы] [папка]
 // Что: номера уровней, men, cars, icons, bus-МОДЕЛЬ-ЦВЕТ (city, van, mini, dd, longf, longr; yellow, red, blue, green).
 // Крупные виды (hero.js) — hero-…, их список и упаковка в pack-hero.py.
+// Экран загрузки (loading.js) — load-ЧАСТЬ и load-ЧАСТЬ-sh, упаковка в pack-load.py.
 // Без аргументов — все карты в 3× и 40 проходов (около минуты на карту без видеокарты).
 // На выходе PNG во временной папке; в webp их сжимает pack.py.
 import { chromium } from 'playwright';
@@ -18,10 +19,15 @@ await new Promise(r => srv.once('listening', r));
 await mkdir(dir, { recursive: true });
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), p = await b.newPage();
 p.setDefaultTimeout(0); p.on('pageerror', e => console.log('ошибка:', e.message));
-await p.goto(`http://127.0.0.1:${srv.address().port}/tools/render-city/index.html`); await p.waitForFunction(() => window.ready && window.hero);
+await p.goto(`http://127.0.0.1:${srv.address().port}/tools/render-city/index.html`); await p.waitForFunction(() => window.ready && window.hero && window.load);
 const png = (name, url) => writeFile(join(dir, name + '.png'), Buffer.from(url.split(',')[1], 'base64'));
 for (const what of list.split(',')) {
   const t = Date.now(), n = +what;
+  if (what.startsWith('load-')) {   // load-shop, load-shop-sh (тень)…
+    const [, part, sh] = what.split('-');
+    await png(what, await p.evaluate(a => window.load(...a), [part, !!sh, +scale, +samples]));
+    console.log(what, ((Date.now() - t) / 1000).toFixed(0) + ' с'); continue;
+  }
   if (what.startsWith('hero-')) {   // hero-show-city-yellow-0, hero-shadow-city, hero-street…
     const [, f, ...a] = what.split('-');
     await png(what, await p.evaluate(([f, a, s, k]) => { const h = window.hero; return f === 'show' ? h.show(a[0], a[1], s, k, +(a[2] || 0)) : f === 'shadow' ? h.shadow(a[0], s, k) : h[f](s, k, a[0]); }, [f, a, +scale, +samples]));
