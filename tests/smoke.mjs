@@ -36,12 +36,13 @@ try {
   await page.screenshot({ path: `${out}-title.png` });
   await page.getByText('ИГРАТЬ', { exact: true }).click();
   for (let i = 0; i < LEVELS.length; i++) {
-    if (i) await page.getByText('УРОВНИ', { exact: true }).click();
+    if (i) await page.getByLabel('Уровни', { exact: true }).click();
     await page.getByText(LEVELS[i].name, { exact: true }).first().click();
     await page.waitForTimeout(4000);
     await page.screenshot({ path: `${out}-level${i + 1}.png` });
-    const text = await page.evaluate(() => document.body.innerText);
-    const ok = text.includes(`УРОВЕНЬ ${i + 1}`) && text.includes(LEVELS[i].goal);
+    // слова «УРОВЕНЬ» и «пас.» на панели спрятаны для чтения вслух, поэтому берём textContent, а не видимый текст
+    const level = await page.locator('.hud-level').textContent(), hud = await page.locator('[data-hud]').textContent();
+    const ok = level === `УРОВЕНЬ ${i + 1}` && hud.includes(LEVELS[i].goal);
     console.log(`${ok ? 'OK  ' : 'FAIL'} уровень ${i + 1}: ${LEVELS[i].name}`);
     if (!ok) failed = true;
   }
