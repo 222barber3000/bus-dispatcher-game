@@ -13,7 +13,7 @@ export default function NightLights({ g }) {
     <>
       {/* окна: тёплый свет поверх стёкол (картинки art/kit/lit/, см. tools/night-windows.py) */}
       {each(g?.litWindows).map((w, i) => (
-        <img key={'w' + i} data-night-window="1" src={w.img} alt="" style={{ position: "absolute", left: `${str(w.x)}px`, top: `${str(w.y)}px`, width: `${str(w.w)}px`, height: `${str(w.h)}px`, pointerEvents: "none", opacity: w.op, filter: "drop-shadow(0 0 2px rgba(255,196,96,.95)) drop-shadow(0 0 5px rgba(255,170,70,.6))" }} />
+        <img key={'w' + i} data-night-window="1" src={w.img} alt="" style={{ position: "absolute", left: `${str(w.x)}px`, top: `${str(w.y)}px`, width: `${str(w.w)}px`, height: `${str(w.h)}px`, pointerEvents: "none", opacity: w.op, filter: w.flat ? undefined : "drop-shadow(0 0 2px rgba(255,196,96,.95)) drop-shadow(0 0 5px rgba(255,170,70,.6))" }} />
       ))}
       {/* неон магазинов и кафе: трубка по краю крыши и цветное пятно на тротуаре (render.js nightVals) */}
       {each(g?.neon).map((n, i) => (

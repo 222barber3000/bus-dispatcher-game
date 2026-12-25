@@ -1,16 +1,7 @@
-"""Готовит картинки автобусов сверху для карты из исходников от Gemini (стиль docs/style.md).
+"""Обработка листов Gemini: убрать розовый фон, обрезать, перекрасить, сохранить в нужном размере.
 
-Запуск из корня проекта:  python3 tools/make-buses.py
-
-Исходники: art-src/bus-<модель>.png — автобус строго сверху, нос вправо, жёлтый, на розовом фоне #FF00FF.
-Для каждой модели, у которой есть исходник, скрипт делает в public/art/bus/:
-  <модель>[-open][-red|-blue|-green].webp        — обычные картинки (жёлтый без суффикса)
-  mark/<модель>[-open][-цвет].webp               — то же со значком формы цвета на крыше (режим «Значки цветов»)
--open — кадр с открытыми дверями: тёмный проём и ступенька по правому борту (внизу картинки), у передней двери.
-Цвет кузова перекрашивается из жёлтого: меняется только жёлтый цвет, стёкла, колёса и фары остаются.
-Размер — в 3 раза больше, чем автобус виден на сцене (правило 6 в docs/style.md).
-В конце скрипт записывает src/game/busArt.js: какие модели уже нарисованы и их пропорции.
-"""
+Раньше скрипт собирал и автобусы сверху; теперь их снимает tools/render-city, а эти функции берут
+make-plants.py, make-lamps.py, make-busstop.py и make-title-city.py."""
 import colorsys
 import importlib.util
 import json
@@ -29,9 +20,6 @@ MODELS = {'city': 1, 'van': 0.7, 'mini': 0.85, 'long': 1.35, 'dd': 1.1}   # дл
 COLORS = {'': None, '-red': '#e8524a', '-blue': '#3d8fe0', '-green': '#45b864'}
 SHAPE = {'': 'yellow', '-red': 'red', '-blue': 'blue', '-green': 'green'}
 
-spec = importlib.util.spec_from_file_location('marks', 'tools/make-color-marks.py')
-marks = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(marks)
 
 
 def cutout(path, crop=True):
@@ -129,34 +117,3 @@ def open_doors(img, model=''):
 def save(img, path):
     path.parent.mkdir(parents=True, exist_ok=True)
     img.save(path, 'WEBP', quality=88, alpha_quality=95, method=5)
-
-
-def main():
-    meta = {}
-    for model, ln in MODELS.items():
-        src = SRC / f'bus-{model}.png'
-        if not src.exists():
-            continue
-        base = fit_joint(cutout(src), model)
-        vis = round(VIS * MODEL_VIS.get(model, 1), 3)
-        W = round(BASE_LEN * ln * vis * SCALE)
-        H = round(W * base.height / base.width)
-        base = base.resize((W, H), Image.LANCZOS)
-        meta[model] = {'aspect': round(base.width / base.height, 3), 'openPad': 0.16, 'vis': vis}
-        for suf, col in COLORS.items():
-            body = base if col is None else recolor(base, col)
-            for opn in ('', '-open'):
-                img = open_doors(body, model) if opn else body
-                save(img, OUT / f'{model}{opn}{suf}.webp')
-                m = marks.mark(img, marks.SHAPE[SHAPE[suf]], W * 0.42, H * 0.5, H * 0.2, max(1.5, H * 0.04))
-                save(m, OUT / 'mark' / f'{model}{opn}{suf}.webp')
-        print(f'{model:5} {W}×{H}')
-    Path('src/game/busArt.js').write_text(
-        '// Нарисованные модели автобусов сверху (public/art/bus/) и их пропорции.\n'
-        '// Файл пишет tools/make-buses.py — руками не править. Модели, которых тут нет, рисуются старой картинкой bus-td.\n'
-        f'export const VIS = {VIS};\n'
-        f'export const BUS_ART = {json.dumps(meta, ensure_ascii=False)};\n', encoding='utf-8')
-
-
-if __name__ == '__main__':
-    main()

@@ -4,22 +4,30 @@ import { CrashIcon } from '../icons.jsx';
 import { str, each } from '../helpers.js';
 import { HeadBeam, HeadLamps } from './NightLights.jsx';
 
+// машина (tools/render-city): полоска из 4 кадров 36×36. data-car — место машины на дороге, w×h (на вертикальной дороге h×w)
+function Car({ img, w, h, v, face }) {
+  const [x, y] = v ? [h, w] : [w, h];
+  return (
+    <div data-car="1" style={{ position: "absolute", left: `${-x / 2}px`, top: `${-y / 2}px`, width: `${x}px`, height: `${y}px` }}>
+      <div style={{ position: "absolute", left: `${x / 2 - 18}px`, top: `${y / 2 - 20}px`, width: "36px", height: "36px", backgroundImage: `url(${img})`, backgroundSize: "144px 36px", backgroundPosition: `${-face * 36}px 0`, filter: "drop-shadow(3px -.6px 1.2px rgba(20,28,40,.42))" }}></div>
+    </div>
+  );
+}
+
 export default function Traffic({ g }) {
   return (
     <>
       {g?.trafficOn ? (
         <>
           <div style={{ position: "absolute", left: "880px", top: `${str(g?.carY)}px`, width: "0", height: "0", animationName: "carleft", animationDuration: "9s", animationTimingFunction: "linear", animationIterationCount: "infinite", animationDelay: "1.5s", animationPlayState: g?.carPlay }}>
-            <div style={{ position: "absolute", left: "-13px", top: "-7px", width: "26px", height: "13.8px", background: "rgba(20,30,20,.28)", borderRadius: "7px", filter: "blur(2px)", transform: "translate(2px,3px)" }}></div>
-            <img src="art/car/sedan-red.webp" style={{ position: "absolute", left: "-13px", top: "-6.5px", width: "26px", height: "13px", transform: "rotate(180deg)" }} />
+            <Car img="art/car/sedan-red.webp" w={26} h={13} face={2} />
           </div>
         </>
       ) : null}
       {each(g?.cars).map((c, i8) => (
         <Fragment key={i8}>
           <div style={{ position: "absolute", left: `${str(c?.left)}px`, top: `${str(c?.top)}px`, width: "0", height: "0", "--cx0": `${str(c?.x0)}px`, "--cx1": `${str(c?.x1)}px`, transform: c?.rest, opacity: c?.op, animationName: c?.anim, animationDuration: c?.dur, animationTimingFunction: "linear", animationFillMode: "forwards", animationPlayState: g?.carPlay }}>
-            <div style={{ position: "absolute", left: "-16px", top: "-8px", width: "32px", height: "16px", background: "rgba(20,30,20,.3)", borderRadius: "7px", filter: "blur(1.5px)", transform: `translate(1px,1.5px) rotate(${str(c?.rot)})` }}></div>
-            <img src={c?.img} style={{ position: "absolute", left: `${-(c?.w || 26) / 2}px`, top: `${-(c?.h || 13) / 2}px`, width: `${c?.w || 26}px`, height: `${c?.h || 13}px`, transform: `rotate(${str(c?.rot)})` }} />
+            <Car img={c?.img} w={c?.w || 26} h={c?.h || 13} v={c?.v} face={c?.face || 0} />
             {/* ночью: фары и габариты, повёрнутые вместе с машиной */}
             {g?.nightOn ? <div style={{ position: "absolute", left: "0", top: "0", width: "0", height: "0", transform: `rotate(${str(c?.rot)})` }}><HeadBeam front={12} /><HeadLamps front={12} rear={-12} half={4} /></div> : null}
           </div>

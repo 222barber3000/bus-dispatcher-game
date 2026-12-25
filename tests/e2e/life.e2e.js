@@ -5,11 +5,13 @@ import { test, expect } from '@playwright/test';
 import { LEVELS, openGame, startLevel, captureRoadMask, drive } from './helpers.js';
 
 // Корпус машины для проверки «на дороге»: от центра ±12 px вдоль и ±4 px поперёк
-// (картинка 34×18 px, с тенью и зеркалами). Допуск, как у автобуса, — 15 % точек не на асфальте.
+// (место машины на дороге — [data-car], src/ui/scene/Traffic.jsx). Допуск, как у автобуса, — 15 % точек не на асфальте.
 const CAR = { half: 12, side: 4, max: 0.15 };
-// Человек внутри дома: центр человека глубже этого в прямоугольник картинки дома, px
+// Человек внутри дома: его точка на земле глубже этого в основание дома, px
 // (у края дома дверь, оттуда жители выходят).
-const HOUSE_INSET = 8;
+const HOUSE_INSET = 6;
+// Человечек стоит (src/ui/scene/pax.js): точка на земле, по которой он идёт, на столько px выше низа картинки.
+const FEET = 4.5;
 
 for (const L of LEVELS) {
   test(`уровень ${L.n}: машины на дороге, жители не на проезжей части и не в домах`, async ({ page }) => {
@@ -17,17 +19,16 @@ for (const L of LEVELS) {
     const errors = await openGame(page);
     await startLevel(page, L.n, { buses: 1 });
     await captureRoadMask(page);
-    await page.evaluate(async ({ CAR, HOUSE_INSET }) => {
-      const { STAMPS } = await import('/src/game/gridMap.js');
+    await page.evaluate(async ({ CAR, HOUSE_INSET, FEET }) => {
+      const { SCENES } = await import('/src/game/scenes.js');
       const G = window.__game, grid = G.curMap.grid || {}, sc = document.querySelector('.stage-scene');
       // переходы: [x1, x2, y, 'v'] через вертикальную дорогу, [y1, y2, x, 'h'] через горизонтальную
       const zebras = (grid.zebras || []).map(z => z[3] === 'v' ? [z[0] - 2, z[2] - 9, z[1] + 2, z[2] + 9] : [z[2] - 9, z[0] - 2, z[2] + 9, z[1] + 2]);
-      const houses = (grid.decor || []).filter(d => d[0].startsWith('house_') && STAMPS[d[0]]).map(d => {
-        const [w, h] = STAMPS[d[0]];
-        return { name: d[0], r: [d[1] - w / 2 + HOUSE_INSET, d[2] - h / 2 + HOUSE_INSET, d[1] + w / 2 - HOUSE_INSET, d[2] + h / 2 - HOUSE_INSET],
-          // вся картинка дома: серые ступеньки и цоколь у её края маска асфальта принимает за дорогу
-          all: [d[1] - w / 2, d[2] - h / 2, d[1] + w / 2, d[2] + h / 2] };
-      });
+      // дома на готовой карте: все, и из уровня, и достроенные вокруг (основания — game/scenes.js)
+      const houses = SCENES[G.curMap.scene].houses.map(([x0, y0, x1, y1]) => ({ name: 'дом ' + x0 + ',' + y1,
+        r: [x0 + HOUSE_INSET, y0 + HOUSE_INSET, x1 - HOUSE_INSET, y1 - HOUSE_INSET],
+        // весь дом на картинке, с крышей и ступенями: серые стены маска асфальта принимает за дорогу
+        all: [x0 - 2, y0 - 32, x1 + 2, y1 + 4] }));
       const inR = (r, x, y) => x >= r[0] && x <= r[2] && y >= r[1] && y <= r[3];
       const log = window.__life = { cars: 0, peds: 0, carOff: [], pedRoad: [], pedHouse: [] };
       const note = (list, item) => { if (!list.some(o => Math.hypot(o.x - item.x, o.y - item.y) < 12)) list.push(item); };
@@ -37,7 +38,7 @@ for (const L of LEVELS) {
         const center = el => { const r = el.getBoundingClientRect(); return { w: r.width / k, h: r.height / k, x: (r.left + r.width / 2 - sr.left) / k, y: (r.top + r.height / 2 - sr.top) / k }; };
         const shown = el => el.checkVisibility({ opacityProperty: true, visibilityProperty: true });
         // машины
-        for (const el of sc.querySelectorAll('img[src*="car-"], img[src*="art/car/"]')) {
+        for (const el of sc.querySelectorAll('[data-car]')) {
           if (!shown(el)) continue;
           const c = center(el);
           if (c.x < 15 || c.x > 829 || c.y < 10 || c.y > 380) continue;     // въезжает из-за края карты
@@ -52,9 +53,9 @@ for (const L of LEVELS) {
         // где автобус: когда он стоит у остановки, люди заходят с платформы в двери через асфальт кармана — это можно
         const spot = G.busSpot(g), bus = spot && spot.p;
         // значки пассажиров на табличках (data-icon) — не люди
-        for (const el of sc.querySelectorAll('[style*="pax-td"]:not([data-icon])')) {
+        for (const el of sc.querySelectorAll('[style*="art/pax/"]:not([data-icon])')) {
           if (!shown(el)) continue;
-          const c = center(el);
+          const c = center(el); c.y += c.h / 2 - FEET * c.h / 16;
           if (c.w < 2 || c.x < 3 || c.x > 841 || c.y < 3 || c.y > 387) continue;
           log.peds++;
           const x = Math.round(c.x), y = Math.round(c.y);
@@ -65,7 +66,7 @@ for (const L of LEVELS) {
             note(log.pedRoad, { x, y, where });
         }
       }, 50);
-    }, { CAR, HOUSE_INSET });
+    }, { CAR, HOUSE_INSET, FEET });
 
     await drive(page, 40_000);
     const life = await page.evaluate(() => { clearInterval(window.__lifeTimer); return window.__life; });

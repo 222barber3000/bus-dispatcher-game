@@ -13,23 +13,23 @@
 //     Выезд с карты по маршруту из routes приводит на эту конечную; там выходят только
 //     пассажиры её цветов (unloadAt), остальные остаются в автобусе и едут на второй круг.
 
-// Палитра: подпись, цвет на экране, фигура для режима «Значки цветов», суффикс картинки автобуса.
-// Картинки автобусов есть для жёлтого, красного, синего и зелёного (public/art/bus-td*.png;
-// зелёный перекрашен из синего: tools/make-green-bus.py).
+// Палитра: подпись, цвет на экране, фигура для режима «Значки цветов», есть ли автобус такого цвета
+// (листы кадров public/art/spin/, рисует tools/render-city).
 export const PALETTE = {
-  yellow: { name: 'жёлтый', hex: '#f2c14e', ink: '#8a6410', shape: 'circle', bus: '' },
-  red: { name: 'красный', hex: '#e8524a', ink: '#ffffff', shape: 'triangle', bus: '-red' },
-  blue: { name: 'синий', hex: '#3d8fe0', ink: '#ffffff', shape: 'square', bus: '-blue' },
-  green: { name: 'зелёный', hex: '#45b864', ink: '#ffffff', shape: 'diamond', bus: '-green' },
-  purple: { name: 'фиолетовый', hex: '#9b5de5', ink: '#ffffff', shape: 'star', bus: null },
+  yellow: { name: 'жёлтый', hex: '#f2c14e', ink: '#8a6410', shape: 'circle', bus: true },
+  red: { name: 'красный', hex: '#e8524a', ink: '#ffffff', shape: 'triangle', bus: true },
+  blue: { name: 'синий', hex: '#3d8fe0', ink: '#ffffff', shape: 'square', bus: true },
+  green: { name: 'зелёный', hex: '#45b864', ink: '#ffffff', shape: 'diamond', bus: true },
+  purple: { name: 'фиолетовый', hex: '#9b5de5', ink: '#ffffff', shape: 'star', bus: false },
 };
 export const DEFAULT_COLOR = 'yellow';
 export const STOP_KEYS = ['a', 'b', 'c'];
 
 export const hexOf = c => (PALETTE[c] || PALETTE[DEFAULT_COLOR]).hex;
+// фигура цвета в режиме «Значки цветов»
+export const shapeOf = c => (PALETTE[c] || PALETTE[DEFAULT_COLOR]).shape;
 // у цвета есть своя картинка автобуса
-export const hasBusArt = c => !!PALETTE[c] && PALETTE[c].bus != null;
-export const busSuffixOf = c => (hasBusArt(c) ? PALETTE[c].bus : '');
+export const hasBusArt = c => !!PALETTE[c] && PALETTE[c].bus;
 
 // план цветов остановки; без плана — один жёлтый
 export function stopPlan(map, stop) {

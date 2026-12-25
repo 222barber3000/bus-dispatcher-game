@@ -2,21 +2,16 @@
 // Методы подключаются к GameLogic (см. GameLogic.js), внутри них this — это игра.
 // Правила цвета (кто в какой автобус садится, сколько каких пассажиров) — в ../colors.js.
 import { spanIn } from '../geometry.js';
-import { paxColorAt, stopPlan, isColorLevel, busColorsOf, countByColor, canBoard, busSuffixOf, addCargo, tripColors, STOP_KEYS } from '../colors.js';
+import { paxColorAt, stopPlan, isColorLevel, busColorsOf, countByColor, canBoard, hasBusArt, addCargo, tripColors, STOP_KEYS } from '../colors.js';
 import { multiCount } from '../garage.js';
-import { BUS_ART } from '../busArt.js';
 import { hasTraits, traitAt, boardMul, patienceLeft, patienceOf, OLD_WALK, COMEBACK_MS } from '../traits.js';
 
 export default {
   paxSprite(stop) { return this.paxImg(this.paxColor(stop)); },
   // картинки пассажира и автобуса; в режиме «Значки цветов» — копии с фигурой (tools/make-color-marks.py)
-  paxImg(c, old) { return 'url(art/' + (this.opts.colorMarks ? 'mark/' : '') + 'pax-td-' + (old ? 'old-' : '') + c + '.png)'; },
-  // модели, уже нарисованные в новом стиле (src/game/busArt.js), берут свою картинку из art/bus/, остальные — общую bus-td
-  busImg(c, open) {
-    const m = this.busModel().id, mark = this.opts.colorMarks ? 'mark/' : '';
-    if (BUS_ART[m]) return 'art/bus/' + mark + m + (open ? '-open' : '') + this.busSuffix(c) + '.webp';
-    return 'art/' + mark + 'bus-td' + (open ? '-open' : '') + this.busSuffix(c) + '.png';
-  },
+  paxImg(c, old) { return 'url(art/pax/' + (this.opts.colorMarks ? 'mark/' : '') + (old ? 'old-' : '') + c + '.webp)'; },
+  // значок автобуса сбоку: на панели и в гараже; на карте автобус рисуется по кадрам (busSprite.js)
+  busImg(c) { return 'art/spin/icon/' + (this.opts.colorMarks ? 'mark/' : '') + this.busModel().id + '-' + (hasBusArt(c) ? c : 'yellow') + '.webp'; },
   // одноцветная остановка: цвет её пассажиров (для уровней без смешанных очередей)
   paxColor(stop) { return stopPlan(this.curMap, stop)[0]; },
   // у каждого пассажира своя запись в очереди (цвет, характер): уровни с цветами или с пожилыми и торопыгами
@@ -36,7 +31,6 @@ export default {
   tripCols(main, left, cols) { return tripColors(main, left, cols, this.multiN()); },
   // этот пассажир сядет в текущий автобус: подходит любой цвет кузова, места между цветами не делятся
   canTake(c) { return canBoard(this.busCols, c); },
-  busSuffix(c) { return busSuffixOf(c); },
   // остановка, к которой относится узел маршрута ('d' — остановка после слияния дорог)
   stopOf(node) { return node === 'd' ? (this.curMap.dStop || 'a') : node; },
   // цвет автобуса: случайный, чаще тот, кого ещё больше ждёт

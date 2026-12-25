@@ -53,7 +53,7 @@ export default function Garage({ g }) {
               <div key={i} style={{ ...card, borderColor: p.border, alignItems: "center" }}>
                 <div style={{ position: "relative", width: "88px", height: "43px" }}>
                   <img src={p.img} style={{ position: "absolute", inset: "0", width: "100%", height: "100%", filter: p.filter }} />
-                  {p.overlay !== 'none' ? <div style={{ position: "absolute", inset: "0", background: p.overlay, WebkitMaskImage: `url(${p.img})`, maskImage: `url(${p.img})`, WebkitMaskSize: "100% 100%", maskSize: "100% 100%" }}></div> : null}
+                  {p.overlay !== 'none' ? <div style={{ position: "absolute", inset: "4% 0 48% 0", background: p.overlay }}></div> : null}
                 </div>
                 <div style={{ font: "800 11px/1 Unbounded", color: "#1b241d" }}>{show(p.name)}</div>
                 <div className={"btn btn-sm btn-" + p.btnKind} data-garage-paint={i} {...press(p.onPick)} style={{ ...btn, alignSelf: "stretch" }}>{show(p.btnLabel)}{p.btnCoin ? <CoinIcon size={13} /> : null}</div>

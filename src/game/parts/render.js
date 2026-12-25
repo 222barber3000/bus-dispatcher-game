@@ -1,5 +1,6 @@
 // Подготовка значений для экрана (GameView): всё, что нужно нарисовать в текущий момент.
 // Методы подключаются к GameLogic (см. GameLogic.js), внутри них this — это игра.
+import { SCENES } from '../scenes.js';
 import { STAMPS, autoLamps } from '../gridMap.js';
 import { CAR_ART } from '../carArt.js';
 import { PER_WORLD, WORLDS } from '../worlds.js';
@@ -70,7 +71,8 @@ export default {
   nightVals() {
     const G = this.curMap.grid;
     if (!this.curMap.night || !G) return { litWindows: [], lamps: [], neon: [] };
-    const litWindows = (G.decor || []).filter(d => d[0].startsWith('house_') && STAMPS[d[0]]).map(d => {
+    const sc = this.curMap.scene;
+    const litWindows = sc ? [{ img: `art/maps/lit-${sc}.webp`, x: 0, y: 0, w: 844, h: 390, op: 1, flat: true }] : (G.decor || []).filter(d => d[0].startsWith('house_') && STAMPS[d[0]]).map(d => {
       const sz = STAMPS[d[0]];
       return { img: 'art/kit/lit/' + d[0] + '.png', x: Math.round(d[1] - sz[0] / 2), y: Math.round(d[2] - sz[1] / 2), w: sz[0], h: sz[1], op: 1 };
     });
@@ -79,7 +81,9 @@ export default {
     // неон: светящаяся трубка по переднему краю крыши у магазина и кафе и цветное пятно на тротуаре перед ними.
     // Доли — где на картинке (art/kit/house_*.webp) передний край крыши
     const NEON = { house_shop: { color: '#ff5fb0', x0: 0.07, x1: 0.94, y: 0.43 }, house_cafe: { color: '#4fe3ff', x0: 0.16, x1: 0.92, y: 0.42 } };
-    const neon = (G.decor || []).filter(d => NEON[d[0]] && STAMPS[d[0]]).map((d, i) => {
+    // на объёмных картах магазины перечислены в game/scenes.js, трубка — над маркизой
+    const NEON_COLORS = ['#ff5fb0', '#4fe3ff', '#ffb347', '#8dff9a'];
+    const neon = sc ? SCENES[sc].shops.map(([x, y, w, c], i) => ({ x: x - w / 2 + 2, y: y - 7, w: w - 4, color: NEON_COLORS[c], cx: x, cy: y + 4, flicker: i % 3 === 1 })) : (G.decor || []).filter(d => NEON[d[0]] && STAMPS[d[0]]).map((d, i) => {
       const sz = STAMPS[d[0]], n = NEON[d[0]], left = d[1] - sz[0] / 2, top = d[2] - sz[1] / 2;
       return { x: Math.round(left + n.x0 * sz[0]), y: Math.round(top + n.y * sz[1]), w: Math.round((n.x1 - n.x0) * sz[0]), color: n.color,
         cx: d[1], cy: Math.round(top + sz[1]), flicker: i % 3 === 1 };
@@ -115,8 +119,10 @@ export default {
       return { left: v ? c.lane : 0, top: v ? 0 : (c.lane || 0), x0: c.x0 || 0, x1: c.x1 || 0,
         rest: (v ? 'translateY' : 'translateX') + '(-200px)', op: c.active ? 1 : 0,
         anim: c.active ? (v ? 'carrunY' : 'carrun') + (c.gen % 2) : 'none', dur: ((c.ms || 1000) / 1000).toFixed(2) + 's',
-        rot: v ? (back ? '-90deg' : '90deg') : (back ? '180deg' : '0deg'),
-        // картинка своей модели и цвета (tools/make-cars.py), размер модели из CAR_ART
+        rot: v ? (back ? '-90deg' : '90deg') : (back ? '180deg' : '0deg'), v,
+        // кадр машины: вправо, вниз, влево, вверх
+        face: v ? (back ? 3 : 1) : (back ? 2 : 0),
+        // картинка своей модели и цвета (tools/render-city), размер модели из CAR_ART
         img: 'art/car/' + (CAR_ART[c.model] ? c.model : 'sedan') + '-' + (c.color || 'red') + '.webp', ...(CAR_ART[c.model] || CAR_ART.sedan) };
     }) : [];
     const sr = this.starsOf(g), minTrips = sr.minTrips, trips = sr.trips;
@@ -174,7 +180,7 @@ export default {
       arrowUpY: this.curMap.arrow[1],
       arrowDownY: this.curMap.arrowDown ? this.curMap.arrowDown[1] : (this.curMap.arrow[2]),
       bgUrl: this.curMap.bg ? 'url(' + this.curMap.bg + ')' : 'none',
-      grassUrl: this.curMap.grid ? 'url(art/kit/grass.webp)' : 'none',
+      grassUrl: this.curMap.grid && !this.curMap.scene ? 'url(art/kit/grass.webp)' : 'none',
       nightOn: !!this.curMap.night,
       ...this.nightVals(),
       // погода (map.weather: 'rain' или 'snow'): слой капель или снежинок над картой, см. ui/scene/Weather.jsx;
@@ -218,7 +224,7 @@ export default {
         const pts = st.path.concat(st.path.slice(0, -1).reverse());
         let len = 0; for (let i = 1; i < pts.length; i++) len += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
         return { path: pts.map((q, i) => (i ? 'L' : 'M') + q[0] + ' ' + q[1]).join(' '), dur: (len / 35).toFixed(1) + 's',
-          delay: '-' + (st.delay || 0) + 's', sprite: 'url(art/pax-td-' + st.color + '.png)' };
+          delay: '-' + (st.delay || 0) + 's', sprite: 'url(art/pax/' + st.color + '.webp)' };
       }),
       slLen: this.curMap.slLen || 48,
       sl1X: this.curMap.sl1[0], sl1Y: this.curMap.sl1[1],
