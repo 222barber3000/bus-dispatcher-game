@@ -1,53 +1,26 @@
 // Стрелки выбора маршрута, кнопки выезда и развилки.
-import { Fragment } from 'react';
-import { str, each } from '../helpers.js';
+import { each } from '../helpers.js';
+import MapButton from './MapButton.jsx';
+
+const UP = 'art/btn-down.png', DOWN = 'art/btn-up.png';   // имена исторические: см. tools/make-arrows.mjs
 
 export default function RouteControls({ g }) {
   return (
     <>
       {g?.waitingUp ? (
         <>
-          {g?.hasUp ? (
-            <>
-              <div className="press-1" onClick={g?.onUp} style={{ position: "absolute", left: `${str(g?.arrowX)}px`, top: `${str(g?.arrowUpY)}px`, width: `${str(g?.arrowW)}px`, height: `${str(g?.arrowW)}px`, zIndex: "6", cursor: "pointer" }}>
-                <div style={{ position: "absolute", inset: "-3px", borderRadius: "8px", background: "rgba(226,58,48,.7)", boxShadow: "0 0 12px 4px rgba(226,58,48,.85)", opacity: g?.upDangerOp, animation: "dangerpulse .7s ease-in-out infinite alternate", pointerEvents: "none" }}></div>
-                <img src="art/btn-down.png" style={{ position: "relative", width: `${str(g?.arrowW)}px`, filter: `drop-shadow(0 2px 3px rgba(20,30,20,.35)) ${str(g?.upTint)}`, transition: "filter .2s" }} />
-              </div>
-            </>
-          ) : null}
-          <div className="press-1" onClick={g?.onDown} style={{ position: "absolute", left: `${str(g?.arrowDX)}px`, top: `${str(g?.arrowDownY)}px`, width: `${str(g?.arrowW)}px`, height: `${str(g?.arrowW)}px`, zIndex: "6", cursor: "pointer" }}>
-            <div style={{ position: "absolute", inset: "-3px", borderRadius: "8px", background: "rgba(226,58,48,.7)", boxShadow: "0 0 12px 4px rgba(226,58,48,.85)", opacity: g?.downDangerOp, animation: "dangerpulse .7s ease-in-out infinite alternate", pointerEvents: "none" }}></div>
-            <img src="art/btn-up.png" style={{ position: "relative", width: `${str(g?.arrowW)}px`, transform: `rotate(${str(g?.downRot)})`, filter: `drop-shadow(0 2px 3px rgba(20,30,20,.35)) ${str(g?.downTint)}`, transition: "filter .2s" }} />
-          </div>
-          {g?.hasMid ? (
-            <>
-              <div className="press-1" onClick={g?.onMid} style={{ position: "absolute", left: `${str(g?.arrowMidX)}px`, top: `${str(g?.arrowMidY)}px`, width: `${str(g?.arrowW)}px`, height: `${str(g?.arrowW)}px`, zIndex: "6", cursor: "pointer" }}>
-                <div style={{ position: "absolute", inset: "-3px", borderRadius: "8px", background: "rgba(226,58,48,.7)", boxShadow: "0 0 12px 4px rgba(226,58,48,.85)", opacity: g?.midDangerOp, animation: "dangerpulse .7s ease-in-out infinite alternate", pointerEvents: "none" }}></div>
-                <img src="art/btn-down.png" style={{ position: "relative", width: `${str(g?.arrowW)}px`, transform: `rotate(${str(g?.midRot)})`, filter: `drop-shadow(0 2px 3px rgba(20,30,20,.35)) ${str(g?.midTint)}`, transition: "filter .2s" }} />
-              </div>
-            </>
-          ) : null}
+          {g?.hasUp ? <MapButton z="6" x={g?.arrowX} y={g?.arrowUpY} size={g?.arrowW} img={UP} hot={g?.upDangerOp} tint={g?.upTint} onClick={g?.onUp} /> : null}
+          <MapButton z="6" x={g?.arrowDX} y={g?.arrowDownY} size={g?.arrowW} img={DOWN} rot={g?.downRot} hot={g?.downDangerOp} tint={g?.downTint} onClick={g?.onDown} />
+          {g?.hasMid ? <MapButton z="6" x={g?.arrowMidX} y={g?.arrowMidY} size={g?.arrowW} img={UP} rot={g?.midRot} hot={g?.midDangerOp} tint={g?.midTint} onClick={g?.onMid} /> : null}
         </>
       ) : null}
-      {each(g?.exitBtns).map((e, i8) => (
-        <Fragment key={i8}>
-          <div className="press-1" onClick={e?.pick} style={{ position: "absolute", left: `${str(e?.x)}px`, top: `${str(e?.y)}px`, width: "28px", height: "28px", zIndex: "6", cursor: "pointer" }}>
-            <div style={{ position: "absolute", inset: "-3px", borderRadius: "8px", background: "rgba(226,58,48,.7)", boxShadow: "0 0 12px 4px rgba(226,58,48,.85)", opacity: e?.dangerOp, animation: "dangerpulse .7s ease-in-out infinite alternate", pointerEvents: "none" }}></div>
-            <img src={e?.img} style={{ position: "relative", width: "28px", transform: `rotate(${str(e?.rot)})`, filter: `drop-shadow(0 2px 3px rgba(20,30,20,.35)) ${str(e?.tint)}`, transition: "filter .2s" }} />
-            {e?.dot ? <div style={{ position: "absolute", right: "-4px", top: "-4px", width: e.dotOn ? "12px" : "9px", height: e.dotOn ? "12px" : "9px", borderRadius: "50%", background: e.dot, border: "2px solid #fff", boxShadow: e.dotOn ? "0 0 0 1.5px #1b241d" : "0 1px 2px rgba(0,0,0,.35)", pointerEvents: "none" }}></div> : null}
-          </div>
-        </Fragment>
+      {each(g?.exitBtns).map((e, i) => (
+        <MapButton key={i} z="6" x={e?.x} y={e?.y} img={e?.img} rot={e?.rot} hot={e?.dangerOp} tint={e?.tint} ring={e?.dot} ringOn={e?.dotOn} onClick={e?.pick} />
       ))}
       {g?.j2Fork ? (
         <>
-          <div className="press-1" onClick={g?.onForkStraight} style={{ position: "absolute", left: `${str(g?.forkSX)}px`, top: `${str(g?.forkSY)}px`, width: "26px", height: "26px", zIndex: "6", cursor: "pointer" }}>
-            <div style={{ position: "absolute", inset: "-3px", borderRadius: "8px", background: "rgba(226,58,48,.7)", boxShadow: "0 0 12px 4px rgba(226,58,48,.85)", opacity: g?.forkSDangerOp, animation: "dangerpulse .7s ease-in-out infinite alternate", pointerEvents: "none" }}></div>
-            <img src="art/btn-up.png" style={{ position: "relative", width: "26px", transform: `rotate(${str(g?.forkSRot)})`, filter: `drop-shadow(0 2px 3px rgba(20,30,20,.35)) ${str(g?.forkSTint)}`, transition: "filter .2s" }} />
-          </div>
-          <div className="press-1" onClick={g?.onForkLeft} style={{ position: "absolute", left: `${str(g?.forkLX)}px`, top: `${str(g?.forkLY)}px`, width: "26px", height: "26px", zIndex: "6", cursor: "pointer" }}>
-            <div style={{ position: "absolute", inset: "-3px", borderRadius: "8px", background: "rgba(226,58,48,.7)", boxShadow: "0 0 12px 4px rgba(226,58,48,.85)", opacity: g?.forkLDangerOp, animation: "dangerpulse .7s ease-in-out infinite alternate", pointerEvents: "none" }}></div>
-            <img src="art/btn-down.png" style={{ position: "relative", width: "26px", transform: `rotate(${str(g?.forkLRot)})`, filter: `drop-shadow(0 2px 3px rgba(20,30,20,.35)) ${str(g?.forkLTint)}`, transition: "filter .2s" }} />
-          </div>
+          <MapButton z="6" x={g?.forkSX} y={g?.forkSY} size={26} img={DOWN} rot={g?.forkSRot} hot={g?.forkSDangerOp} tint={g?.forkSTint} onClick={g?.onForkStraight} />
+          <MapButton z="6" x={g?.forkLX} y={g?.forkLY} size={26} img={UP} rot={g?.forkLRot} hot={g?.forkLDangerOp} tint={g?.forkLTint} onClick={g?.onForkLeft} />
         </>
       ) : null}
     </>

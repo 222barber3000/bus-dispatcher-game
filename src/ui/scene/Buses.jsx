@@ -44,9 +44,9 @@ export default function Buses({ g }) {
             {b?.waitMark ? (
               <div data-bus-wait="1" onClick={b?.onPick} style={{ position: "absolute", left: "-37px", top: "-34px", width: "14px", height: "14px", borderRadius: "50%", background: "#f2c14e", border: "1.5px solid #1b241d", font: "800 9px/12px Unbounded", color: "#1b241d", textAlign: "center", cursor: "pointer", animation: "dangerpulse 1.2s ease-in-out infinite alternate" }}>…</div>
             ) : null}
-            <div style={{ position: "absolute", left: "-21px", top: "-34px", width: "42px", height: "16px", opacity: b?.gaugeOp, transition: "opacity .2s", display: "flex", alignItems: "center", justifyContent: "center", gap: "3px", background: "#1b241d", borderRadius: "8px", boxShadow: "0 2px 4px rgba(0,0,0,.35)" }}>
-              <div style={{ width: "5px", height: "8px", borderRadius: "2px", background: b?.gaugeFill }}></div>
-              <div style={{ font: "800 9px/1 Unbounded", color: "#fff", letterSpacing: "-.02em" }}>
+            <div style={{ position: "absolute", left: "-21px", top: "-34px", width: "42px", height: "16px", opacity: b?.gaugeOp, transition: "opacity .2s", display: "flex", alignItems: "center", justifyContent: "center", gap: "3px", background: "var(--glass)", borderRadius: "8px", boxShadow: "0 2px 5px rgba(15,20,25,.3)" }}>
+              <div style={{ width: "6px", height: "6px", borderRadius: "50%", background: b?.gaugeFill }}></div>
+              <div style={{ font: "700 9px/1 Onest", color: "#fff" }}>
                 {show(b?.load)}
               </div>
             </div>

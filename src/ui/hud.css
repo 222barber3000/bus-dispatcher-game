@@ -1,0 +1,33 @@
+/* Панели и кнопки поверх карты: тёмное стекло и светлые круги со стрелками (docs/style.md, «Интерфейс»).
+   Город под ними виден, яркими остаются только цвета автобусов и пассажиров. */
+:root { --glass:rgba(24,30,36,.88); --glass-ink:#f6f2ea; --glass-mute:#a9b0b5; --disc:#fbf8f1; --disc-ink:#1a2127; }
+.glass { background:var(--glass); color:var(--glass-ink); box-shadow:0 3px 10px rgba(15,20,25,.22); }
+/* слово для программ чтения с экрана: на экране вместо него иконка */
+.sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+
+.hud { display:flex; align-items:center; gap:8px; height:30px; padding:0 10px; box-sizing:border-box; border-radius:9px;
+  font:600 11.5px/1 Onest; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.hud > i { width:1px; height:13px; background:currentColor; opacity:.18; }
+.hud-item { position:relative; display:flex; align-items:center; gap:5px; }
+.hud-item > svg { color:var(--glass-mute); }
+.hud-mute { color:var(--glass-mute); }
+.hud-level { font:600 12px/1 Unbounded; }
+.hud-bar { width:34px; height:3px; border-radius:2px; background:rgba(246,242,234,.18); overflow:hidden; }
+.hud-bar > div { height:100%; border-radius:2px; background:var(--glass-ink); transition:width .4s; }
+
+.tools { display:flex; align-items:center; height:34px; padding:0 3px; border-radius:10px; }
+.tool { width:32px; height:32px; display:grid; place-items:center; border-radius:8px; cursor:pointer; transition:background .12s; }
+.tool:active, .tool-on { background:rgba(246,242,234,.16); }
+@media (hover: hover) { .tool:hover { background:rgba(246,242,234,.12); } }
+
+/* круглая кнопка на карте: стрелки маршрута, выезды, «ехать»; опасный поворот — красная и пульсирует */
+.map-btn { border-radius:50%; background:var(--disc); box-shadow:0 2px 6px rgba(15,20,25,.42); cursor:pointer; }
+.map-btn > img { position:relative; display:block; transition:filter .2s; pointer-events:none; }
+.map-btn-hot { position:absolute; inset:0; border-radius:50%; background:#d9382c; box-shadow:0 0 0 3px rgba(217,56,44,.35), 0 0 12px 3px rgba(217,56,44,.6);
+  animation:dangerpulse .7s ease-in-out infinite alternate; pointer-events:none; }
+.map-btn-ring { position:absolute; inset:0; border-radius:50%; pointer-events:none; }
+
+.plate { display:flex; align-items:center; border-radius:6px; font:600 8px/1 Onest; white-space:nowrap; }
+/* названия остановок в уровнях записаны прописными, на табличке — обычными буквами */
+.stop-name { text-transform:lowercase; }
+.stop-name::first-letter { text-transform:uppercase; }

@@ -70,6 +70,14 @@ export const GearIcon = p => (
   </Svg>
 );
 
+// пассажир — счётчик в панели уровня
+export const PersonIcon = p => (
+  <Svg {...p}>
+    <circle cx="12" cy="7.8" r="3.7" {...line} />
+    <path d="M4.8 20c.6-4.4 3.5-6.4 7.2-6.4s6.6 2 7.2 6.400" {...line} />
+  </Svg>
+);
+
 // автобус спереди: жёлтое стекло, фары, колёса — «гараж»
 export const BusIcon = p => (
   <Svg {...p}>
