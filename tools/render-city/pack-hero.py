@@ -1,7 +1,7 @@
 """Готовит крупные рендеры (run.mjs hero-…) для игры: автобусы и зал гаража, улица заставки, дорога между мирами,
-значки миров, автобус полосы загрузки. Размеры пишет в src/game/heroArt.js.
+значки миров. Размеры пишет в src/game/heroArt.js.
 Кадры: hero-street, hero-road (масштаб 2); hero-room, hero-top, hero-topcars, hero-world-{city,night,village,mega},
-hero-show-{city,van,mini,long,dd}-yellow-0, hero-show-city-yellow-{1…5}, hero-shadow-{модель}, hero-flat-{0…5} (масштаб 3).
+hero-show-{city,van,mini,long,dd}-yellow-0, hero-show-city-yellow-{1…5}, hero-shadow-{модель} (масштаб 3).
 Запуск из корня проекта: python3 tools/render-city/pack-hero.py [папка с рендером]"""
 import json
 import math
@@ -69,13 +69,6 @@ info['unit'] = unit
 frames = [img(f'show-city-yellow-{i}') for i in range(6)]
 info['wheels'], sheet = wheels(frames, frames[0].getbbox())
 save(sheet, ART / 'title/wheels.webp', 88)
-
-flat = [img(f'flat-{i}') for i in range(6)]
-box = flat[0].getbbox()
-info['flatWheels'], sheet = wheels(flat, box)
-info['flatRatio'] = round((box[3] - box[1]) / (box[2] - box[0]), 4)
-save(flat[0].crop(box), 'src/art/load-bus.webp', 84)
-save(sheet, 'src/art/load-wheels.webp', 84)
 
 save(img('room').convert('RGB').resize((1688, 524), Image.LANCZOS), ART / 'garage/room.webp', 84)
 street = img('street').convert('RGB')

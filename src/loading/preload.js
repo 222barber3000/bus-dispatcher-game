@@ -96,3 +96,8 @@ export function fontsReady(ms = 4000) {
   const load = Promise.all(want.map(f => document.fonts.load(f).catch(() => {})));
   return Promise.race([load, new Promise(r => setTimeout(r, ms))]);
 }
+
+// Ждёт, пока эти картинки скачаются и будут готовы к показу, но не дольше ms.
+export function imagesReady(urls, ms = 4000, decode = decodeImage) {
+  return Promise.race([Promise.all(urls.map(u => decode(u))), new Promise(r => setTimeout(r, ms))]);
+}

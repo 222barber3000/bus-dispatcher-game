@@ -63,11 +63,6 @@ window.hero = {
     M.reset(1, 1); anyBus(0, 0, id, col, { spin: spin * Math.PI / 24 });
     return shoot({ W: FRAME.w, H: FRAME.h, SC, N, view: { ...VIEW, k: FRAME.k * 38 / Math.max(38, LEN[id]), at: [0, id === 'dd' ? 10.5 : 7.5, 0] } }).map;
   },
-  // почти строго сбоку — для полосы загрузки, где дорога горизонтальная
-  flat(SC, N, spin) {
-    M.reset(1, 1); anyBus(0, 0, 'city', 'yellow', { spin: spin * Math.PI / 24 });
-    return shoot({ W: 160, H: 90, SC, N, view: { ...VIEW, yaw: 0, pitch: 0.24, k: 3.6, at: [0, 8, 0] } }).map;
-  },
   shadow(id, SC, N) {
     M.reset(1, 1); anyBus(0, 0, id, 'yellow');
     return shoot({ W: FRAME.w, H: FRAME.h, SC, N, catcher: true, view: { ...VIEW, k: FRAME.k * 38 / Math.max(38, LEN[id]), at: [0, id === 'dd' ? 10.5 : 7.5, 0] } }).map;
