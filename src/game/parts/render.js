@@ -35,7 +35,8 @@ export default {
   },
   // кнопки одного автобуса: стрелки у въезда, «ВПЕРЁД», развилка, выезды; нажатие — именно этому автобусу
   busCtl(g, playing) {
-    const id = this.curBus(), act = f => () => { this.useBus(id); f(); };
+    const id = this.curBus(), act = f => () => { this.useBus(id); f(); }, again = this.canReroute(g);
+    const turn = dir => act(() => (this.canReroute(this.state.g) ? this.reroute(dir) : this.go(dir)));
     const xf = g.waiting && g.status === 'play' ? this.exitFork(g.bus.node, g.route) : null, xd = xf && playing ? this.exitDangers(g) : {};
     const XIMG = { S: ['art/btn-down.png', '90deg'], E: ['art/btn-down.png', '90deg'], U: ['art/btn-down.png', '0deg'], D: ['art/btn-up.png', '0deg'] };
     const exitBtns = xf ? Object.keys(xf.opts).map(k => ({ x: xf.btn[k][0], y: xf.btn[k][1], img: XIMG[k][0], rot: XIMG[k][1],
@@ -51,7 +52,7 @@ export default {
       goRot: (this.curMap.goRotBy && this.curMap.goRotBy[g.bus.node === 'j2' ? 'j2_' + g.route : g.bus.node]) || this.curMap.goRot || '0deg',
       slA: g.waiting && g.bus.node === 'j1' ? 1 : 0,
       slB: g.waiting && g.bus.node === 'j2' ? 1 : 0,
-      waitingUp: g.waiting && g.bus.node === 'j1',
+      waitingUp: (g.waiting || again) && g.bus.node === 'j1',
       upDangerOp: up ? 1 : 0, upTint: up ? tint : '', goDangerOp: go ? 1 : 0, goTint: go ? tint : '',
       forkDangerOp: fk ? 1 : 0, forkTint: fk ? tint : '',
       forkSDangerOp: fk || dz.forkS ? 1 : 0, forkSTint: fk || dz.forkS ? 'hue-rotate(-20deg) saturate(3.2) brightness(.85)' : '',
@@ -59,9 +60,9 @@ export default {
       midDangerOp: md ? 1 : 0, midTint: md ? tint : '', downDangerOp: dn ? 1 : 0, downTint: dn ? 'hue-rotate(-20deg) saturate(3.2) brightness(.85)' : '',
       j2Fork: !!(g.waiting && g.bus.node === 'j2' && this.curMap.forkJ2 && g.route === this.curMap.forkJ2.route),
       goShow: g.waiting && g.bus.node !== 'j1' && !(g.bus.node === 'j2' && this.curMap.forkJ2 && g.route === this.curMap.forkJ2.route) && !this.exitFork(g.bus.node, g.route),
-      goX: spot[0] - 14, goY: spot[1] - 14,
+      goX: spot[0] - 14, goY: spot[1] - 14, goAlt: this.goSpots(g, spot),
       onForkStraight: act(() => this.go('straight')), onForkLeft: act(() => this.go('left')),
-      onUp: act(() => this.go('up')), onDown: act(() => this.go('down')), onMid: act(() => this.go('mid')),
+      onUp: turn('up'), onDown: turn('down'), onMid: turn('mid'),
       onStep: act(() => this.go(null)),
     };
   },
@@ -101,10 +102,13 @@ export default {
     });
     this._boardNow = multi ? perBus.map(p => p.board).filter(Boolean) : null;
     const mainCtl = perBus[this.curBus()].ctl;
-    // другие ждущие автобусы: значок «жду» над ними, нажатие на автобус отдаёт кнопки ему
-    if (multi && !this.superOn(g)) perBus.forEach((p, id) => {
-      const s = id === this.curBus() ? null : g.fleet[id] && g.fleet[id].g;
-      if (s && s.waiting && !p.hidden) Object.assign(p.view, { waitMark: 1, onPick: () => this.pickBus(s.bus.no) });
+    // кнопки сразу у всех ждущих автобусов; значок «…» — у того, кого держит другой автобус (fleet.js, layoutCtls).
+    // Нажатие на любой ждущий автобус делает его главным: табличка и подсказки — про него
+    const lay = multi && !this.superOn(g) ? this.layoutCtls(perBus.map(p => p.ctl), perBus.map(p => p.hidden)) : null;
+    if (lay) this.busStates().forEach(({ id, g: b }) => {
+      if (perBus[id].hidden) return;
+      if (lay.mark[id]) perBus[id].view.waitMark = 1;
+      if (b.waiting) perBus[id].view.onPick = () => this.pickBus(b.bus.no);
     });
     const carList = this.curMap.cars && this.cars && this._carRun === g.runId ? this.cars.map(c => {
       const v = c.axis === 'v', back = (c.x1 || 0) < (c.x0 || 0);
@@ -130,10 +134,9 @@ export default {
       ...diffVals,
       ...mainCtl,
       slA: perBus.some(p => p.ctl.slA) ? 1 : 0, slB: perBus.some(p => p.ctl.slB) ? 1 : 0,
-      // кнопки только одного автобуса — того, что ждёт дольше всех: решения по одному, без леса стрелок.
-      // Остальные ждущие стоят и получат свои кнопки по очереди (на уровне с одним автобусом — только его).
+      // у каждого ждущего автобуса свои кнопки: любым можно управлять, не дожидаясь другого
       // В супер-режиме автобусы едут сами: кнопок маршрутов нет
-      ctls: this.superOn(g) ? [] : multi ? [mainCtl] : perBus.filter(p => !p.hidden).map(p => p.ctl),
+      ctls: this.superOn(g) ? [] : lay ? lay.show.map(id => perBus[id].ctl) : perBus.filter(p => !p.hidden).map(p => p.ctl),
       buses: perBus.filter(p => !p.hidden).map(p => p.view),
       busCount: perBus.length,
       delivered: g.delivered, goal, waitA: g.waitA, waitB: g.waitB,

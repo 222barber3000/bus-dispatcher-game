@@ -328,6 +328,14 @@ export default {
     const dx = q[0] - p[0], dy = q[1] - p[1], L = Math.hypot(dx, dy) || 1;
     return [Math.round(q[0] + dx / L * 8), Math.round(q[1] + dy / L * 8)];
   },
+  // места для «вперёд» по порядку: обычное (goSpot), ближе к носу, справа и слева от носа.
+  // Запасные нужны, когда обычное занято кнопкой или кузовом другого автобуса (fleet.js, layoutCtls)
+  goSpots(g, spot) {
+    const dir = { a: 'up', b: 'down', c: 'mid', d: 'downLeft' }[g.bus.node] || g.route || 'up', d = this.visDist(g);
+    const p = this.pointAt(dir, d), q = this.pointAt(dir, d + 6), L = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1;
+    const ux = (q[0] - p[0]) / L, uy = (q[1] - p[1]) / L;
+    return [spot, ...[[31, 0], [2, 26], [2, -26]].map(([f, s]) => [Math.round(p[0] + ux * f - uy * s), Math.round(p[1] + uy * f + ux * s)])];
+  },
   // размер картинки автобуса на карте. Нос всегда в точке 12 px. Новые картинки (src/game/busArt.js)
   // рисуются длиннее длины по правилам (VIS, у гармошки ещё больше) и в своих пропорциях; старая bus-td — 34×16.6 растянутая по длине.
   busBox() {
