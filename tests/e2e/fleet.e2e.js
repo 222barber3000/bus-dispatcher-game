@@ -2,7 +2,7 @@
 // Игрок водит оба: у каждого свои стрелки и «вперёд». Проверяем, что оба выезжают, каждый нарисован
 // там, где он по игре, едет по асфальту, автобусы не въезжают друг в друга, а меню ставит на паузу оба.
 import { test, expect } from '@playwright/test';
-import { LEVELS, BODY, MAX_OFF_ROAD, POSE_FN, openGame, startLevel, captureRoadMask, gameState, drive } from './helpers.js';
+import { LEVELS, BODY, MAX_OFF_ROAD, POSE_FN, openGame, startLevel, captureRoadMask, gameState, drive, tap } from './helpers.js';
 
 // разные карты: улица с машинами, три дороги через мост, два выезда подряд, кольцо
 const PICK = [3, 5, 7, 8];
@@ -83,3 +83,29 @@ for (const L of LEVELS.filter(l => PICK.includes(l.n))) {
     expect(errors, 'ошибки на странице').toEqual([]);
   });
 }
+
+test('любым из двух ждущих автобусов можно управлять пальцем, не трогая другой', async ({ page }) => {
+  const errors = await openGame(page, { garage: { buses: ['city', 'van'] } });
+  await startLevel(page, 2);
+  const buses = () => page.evaluate(() => window.__game.busStates().map(s => ({ node: s.g.bus.node, waiting: s.g.waiting, moving: s.g.moving })));
+  // оба автобуса отправляем вниз, к одной остановке
+  const send = async (id, dir) => {
+    await expect.poll(async () => { const b = (await buses())[id]; return b.node === 'j1' && b.waiting; }, { timeout: 20_000 }).toBe(true);
+    await page.evaluate(([i, d]) => { const G = window.__game; G.useBus(i); G.go(d); }, [id, dir]);
+  };
+  await send(0, 'down'); await send(1, 'down');
+  await expect.poll(async () => (await buses())[0], { timeout: 20_000 }).toMatchObject({ node: 'b', waiting: true });
+  // дорога вниз занята первым: у второго остались стрелки, палец меняет выбор на «вверх»
+  await expect(page.locator('[data-bus-wait]')).toHaveCount(1);
+  const arrow = page.locator('.stage-scene .press-1').filter({ has: page.locator('img[src="art/btn-down.png"]') }).first();
+  await tap(page, arrow);
+  await expect.poll(async () => (await buses())[1], { timeout: 20_000 }).toMatchObject({ node: 'a', waiting: true });
+  // «вперёд» есть у обоих; нажимаем у второго — первый остаётся на месте
+  const go = page.locator('.stage-scene .press-1').filter({ has: page.locator('img[src="art/btn-go.png"]') });
+  await expect(go).toHaveCount(2);
+  const boxes = await go.evaluateAll(els => els.map((e, i) => ({ i, y: e.getBoundingClientRect().y })).sort((a, b) => a.y - b.y));
+  await tap(page, go.nth(boxes[0].i));
+  await expect.poll(async () => (await buses())[1].node).not.toBe('a');
+  expect((await buses())[0]).toMatchObject({ node: 'b', waiting: true });
+  expect(errors).toEqual([]);
+});

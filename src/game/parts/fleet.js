@@ -15,6 +15,8 @@ import { modelOf } from '../garage.js';
 import { play } from '../../audio/sound.js';
 
 export const MAX_BUSES = 4;
+// ближе скольких px до кузова стоящего автобуса мимо не проехать (кузов шириной 16–17 px и просвет)
+const PASS = 20;
 
 // поля автобуса в g
 export const BUS_G = ['mid', 'bus', 'moving', 'waiting', 'boarding', 'boardN', 'boardDelay', 'boardId', 'dir', 'route',
@@ -170,23 +172,101 @@ export default {
     for (const no of Object.keys(at)) if (!seen[no]) delete at[no];
     this._waitTick = tick;
   },
-  // игрок нажал на ждущий автобус: его кнопки показываются сразу, он встаёт первым в очередь решений
+  // игрок нажал на ждущий автобус: он становится главным, его кнопки точно видны
   pickBus(no) {
     const at = this._waitAt || (this._waitAt = {});
     if (at[no] == null) return;
-    at[no] = Math.min(...Object.values(at)) - 1;
+    at[no] = Math.min(0, ...Object.values(at)) - 1;
     this.setState(s => ({ g: Object.assign({}, s.g) }));
   },
-  // главный автобус для экрана (панель, подсказки, цвета на табличках, кнопки): тот, что ждёт игрока
-  // дольше всех, иначе — первый из выехавших
+  // главный автобус для экрана (панель, подсказки, цвета на табличках): выбранный нажатием, потом тот, кому
+  // надо выбрать дорогу (у остановки автобус может стоять долго и нарочно), потом тот, что ждёт дольше всех,
+  // иначе — первый из выехавших
   focusBus() {
     const st = this.busStates(), at = this._waitAt || {}, since = s => at[s.g.bus.no] ?? Infinity;
     const queued = st.map(s => s.g);
-    const wait = st.filter(s => s.g.waiting && !this.inTunnelQueue(s.g, queued)).sort((a, b) => since(a) - since(b) || a.g.bus.no - b.g.bus.no);
+    const rank = s => (since(s) <= 0 ? 0 : this.hasChoice(s.g) ? 1 : 2);
+    const wait = st.filter(s => s.g.waiting && !this.inTunnelQueue(s.g, queued)).sort((a, b) => rank(a) - rank(b) || since(a) - since(b) || a.g.bus.no - b.g.bus.no);
     if (wait.length) return wait[0].id;
     const all = st.map(s => s.g);
     const out = st.filter(s => !this.inTunnelQueue(s.g, all)).sort((a, b) => a.g.bus.no - b.g.bus.no);
     return out.length ? out[0].id : 0;
+  },
+  // автобус на развилке: у него несколько стрелок, а не одна «вперёд»
+  hasChoice(g) {
+    const n = g.bus.node, fk = this.curMap.forkJ2;
+    return n === 'j1' || !!(n === 'j2' && fk && g.route === fk.route) || !!this.exitFork(n, g.route);
+  },
+  // у въезда уже выбрали дорогу, но она занята другим автобусом: стрелки остаются, выбор можно поменять
+  canReroute(g) { return !g.waiting && !g.moving && g.bus.node === 'j1' && !!this.STOPS.j1 && this.blockedBy != null && g.status === 'play'; },
+  reroute(dir) {
+    if (!this.canReroute(this.state.g) || (dir === 'up' && this.curMap.noUp)) return;
+    // едет дальше сам, как и собирался: наперерез машине не тронется (autoGo)
+    this.setState(s => ({ g: Object.assign({}, s.g, { dir }) }));
+  },
+  // Кому из ждущих автобусов показать кнопки. Все ждущие управляются сразу, в любом порядке; ctls — кнопки
+  // автобусов по id (busCtl). Без кнопок автобус остаётся в двух случаях, тогда над ним значок «…»:
+  //   • впереди на его полосе стоит другой автобус: ехать некуда, кнопка появится, как только тот тронется;
+  //   • его стрелки легли бы на стрелки другого автобуса (двое у одного перекрёстка): первым решает тот, кто
+  //     ждёт дольше, а нажатие на автобус со значком (pick) отдаёт стрелки ему.
+  // Возвращает { show: [id], mark: { id: 'wait' | 'pick' } }.
+  layoutCtls(ctls, hidden) {
+    const st = this.busStates(), at = this._waitAt || {}, show = [], mark = {}, spots = [], ahead = {};
+    // кто кого держит: id стоящего автобуса впереди (у нажатых — тот, кого они уже пропускают)
+    this.forBuses(id => {
+      const g = this.state.g;
+      if (g.moving || g.boarding || hidden[id]) return;
+      if (g.waiting) ahead[id] = this.hasChoice(g) ? null : this.standsAhead(g);
+      else if (this.blockedBy != null) { ahead[id] = this.blockedBy; mark[id] = 'wait'; }
+    });
+    // двое держат друг друга — кнопки нужны обоим, иначе никто не тронется
+    const loop = id => { const seen = {}; let x = id; while (x != null && !seen[x]) { seen[x] = 1; x = ahead[x]; } return x != null; };
+    const bodies = this.forBuses(id => (hidden[id] || this.state.g.moving ? [] : this.busBody()));
+    const wait = st.filter(s => (s.g.waiting || ctls[s.id].waitingUp) && !hidden[s.id]).sort((a, b) => (at[a.g.bus.no] ?? Infinity) - (at[b.g.bus.no] ?? Infinity));
+    const free = (p, gap) => spots.every(q => Math.hypot(p[0] - q[0], p[1] - q[1]) >= gap);
+    for (const { id, g } of wait) {
+      const c = ctls[id];
+      if (g.waiting && ahead[id] != null && !loop(id)) { mark[id] = 'wait'; continue; }
+      let mine = this.ctlSpots(c);
+      if (c.goShow) {
+        // место «вперёд» выбираем один раз на стоянку: кнопка не прыгает, когда соседи приезжают и уезжают
+        const keep = this._goAt || (this._goAt = {}), key = g.bus.no + ':' + g.bus.node + ':' + g.route;
+        const old = keep[id] && keep[id].key === key ? keep[id].p : null;
+        const clear = p => free(p, 25) && bodies.every((b, i) => i === id || b.every(q => Math.hypot(p[0] - q[0], p[1] - q[1]) >= 22));
+        const p = old && free(old, 25) ? old : c.goAlt.find(clear) || null;
+        if (p) { keep[id] = { key, p }; c.goX = p[0] - 14; c.goY = p[1] - 14; mine = [p]; }
+      }
+      if (!mine.every(p => free(p, 24))) { mark[id] = mark[id] || 'pick'; continue; }
+      spots.push(...mine);
+      show.push(id);
+    }
+    return { show, mark };
+  },
+  // середины кнопок автобуса на сцене
+  ctlSpots(c) {
+    const m = this.curMap, w = (m.arrowW || 26) / 2, out = c.exitBtns.map(b => [b.x + 14, b.y + 14]);
+    if (c.waitingUp) {
+      if (!m.noUp) out.push([m.arrow[0] + w, m.arrow[1] + w]);
+      if (m.mid) out.push([m.arrowMid[0] + w, m.arrowMid[1] + w]);
+      out.push(m.arrowDown ? [m.arrowDown[0] + w, m.arrowDown[1] + w] : [m.arrow[0] + w, m.arrow[2] + w]);
+    }
+    if (c.j2Fork) out.push([m.forkJ2.straight[0] + 13, m.forkJ2.straight[1] + 13], [m.forkJ2.left[0] + 13, m.forkJ2.left[1] + 13]);
+    if (c.goShow) out.push([c.goX + 14, c.goY + 14]);
+    return out;
+  },
+  // стоящий автобус, который не даёт этому тронуться с места по единственной дороге (или null)
+  standsAhead(g) {
+    const from = g.bus.node, r = g.route, to = this.nextNode(from, g.dir, r), cum = this.cum(r);
+    if (this.IDX[from] == null || this.IDX[to] == null) return null;
+    return this.busBlocker(g, from, r, cum[this.IDX[from]] - this.backAt(from, r), cum[this.IDX[to]] - this.backAt(to, r), this.otherBuses().filter(o => !o.moving));
+  },
+  // кузов стоящего автобуса на дороге: точки от хвоста до носа (нос на 12 px впереди точки маршрута)
+  busBody() {
+    const g = this.state.g, atStart = g.bus.node === 'IN' || g.bus.node === 'j1', dir = atStart ? g.dir : (g.route || 'up');
+    const d = this.visDist(g), len = parseFloat(this.busBox().busW) || this.busLen(), pts = [];
+    for (let x = d + 12 - len; x < d + 12; x += 6) pts.push(this.pointAt(dir, x));
+    pts.push(this.pointAt(dir, d + 12));
+    return pts;
   },
   // id пассажиров, которых сейчас сажают другие автобусы (чтобы двое не сажали одного)
   othersBoarding() {
@@ -212,7 +292,7 @@ export default {
     return this.forBuses(id => {
       if (id === me) return null;
       const g = this.state.g;
-      return { id, node: g.bus.node, moving: !!g.moving, no: g.bus.no, blockedBy: this.blockedBy, pts: this.busTrack() };
+      return { id, node: g.bus.node, moving: !!g.moving, no: g.bus.no, blockedBy: this.blockedBy, pts: this.busTrack(), body: g.moving ? null : this.busBody() };
     }).filter(Boolean);
   },
   // можно ли ехать по отрезку [d0, d1] маршрута route: не въедем ли в другой автобус
@@ -234,6 +314,8 @@ export default {
     for (const o of others) {
       if (o.node === 'IN' && !o.moving) continue;
       if (!o.pts.some(q => ahead(q) && mine.some(p => Math.hypot(p[0] - q[0], p[1] - q[1]) < SAFE))) continue;
+      // стоящий на соседней дороге (например, у стоп-линии перед слиянием), мимо которого есть место, не мешает
+      if (o.body && !o.body.some(q => mine.some(p => Math.hypot(p[0] - q[0], p[1] - q[1]) < PASS))) continue;
       if (!o.moving && o.blockedBy === this.curBus() && g.bus.no < o.no) continue;
       return o.id;
     }
