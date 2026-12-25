@@ -1,4 +1,4 @@
-// Создано tools/make-cars.py — размеры моделей легковых машин на сцене, px (нос вправо).
+// Размеры моделей легковых машин на дороге, px (нос вправо). Рисунки — tools/render-city (CARS в models.js).
 export const CAR_ART = {
   hatch: { w: 22.3, h: 13.0 },
   sedan: { w: 26.0, h: 13.0 },

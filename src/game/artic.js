@@ -1,11 +1,12 @@
 // Гофра гармошки: тёмный «веер» между передней и задней секциями.
 // Каждый кадр строим его по пути автобуса: снаружи поворота гофра растягивается, внутри сжимается.
-// Секции рисует Buses.jsx: передняя — правая половина картинки (от 50 % длины), задняя — левые 42 %,
-// между ними на картинке гофра (42–50 %), её место и занимает веер.
+// Секции — отдельные объёмные кузова (Buses.jsx, SpinBody): передняя — половина длины автобуса, задняя — 42 %,
+// между ними гофра (42–50 %), её место и занимает веер.
 
 export const REAR_PART = 0.42;   // задняя секция: доля длины картинки до начала гофры
 export const FRONT_PART = 0.5;   // передняя секция начинается здесь
 const RIBS = 5;                  // складок на гофре
+const TOP = 7.4;                 // верх гофры выше земли на экране, px
 
 let host = null;
 const paths = new Map();
@@ -62,7 +63,11 @@ export function articulate(pathStr, d, wv, h) {
   const ribs = [];
   for (let i = 1; i < RIBS; i++) {
     const k = i / RIBS, m = (a, b) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
-    ribs.push('M' + q(m(rT, fT)) + 'L' + q(m(rB, fB)));
+    const [x1, y1] = m(rT, fT), [x2, y2] = m(rB, fB);
+    ribs.push('M' + q([x1, y1 - TOP]) + 'L' + q([x2, y2 - TOP]));
   }
-  return { rear, poly: [rT, fT, fB, rB].map(q).join(' '), ribs: ribs.join(''), edges: 'M' + q(rT) + 'L' + q(fT) + 'M' + q(rB) + 'L' + q(fB) };
+  // стенки гофры: от земли до верха (TOP px вверх по экрану) под каждым краем
+  const up = v => [v[0], v[1] - TOP], c4 = [rT, fT, fB, rB];
+  const walls = c4.map((a, i) => { const b = c4[(i + 1) % 4]; return 'M' + q(a) + 'L' + q(b) + 'L' + q(up(b)) + 'L' + q(up(a)) + 'Z'; }).join('');
+  return { rear, ang, down: f.dy > 0.2, walls, poly: c4.map(up).map(q).join(' '), ribs: ribs.join('') };
 }

@@ -64,7 +64,8 @@ describe('список файлов для прелоадера', () => {
     const list = listAssets('public').map(a => a.url);
     expect(list).toContain('art/hero-bus.png');
     expect(list).toContain('art/kit/grass.webp');
-    expect(list).toContain('art/level1-v2.webp');
+    for (let n = 1; n <= 10; n++) { expect(list).toContain(`art/maps/${n}.webp`); expect(list).toContain(`art/maps/lit-${n}.webp`); }
+    for (const c of ['yellow', 'red', 'blue', 'green']) { expect(list).toContain(`art/spin/city-${c}.webp`); expect(list).toContain(`art/pax/${c}.webp`); }
     expect(list.some(u => u.startsWith('art/b/') || u.startsWith('art/park/') || u.startsWith('art/tiles/'))).toBe(false);
   });
 });

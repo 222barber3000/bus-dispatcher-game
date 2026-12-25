@@ -59,6 +59,8 @@ export function applyIdea(level, idea, n) {
     for (const k of ['old', 'hurry', 'patience']) if (idea[k] != null) map.traits[k] = idea[k];
   }
   if (idea.tip) map.tip = idea.tip;
+  // своя сетка дорог — без готовой картинки карты (map.scene): уровень соберётся из плиток art/kit
+  if (idea.map && (idea.map.grid || idea.map.bg)) delete map.scene;
   if (idea.map) Object.assign(map, clone(idea.map));
   L.fromIdea = true;
   return L;

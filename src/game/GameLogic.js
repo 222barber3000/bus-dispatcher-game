@@ -8,6 +8,7 @@ import { buildGridMap } from './gridMap.js';
 import bus from './parts/bus.js';
 import { articulate } from './artic.js';
 import { busLife } from './busLife.js';
+import { spinBus, turnBus } from './busSprite.js';
 import traffic from './parts/traffic.js';
 import zebra from './parts/zebra.js';
 import passengers from './parts/passengers.js';
@@ -162,17 +163,17 @@ export default class GameLogic extends Logic {
           const ds = this.forBuses(() => this.visDist().toFixed(1) + 'px');
           for (const el of els) {
             const v = ds[+(el.dataset.busId || 0)] || ds[0]; if (el.style.offsetDistance !== v) el.style.offsetDistance = v;
-            // покачивание, стоп-сигналы и поворотники (game/busLife.js)
-            if (el.dataset.life) busLife(el, el.dataset.busId || '0', el.dataset.life, parseFloat(v));
+            // покачивание, стоп-сигналы и поворотники (game/busLife.js), ракурс объёмного автобуса (game/busSprite.js)
+            if (el.dataset.life) { busLife(el, el.dataset.busId || '0', el.dataset.life, parseFloat(v)); spinBus(el, el.dataset.life, parseFloat(v)); }
           }
           // гармошка: задняя секция на шарнире и гофра между секциями (game/artic.js)
           for (const el of document.querySelectorAll('[data-bellows]')) {
             const id = el.dataset.busId || '0', d = parseFloat(ds[+id] || ds[0]);
             const a = articulate(el.dataset.path, d, +el.dataset.wv, +el.dataset.h);
-            const [poly, ribs, edges] = el.children;
-            poly.setAttribute('points', a.poly); ribs.setAttribute('d', a.ribs); edges.setAttribute('d', a.edges);
+            const [walls, poly, ribs] = el.children;
+            walls.setAttribute('d', a.walls); poly.setAttribute('points', a.poly); ribs.setAttribute('d', a.ribs);
             const rear = el.parentNode.querySelector('[data-bus-rear][data-bus-id="' + id + '"]');
-            if (rear) { rear.style.transform = a.rear; rear.style.visibility = 'visible'; }
+            if (rear) { rear.style.transform = a.rear; rear.style.visibility = 'visible'; rear.style.zIndex = a.down ? 0 : 2; turnBus(rear, a.ang); }
           }
         }
       } catch (e) {}

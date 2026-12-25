@@ -1,7 +1,7 @@
 // Автобус: маршруты, движение по ним, остановки, развилки и вид автобуса на экране.
 // Методы подключаются к GameLogic (см. GameLogic.js), внутри них this — это игра.
-import { busColorsOf, unloadAt, hexOf, terminalOfRoute, terminalsOf } from '../colors.js';
-import { BUS_ART, VIS } from '../busArt.js';
+import { shapeOf, hasBusArt, busColorsOf, unloadAt, hexOf, terminalOfRoute, terminalsOf } from '../colors.js';
+import { VIS } from '../busSprite.js';
 
 // Полоса автобуса и длины пути по точкам маршрута. Маршруты карты не меняются, а спрашивают их тысячи раз
 // в секунду (опасные стрелки, машины, автобусы), поэтому считаем один раз и храним, пока жив сам маршрут.
@@ -336,18 +336,11 @@ export default {
     const ux = (q[0] - p[0]) / L, uy = (q[1] - p[1]) / L;
     return [spot, ...[[31, 0], [2, 26], [2, -26]].map(([f, s]) => [Math.round(p[0] + ux * f - uy * s), Math.round(p[1] + uy * f + ux * s)])];
   },
-  // размер картинки автобуса на карте. Нос всегда в точке 12 px. Новые картинки (src/game/busArt.js)
-  // рисуются длиннее длины по правилам (VIS, у гармошки ещё больше) и в своих пропорциях; старая bus-td — 34×16.6 растянутая по длине.
+  // размер автобуса на карте. Нос всегда в точке 12 px. Рисуется длиннее длины по правилам (VIS в busSprite.js)
   busBox() {
-    const MIN_H = 16;
-    const w = this.busLen(), art = BUS_ART[this.busModel().id];
-    if (!art) return { busW: w + 'px', busL: (12 - w) + 'px' };
-    // короткие модели не уже 16 px: иначе шаттл на полосе выглядит игрушечной палочкой
-    const wv = +(w * (art.vis || VIS)).toFixed(1), h = +Math.max(MIN_H, wv / art.aspect).toFixed(2);
-    const box = { busW: wv + 'px', busL: (12 - wv) + 'px', busH: h + 'px', busT: (-h / 2) + 'px', busOpenH: +(h * (1 + art.openPad)).toFixed(2) + 'px', busArt: true };
+    const id = this.busModel().id, wv = +(this.busLen() * (VIS[id] || VIS.other)).toFixed(1);
     // гармошка: заднюю секцию и гофру каждый кадр ставит GameLogic (game/artic.js)
-    if (this.busModel().id === 'long') Object.assign(box, { artic: wv / 2 + 'px', wv, hv: h });
-    return box;
+    return { model: id, wv, busW: wv + 'px', busL: (12 - wv) + 'px', artic: id === 'long' };
   },
 
   busView(g) {
@@ -401,7 +394,7 @@ export default {
     const tdRot = (!g.moving && b.node === 'j1') ? Math.round(-localTan) + 'deg' : '0deg';
     const below = dir === 'down' && (b.node === 'b' || b.node === 'j1' || b.node === 'j2');
     const back = this.backAt(b.node, dir);
-    return { path: this.pathStr(dir), dist: this.visDist(g).toFixed(1) + 'px', rot: rot, img: this.busImg(this.busColor), ...this.busBox(), ...(() => { const pt = this.paintNow(); return { paintFilter: pt.filter, paintOverlay: pt.overlay }; })(), bands: this.busBands(this.busCols), imgOpen: this.busImg(this.busColor, true),
+    return { path: this.pathStr(dir), dist: this.visDist(g).toFixed(1) + 'px', rot: rot, color: hasBusArt(this.busColor) ? this.busColor : 'yellow', mark: this.opts.colorMarks ? shapeOf(this.busColor) : null, ...this.busBox(), ...(() => { const pt = this.paintNow(); return { paintFilter: pt.filter, paintOverlay: pt.overlay }; })(), bands: this.busBands(this.busCols),
       rollName: mv && !useIso ? 'busroll' : 'none', bobName: mv ? 'busbob' : 'none',
       op1: useIso ? 0 : (mv ? 0 : 1), op2: 0, op3: 0, op4: 0,
       isoOp: useIso ? 1 : 0, spriteRot: spriteRot, tdRot: tdRot,

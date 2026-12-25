@@ -79,7 +79,7 @@ export default {
   // «Цветной кузов»: части кузова дополнительных цветов с картинками для модели выбранного автобуса
   busBands(cols) {
     const joint = this.busModel().id === 'long' ? [REAR_PART, FRONT_PART] : null;
-    return bandsOf(cols, joint).map(b => Object.assign(b, { img: this.busImg(b.c), imgOpen: this.busImg(b.c, true) }));
+    return bandsOf(cols, joint).map(b => Object.assign(b, { img: this.busImg(b.c) }));
   },
   setGarageTab(tab) { play('click'); this.setState(s => ({ g: Object.assign({}, s.g, { garageTab: tab }) })); },
   // витрина открывается на выбранной модели
@@ -109,7 +109,7 @@ export default {
       // покраска-награда (Платина) видна, только когда получена в Зале славы
       garagePaints: PAINTS.filter(p => !p.trophy || gar.paints.includes(p.id)).map(p => {
         const owned = gar.paints.includes(p.id), active = gar.paint === p.id, afford = coins >= p.price;
-        return { name: p.name, img: 'art/bus-td.png', filter: p.filter, overlay: p.overlay || 'none',
+        return { name: p.name, img: 'art/spin/icon/city-yellow.webp', filter: p.filter, overlay: p.overlay || 'none',
           btnLabel: active ? 'ВЫБРАНА' : owned ? 'ВЫБРАТЬ' : p.price,
           btnCoin: !active && !owned,
           btnKind: active ? 'green' : owned ? 'light' : afford ? 'yellow' : 'off',

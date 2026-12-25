@@ -160,6 +160,7 @@ export function buildGridMap(m) {
   }
   // без маршрута «вверх» автобус по умолчанию стоит на прямом маршруте
   if (!routes.up && routes.mid) routes.up = routes.mid;
-  const out = Object.assign({}, m, routes, { idx, tiles, extraRoutes: Object.keys(routes).filter(k => !k.endsWith('~') && !['up', 'down', 'mid', 'downLeft'].includes(k)) });
+  // готовая объёмная карта (map.scene, tools/render-city): дорога, дома и деревья уже на картинке
+  const out = Object.assign({}, m, routes, m.scene ? { bg: `art/maps/${m.scene}.webp` } : {}, { idx, tiles: m.scene ? [] : tiles, extraRoutes: Object.keys(routes).filter(k => !k.endsWith('~') && !['up', 'down', 'mid', 'downLeft'].includes(k)) });
   return out;
 }

@@ -1,14 +1,9 @@
-"""Рисует копии спрайтов пассажиров и автобусов со значком формы цвета
-(режим «Значки цветов» для дальтоников). Результат: public/art/mark/.
-Запуск из корня проекта: python3 tools/make-color-marks.py"""
+"""Фигуры режима «Значки цветов» (для дальтоников): mark() рисует фигуру цвета поверх картинки.
+Зовёт tools/render-city/pack.py: значки автобусов и человечки со значком."""
 import math
-from pathlib import Path
 from PIL import Image, ImageDraw
 
-ART = Path('public/art')
-OUT = ART / 'mark'
 SHAPE = {'yellow': 'circle', 'red': 'triangle', 'blue': 'square', 'green': 'diamond', 'purple': 'star'}
-BUS = {'yellow': '', 'red': '-red', 'blue': '-blue', 'green': '-green'}
 
 
 def poly(shape, cx, cy, r):
@@ -42,13 +37,3 @@ def mark(img, shape, cx, cy, r, line):
             d.ellipse([(cx - rad) * k, (cy - rad) * k, (cx + rad) * k, (cy + rad) * k], fill=fill)
     small = big.resize(img.size, Image.LANCZOS)
     return Image.alpha_composite(img, small)
-
-
-if __name__ == '__main__':
-    OUT.mkdir(exist_ok=True)
-    # копии пассажиров со значком делает tools/make-pax.py
-    for c, suf in BUS.items():
-        for kind in ('bus-td', 'bus-td-open'):
-            src = Image.open(ART / f'{kind}{suf}.png').convert('RGBA')
-            mark(src, SHAPE[c], src.width / 2, 43, 22, 5).save(OUT / f'{kind}{suf}.png')
-    print('ok')
