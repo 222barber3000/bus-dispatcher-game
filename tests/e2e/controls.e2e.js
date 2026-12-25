@@ -7,7 +7,7 @@ test('меню ставит игру на паузу: время и автобу
   await startLevel(page, 2, { buses: 1 });
   // дождаться, пока автобус поедет
   await page.waitForFunction(() => window.__game.state.g.moving && window.__game.visDist() > 60, null, { timeout: 15_000 });
-  await tap(page, page.getByText('УРОВНИ', { exact: true }));
+  await tap(page, page.getByLabel('Уровни', { exact: true }));
   await expect.poll(async () => (await gameState(page)).menuOpen).toBe(true);
   const a = await gameState(page);
   await page.waitForTimeout(2500);
@@ -48,7 +48,7 @@ test('на паузе монету забрать нельзя', async ({ page }
   const coin = page.locator('[data-bonus-tap]');
   await expect(coin).toBeVisible({ timeout: 5000 });
   const box = await coin.boundingBox();
-  await tap(page, page.getByText('УРОВНИ', { exact: true }));
+  await tap(page, page.getByLabel('Уровни', { exact: true }));
   await expect.poll(async () => (await gameState(page)).menuOpen).toBe(true);
   await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
   const s = await gameState(page);

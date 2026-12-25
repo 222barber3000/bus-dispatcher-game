@@ -13,7 +13,7 @@ export default function SuperButton({ g }) {
   // доля кольца: копится — по шкале, автопилот — убывает анимацией
   const ring = (
     <svg width={SIZE} height={SIZE} style={{ position: "absolute", left: "0", top: "0", transform: "rotate(-90deg)" }}>
-      <circle cx={SIZE / 2} cy={SIZE / 2} r={R} fill="none" stroke={lit ? "rgba(255,255,255,.6)" : "#e8eae6"} strokeWidth="3.5" />
+      <circle cx={SIZE / 2} cy={SIZE / 2} r={R} fill="none" stroke={lit ? "rgba(255,255,255,.6)" : "rgba(246,242,234,.16)"} strokeWidth="3.5" />
       {active
         ? <circle key={g.superKey} className="super-ring" cx={SIZE / 2} cy={SIZE / 2} r={R} fill="none" stroke="#5a3a06" strokeWidth="3.5" strokeLinecap="round"
             strokeDasharray={LEN} style={{ "--len": LEN, animationDuration: g.superDur, animationPlayState: g.superState }} />
@@ -29,11 +29,11 @@ export default function SuperButton({ g }) {
           {ready ? <div className="super-glow"></div> : null}
           <div className={ready ? "press-1" : undefined} onClick={ready ? g.onSuper : undefined} role={ready ? "button" : undefined} aria-label="Супер-режим"
             style={{ position: "absolute", inset: "0", borderRadius: "50%", cursor: ready ? "pointer" : "default",
-              background: lit ? "radial-gradient(circle at 40% 35%,#fff1b0,#f2c14e 55%,#e8a33d)" : "rgba(255,255,255,.94)",
+              background: lit ? "radial-gradient(circle at 40% 35%,#fff1b0,#f2c14e 55%,#e8a33d)" : "var(--glass)",
               boxShadow: "0 4px 10px rgba(20,30,20,.25)", opacity: lit ? 1 : 0.92 }}>
             {ring}
             <div style={{ position: "absolute", inset: "0", display: "flex", alignItems: "center", justifyContent: "center" }}>
-              <BoltIcon size={ready ? 22 : 18} color={lit ? "#5a3a06" : "#b8bcb4"} style={lit ? undefined : { filter: "grayscale(1) opacity(.6)" }} />
+              <BoltIcon size={ready ? 22 : 18} color={lit ? "#5a3a06" : "#a9b0b5"} style={lit ? undefined : { filter: "grayscale(1) opacity(.8)" }} />
             </div>
           </div>
           {lit ? <div style={tag(active ? "#fff" : "#fff3c4")}>{active ? 'АВТОПИЛОТ' : 'СУПЕР'}</div> : null}

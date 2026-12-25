@@ -3,8 +3,11 @@
 import { STAMPS, autoLamps } from '../gridMap.js';
 import { CAR_ART } from '../carArt.js';
 import { PER_WORLD, WORLDS } from '../worlds.js';
-import { stopPlan, hexOf, terminalsOf, terminalOfRoute, PALETTE, busColorsOf } from '../colors.js';
+import { stopPlan, hexOf, terminalsOf, terminalOfRoute, busColorsOf } from '../colors.js';
 import { modelOf } from '../garage.js';
+
+// опасный поворот: круг кнопки красный (ui/scene/MapButton.jsx), стрелка на нём белая
+const HOT_ICON = 'brightness(0) invert(1)';
 
 export default {
   // цветная точка на кнопке выезда: на какую конечную он ведёт (только на картах с цветными конечными)
@@ -17,11 +20,8 @@ export default {
   // таблички цветных конечных
   terminalVals(g) {
     return terminalsOf(this.curMap).map(t => {
-      const c = t.colors[0];
-      // конечная на два цвета: табличка пополам и два значка пассажиров
-      const bg = t.colors.length > 1 ? 'linear-gradient(90deg,' + t.colors.map((x, i) => hexOf(x) + ' ' + (i * 100 / t.colors.length) + '% ' + ((i + 1) * 100 / t.colors.length) + '%').join(',') + ')' : hexOf(c);
-      return { id: t.id, x: t.sign[0], y: t.sign[1], arrow: t.arrow, hex: hexOf(c), bg, ink: t.colors.length > 1 ? '#fff' : (PALETTE[c] || {}).ink || '#fff',
-        img: this.paxImg(c), imgs: t.colors.map(x => this.paxImg(x)), on: g.status === 'play' && t.colors.some(x => this.busCols.includes(x)) };
+      return { id: t.id, x: t.sign[0], y: t.sign[1], arrow: t.arrow, hex: hexOf(t.colors[0]), hexes: t.colors.map(hexOf),
+        on: g.status === 'play' && t.colors.some(x => this.busCols.includes(x)) };
     });
   },
   // счётчики цветов на табличке остановки: [{ img, hex, n, on }], пусто на одноцветных уровнях
@@ -40,11 +40,11 @@ export default {
     const xf = g.waiting && g.status === 'play' ? this.exitFork(g.bus.node, g.route) : null, xd = xf && playing ? this.exitDangers(g) : {};
     const XIMG = { S: ['art/btn-down.png', '90deg'], E: ['art/btn-down.png', '90deg'], U: ['art/btn-down.png', '0deg'], D: ['art/btn-up.png', '0deg'] };
     const exitBtns = xf ? Object.keys(xf.opts).map(k => ({ x: xf.btn[k][0], y: xf.btn[k][1], img: XIMG[k][0], rot: XIMG[k][1],
-      dangerOp: xd[k] ? 1 : 0, tint: xd[k] ? 'hue-rotate(-58deg) saturate(3.2) brightness(.9)' : '', pick: act(() => this.go('x' + k)),
+      dangerOp: xd[k] ? 1 : 0, tint: xd[k] ? HOT_ICON : '', pick: act(() => this.go('x' + k)),
       ...this.exitDot(xf.opts[k]) })) : [];
     // стрелка «вверх» и «ВПЕРЁД» на выезде сверху краснеют, пока поворот грозит аварией
     const dz = playing ? this.dangers(g) : {}, up = !!dz.up, go = !!(dz.merge || dz.go), fk = !!dz.fork, md = !!dz.mid, dn = !!dz.down;
-    const tint = 'hue-rotate(-58deg) saturate(3.2) brightness(.9)';
+    const tint = HOT_ICON;
     const spot = this.goSpot(g);
     return {
       busId: id,
@@ -55,9 +55,9 @@ export default {
       waitingUp: (g.waiting || again) && g.bus.node === 'j1',
       upDangerOp: up ? 1 : 0, upTint: up ? tint : '', goDangerOp: go ? 1 : 0, goTint: go ? tint : '',
       forkDangerOp: fk ? 1 : 0, forkTint: fk ? tint : '',
-      forkSDangerOp: fk || dz.forkS ? 1 : 0, forkSTint: fk || dz.forkS ? 'hue-rotate(-20deg) saturate(3.2) brightness(.85)' : '',
+      forkSDangerOp: fk || dz.forkS ? 1 : 0, forkSTint: fk || dz.forkS ? tint : '',
       forkLDangerOp: fk || dz.forkL ? 1 : 0, forkLTint: fk || dz.forkL ? tint : '',
-      midDangerOp: md ? 1 : 0, midTint: md ? tint : '', downDangerOp: dn ? 1 : 0, downTint: dn ? 'hue-rotate(-20deg) saturate(3.2) brightness(.85)' : '',
+      midDangerOp: md ? 1 : 0, midTint: md ? tint : '', downDangerOp: dn ? 1 : 0, downTint: dn ? tint : '',
       j2Fork: !!(g.waiting && g.bus.node === 'j2' && this.curMap.forkJ2 && g.route === this.curMap.forkJ2.route),
       goShow: g.waiting && g.bus.node !== 'j1' && !(g.bus.node === 'j2' && this.curMap.forkJ2 && g.route === this.curMap.forkJ2.route) && !this.exitFork(g.bus.node, g.route),
       goX: spot[0] - 14, goY: spot[1] - 14, goAlt: this.goSpots(g, spot),
@@ -236,11 +236,11 @@ export default {
       tutX: (this.curMap.tutPos || [422, 58])[1] < 50 ? 464 : (this.curMap.tutPos || [422, 58])[0], tutY: (this.curMap.tutPos || [422, 58])[1],
       tutW: (this.curMap.tutPos || [422, 58])[1] < 50 ? 268 : 340,
       clock: Math.floor(g.timeLeft / 60) + ':' + String(g.timeLeft % 60).padStart(2, '0'),
-      clockColor: g.timeLeft <= 15 ? '#c2453f' : g.timeLeft <= 40 ? '#d88a1f' : '#1b241d',
+      clockColor: g.timeLeft <= 15 ? '#ff7a6b' : g.timeLeft <= 40 ? '#f2b64a' : '',
       over: g.status !== 'play' && (!g.crash || !!g.crashCard),
       stars: g.status === 'win' ? sr.count : 0,
       levelKicker: 'УРОВЕНЬ ' + g.level + ' · ' + this.level(g.level).name.toUpperCase() + diffVals.difficultyTag,
-      taskLabel: 'УРОВЕНЬ ' + g.level,
+      taskLabel: 'УРОВЕНЬ ' + g.level, levelN: g.level,
       overTitle: g.status === 'win' ? 'Все на работе!' : g.crash ? 'Авария!' : 'Время вышло!',
       overBtn: g.status === 'win'
         ? 'УРОВЕНЬ ' + (g.level + 1)

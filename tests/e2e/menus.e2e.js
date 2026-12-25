@@ -7,7 +7,7 @@ const patch = (page, more) => page.evaluate(more => {
   G.setState(s => ({ g: Object.assign({}, s.g, more === 'win' ? { status: 'win', delivered: G.goal, timeLeft: 60 } : more) }));
 }, more);
 const run = page => page.evaluate(() => { const g = window.__game.state.g; return { runId: g.runId, delivered: g.delivered, timeLeft: g.timeLeft }; });
-const back = page => page.getByText('МЕНЮ', { exact: true });
+const back = page => page.getByLabel('Меню', { exact: true });
 
 test('«МЕНЮ» посреди уровня: «ПРОДОЛЖИТЬ» возвращает в тот же заезд', async ({ page }) => {
   const errors = await openGame(page);

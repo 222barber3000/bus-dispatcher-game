@@ -3,11 +3,12 @@ import { Fragment } from 'react';
 import { show, str, each } from '../helpers.js';
 
 // число ждущих на табличке; на цветных уровнях — по цветам, цвет текущего автобуса выделен
+const chipInk = hex => (hex === '#f2c14e' ? '#22190a' : '#fff');
 function StopCount({ chips, n }) {
   if (!chips || !chips.length) return (
     <div style={{ display: "flex", alignItems: "center", gap: "3px" }}>
-      <div style={{ width: "5px", height: "8px", borderRadius: "2px", background: "#e8a33d" }}></div>
-      <div style={{ font: "800 8px/1 Unbounded", color: "#1b241d" }}>
+      <div style={{ width: "6px", height: "6px", borderRadius: "50%", background: "#f2c14e" }}></div>
+      <div style={{ font: "700 8.4px/1 Onest" }}>
         {show(n)}
       </div>
     </div>
@@ -15,9 +16,9 @@ function StopCount({ chips, n }) {
   return (
     <div style={{ display: "flex", alignItems: "center", gap: "3px" }}>
       {chips.map((c, i) => (
-        <div key={i} data-chip={c.on ? 'on' : 'off'} style={{ display: "flex", alignItems: "center", gap: "2px", height: "12px", padding: "0 4px 0 2px", borderRadius: "6px", background: c.on ? c.hex : "#eef0ea", boxShadow: c.on ? "0 0 0 1.5px #1b241d" : "none", opacity: c.dim, transition: "opacity .25s, background .25s" }}>
-          <div data-icon="1" style={{ width: "8px", height: "8px", backgroundImage: c.img, backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "center", filter: c.on ? "drop-shadow(0 0 1px #fff)" : "none" }}></div>
-          <div style={{ font: "800 8px/1 Unbounded", color: c.on && c.hex !== "#f2c14e" ? "#fff" : "#1b241d" }}>
+        <div key={i} data-chip={c.on ? 'on' : 'off'} style={{ display: "flex", alignItems: "center", gap: "3px", height: "12px", padding: "0 4px", borderRadius: "6px", background: c.on ? c.hex : "transparent", opacity: c.on ? 1 : 0.8, transition: "opacity .25s, background .25s" }}>
+          <div style={{ width: "6px", height: "6px", borderRadius: "50%", background: c.on ? "currentColor" : c.hex, color: c.on ? chipInk(c.hex) : undefined }}></div>
+          <div style={{ font: "700 8.4px/1 Onest", color: c.on ? chipInk(c.hex) : undefined }}>
             {show(c.n)}
           </div>
         </div>
@@ -33,8 +34,8 @@ function Patience({ dur, play }) {
   return (
     <>
       <svg data-patience="1" viewBox="0 0 16 16" style={{ position: "absolute", left: "-3px", top: "-3px", width: "16px", height: "16px", overflow: "visible", pointerEvents: "none" }}>
-        <circle cx="8" cy="8" r="7" fill="none" stroke="rgba(255,255,255,.85)" strokeWidth="3.2" />
-        <circle cx="8" cy="8" r="7" fill="none" stroke="#3f9b5c" strokeWidth="2.2" strokeLinecap="round" strokeDasharray="44" transform="rotate(-90 8 8)" style={{ ...anim, animationName: "patring" }} />
+        <circle cx="8" cy="8" r="7" fill="none" stroke="rgba(24,30,36,.45)" strokeWidth="1.8" />
+        <circle cx="8" cy="8" r="7" fill="none" stroke="#3f9b5c" strokeWidth="1.8" strokeLinecap="round" strokeDasharray="44" transform="rotate(-90 8 8)" style={{ ...anim, animationName: "patring" }} />
       </svg>
       <div style={{ position: "absolute", left: "6px", top: "-11px", width: "8px", height: "8px", borderRadius: "50%", background: "#e8524a", color: "#fff", font: "900 6.5px/8px Unbounded", textAlign: "center", boxShadow: "0 1px 2px rgba(0,0,0,.35)", opacity: 0, ...anim, animationName: "patwarn" }}>!</div>
     </>
@@ -73,8 +74,8 @@ export default function Stops({ g }) {
           ))}
         </>
       ) : null}
-      <div style={{ position: "absolute", left: `${str(g?.nameAX)}px`, top: `${str(g?.nameAY)}px`, height: "16px", opacity: g?.nameShow, transition: "opacity .2s", zIndex: "5", display: "flex", alignItems: "center", gap: "6px", padding: "0 7px", borderRadius: "5px", background: "#fff", boxShadow: "0 1px 3px rgba(30,45,25,.35)" }}>
-        <div className="stop-name" style={{ font: "800 7.2px/1 Onest", color: "#1b241d", letterSpacing: ".04em" }}>
+      <div className="glass" style={{ position: "absolute", left: `${str(g?.nameAX)}px`, top: `${str(g?.nameAY)}px`, height: "16px", opacity: g?.nameShow, transition: "opacity .2s", zIndex: "5", display: "flex", alignItems: "center", gap: "6px", padding: "0 7px", borderRadius: "6px" }}>
+        <div className="stop-name" style={{ font: "600 7.6px/1 Onest", letterSpacing: ".02em" }}>
           {show(g?.nameALabel)}
         </div>
         <StopCount chips={g?.chipsA} n={g?.waitA} />
@@ -96,8 +97,8 @@ export default function Stops({ g }) {
           </div>
         </Fragment>
       ))}
-      <div style={{ position: "absolute", left: `${str(g?.nameBX)}px`, top: `${str(g?.nameBY)}px`, height: "16px", opacity: g?.nameShow, transition: "opacity .2s", zIndex: "5", display: "flex", alignItems: "center", gap: "6px", padding: "0 7px", borderRadius: "5px", background: "#fff", boxShadow: "0 1px 3px rgba(30,45,25,.35)" }}>
-        <div className="stop-name" style={{ font: "800 7.2px/1 Onest", color: "#1b241d", letterSpacing: ".04em" }}>
+      <div className="glass" style={{ position: "absolute", left: `${str(g?.nameBX)}px`, top: `${str(g?.nameBY)}px`, height: "16px", opacity: g?.nameShow, transition: "opacity .2s", zIndex: "5", display: "flex", alignItems: "center", gap: "6px", padding: "0 7px", borderRadius: "6px" }}>
+        <div className="stop-name" style={{ font: "600 7.6px/1 Onest", letterSpacing: ".02em" }}>
           {show(g?.nameBLabel)}
         </div>
         <StopCount chips={g?.chipsB} n={g?.waitB} />
@@ -119,8 +120,8 @@ export default function Stops({ g }) {
           </div>
         </Fragment>
       ))}
-      <div style={{ position: "absolute", left: `${str(g?.nameCX)}px`, top: `${str(g?.nameCY)}px`, height: "16px", opacity: g?.nameCShow, transition: "opacity .2s", zIndex: "5", display: "flex", alignItems: "center", gap: "6px", padding: "0 7px", borderRadius: "5px", background: "#fff", boxShadow: "0 1px 3px rgba(30,45,25,.35)" }}>
-        <div className="stop-name" style={{ font: "800 7.2px/1 Onest", color: "#1b241d", letterSpacing: ".04em" }}>
+      <div className="glass" style={{ position: "absolute", left: `${str(g?.nameCX)}px`, top: `${str(g?.nameCY)}px`, height: "16px", opacity: g?.nameCShow, transition: "opacity .2s", zIndex: "5", display: "flex", alignItems: "center", gap: "6px", padding: "0 7px", borderRadius: "6px" }}>
+        <div className="stop-name" style={{ font: "600 7.6px/1 Onest", letterSpacing: ".02em" }}>
           {show(g?.nameCLabel)}
         </div>
         <StopCount chips={g?.chipsC} n={g?.waitC} />

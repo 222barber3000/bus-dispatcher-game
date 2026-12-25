@@ -37,7 +37,7 @@ function Row({ label, value, onChange, dim }) {
   );
 }
 
-// variant: 'chip' — белая плашка (уровень), 'compact' — строка в настройках, 'play' — как кнопка «ИГРАТЬ»
+// variant: 'tool' — иконка в тёмной панели уровня, 'chip' — белая плашка, 'compact' — строка в настройках, 'play' — как кнопка «ИГРАТЬ»
 export default function VolumeControl({ g, where, align = 'right', compact = false, variant = compact ? 'compact' : 'chip' }) {
   if (!g) return null;
   const open = g.volOpen === where;
@@ -49,8 +49,12 @@ export default function VolumeControl({ g, where, align = 'right', compact = fal
           style={{ width: "46px", height: "46px", borderRadius: "15px", ...(open ? { "--face": "#f0ae48" } : null) }}>
           <SpeakerIcon state={g.volIcon} size={24} color="#22190a" />
         </div>
+      ) : variant === 'tool' ? (
+        <div className={"tool" + (open ? " tool-on" : "")} data-vol-btn={where} onClick={() => g.onVolToggle(where)} role="button" aria-label="Звук" title="Звук (клавиша M)">
+          <SpeakerIcon state={g.volIcon} size={17} color="currentColor" />
+        </div>
       ) : (
-        <div className={"btn btn-sm " + (open ? "btn-cream" : "btn-light")} data-vol-btn={where} {...(where === 'hud' ? { onClick: () => g.onVolToggle(where) } : press(() => g.onVolToggle(where)))} title="Звук (клавиша M)"
+        <div className={"btn btn-sm " + (open ? "btn-cream" : "btn-light")} data-vol-btn={where} {...press(() => g.onVolToggle(where))} title="Звук (клавиша M)"
           style={{ flexDirection: compact ? "row" : "column", gap: compact ? "6px" : "3px",
             padding: compact ? "0 12px" : "5px 8px", height: compact ? "34px" : "auto", borderRadius: compact ? "11px" : "12px" }}>
           <SpeakerIcon state={g.volIcon} />
