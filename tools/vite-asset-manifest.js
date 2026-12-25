@@ -8,7 +8,7 @@ import { join } from 'node:path';
 
 // Какие папки внутри public/ грузить и какие файлы в них брать.
 // art/b, art/park, art/tiles не берём: это заготовки, игра их пока не использует.
-const DIRS = ['art', 'art/car', 'art/kit', 'art/kit/lit', 'art/maps', 'art/spin', 'art/spin/icon', 'art/spin/icon/mark', 'art/pax', 'art/pax/mark', 'sounds', 'music'];
+const DIRS = ['art', 'art/car', 'art/kit', 'art/kit/lit', 'art/maps', 'art/spin', 'art/spin/icon', 'art/spin/icon/mark', 'art/pax', 'art/pax/mark', 'art/title', 'art/garage', 'art/drive', 'art/world', 'sounds', 'music'];
 const EXT = /\.(png|webp|jpe?g|svg|mp3|ogg|wav|m4a)$/i;
 
 const ID = 'virtual:asset-manifest';

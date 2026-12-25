@@ -26,11 +26,10 @@
 .pl-stop.on .label { color: #3f6b4a; }
 .pl-stop.last .label { transform: translateX(-100%); }
 
-.pl-bus { position: absolute; top: 160px; width: 140px; height: 72px; will-change: transform; }
+.pl-bus { position: absolute; top: 171px; width: 140px; height: 72px; will-change: transform; }
 .pl-body { position: relative; }
 .pl-body > img { display: block; }
-.pl-wheel { position: absolute; }
-.pl-wheel img { display: block; }
+.pl-wheel { position: absolute; background-size: 600% 200%; }
 .pl-bus.moving .pl-body { animation: busbob .35s ease-in-out infinite; }
 .pl-shadow { position: absolute; left: 10px; right: 6px; bottom: -5px; height: 9px; border-radius: 50%; background: rgba(27,36,29,.28); }
 .pl-puff { position: absolute; left: -8px; bottom: 16px; width: 14px; height: 14px; border-radius: 50%; background: #c9c3b3; opacity: 0; }

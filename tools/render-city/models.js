@@ -10,25 +10,29 @@ export const PITCH = 50 * Math.PI / 180, S = 1 / Math.sin(PITCH), RISE = Math.co
 // матовое (m), стекло (g), окна со светом ночью (w), лампы (e)
 export let parts;
 let seed = 1;
-export function reset(n) { seed = n * 7919 + 13; parts = { m: [], g: [], w: [], e: [] }; }
+let dep = S, big = 1;   // растяжение глубины и увеличение: заставка и гараж снимаются под другим углом (hero.js)
+export function reset(n, depth = S) { seed = n * 7919 + 13; dep = depth; big = 1; parts = { m: [], g: [], w: [], e: [] }; }
+export const zoom = k => { big = k; };
 export const R = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
 export const rr = (a, b) => a + R() * (b - a), pick = a => a[Math.floor(R() * a.length)];
 
-function put(geo, color, x, y, h, o = {}) {
+export function put(geo, color, x, y, h, o = {}) {
   geo = geo.index ? geo.toNonIndexed() : geo;
+  if (big !== 1 && !o.grad && (o.k === 'g' || o.k === 'w')) { geo.computeBoundingBox(); const { min, max } = geo.boundingBox; o = { ...o, grad: (X, Y) => 0.55 + 0.95 * (Y - min.y) / (max.y - min.y || 1) }; }   // крупно: стекло светлее кверху
   const n = geo.attributes.position.count, c = new THREE.Color(color), a = new Float32Array(n * 3);
-  for (let i = 0; i < n; i++) a.set([c.r, c.g, c.b], i * 3);
+  const q = geo.attributes.position;
+  for (let i = 0; i < n; i++) { const t = o.grad ? o.grad(q.getX(i), q.getY(i), q.getZ(i)) : 1; a.set([c.r * t, c.g * t, c.b * t], i * 3); }
   geo.setAttribute('color', new THREE.BufferAttribute(a, 3));
   geo.deleteAttribute('uv');
   if (o.pre) geo.applyMatrix4(o.pre);
   if (o.ry) geo.rotateY(o.ry);
-  geo.translate(x, h, y); geo.scale(1, 1, S);
+  geo.translate(x, h, y); geo.scale(big, big, big * dep);
   if (!o.smooth) geo.computeVertexNormals();
   parts[o.k || 'm'].push(geo);
 }
-const box = (x, y, h0, w, d, h, c, o = {}) => put(o.r ? new RoundedBoxGeometry(w, h, d, 2, o.r) : new THREE.BoxGeometry(w, h, d), c, x, y, h0 + h / 2, o);
-const cyl = (x, y, h0, r1, r2, h, c, o = {}) => put(new THREE.CylinderGeometry(r1, r2, h, o.n || 28), c, x, y, h0 + h / 2, o);
-const shade = (c, v = 0.05) => { const k = new THREE.Color(c), h = {}; k.getHSL(h); return k.setHSL(h.h + rr(-0.01, 0.01), h.s, Math.min(0.97, h.l * (1 + rr(-v, v)))).getStyle(); };
+export const box = (x, y, h0, w, d, h, c, o = {}) => put(o.r ? new RoundedBoxGeometry(w, h, d, 2, o.r) : new THREE.BoxGeometry(w, h, d), c, x, y, h0 + h / 2, o);
+export const cyl = (x, y, h0, r1, r2, h, c, o = {}) => put(new THREE.CylinderGeometry(r1, r2, h, o.n || 28), c, x, y, h0 + h / 2, o);
+export const shade = (c, v = 0.05) => { const k = new THREE.Color(c), h = {}; k.getHSL(h); return k.setHSL(h.h + rr(-0.01, 0.01), h.s, Math.min(0.97, h.l * (1 + rr(-v, v)))).getStyle(); };
 
 // ---------- дома: y1 — линия фасада на карте, дом растёт от неё вверх
 export const PAL = { cream: '#e8dcc4', brick: '#b5654a', sand: '#d9b98c', rose: '#cf9a86', white: '#eee9df', slate: '#8896a0', olive: '#a7a883', terra: '#c97b54', mint: '#a9bfae', blue: '#8fa6b8' };
@@ -184,7 +188,7 @@ export function bellows(x, y, L) { for (let i = 0; i < 5; i++) box(x + (i - 2) *
 
 // человек стоит лицом к игроку: одежда — цвет пассажира, пожилой — седой, в шляпе и с тростью
 export function man(x, y, col, old) {
-  const c = BODY[col];
+  const c = BODY[col] || col;
   for (const s of [-1, 1]) box(x + s * 0.95, y, 0, 1.4, 1.6, 3.6, '#33404c', { r: 0.4 });
   put(new THREE.CapsuleGeometry(2.35, 2.6, 5, 14), c, x, y, 5.9, { smooth: true }); for (const s of [-1, 1]) box(x + s * 2.6, y + 0.2, 3.7, 1.2, 1.4, 4.1, c, { r: 0.5 });
   put(new THREE.SphereGeometry(2, 16, 12), pick(['#e9bd97', '#d39f77', '#f0cba8']), x, y, 11, { smooth: true });

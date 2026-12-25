@@ -4,24 +4,26 @@
 // board — скорость посадки (0.8 — посадка на 25% дольше).
 // Порядок в списке — порядок на витрине гаража (от маленького к большому).
 // side — картинка сбоку для витрины, sideW — её ширина относительно «Городского».
-// Картинки моделей (кроме «Городского») — из Gemini по образцу hero-bus.png, фон вырезан.
+// Картинки моделей рисует tools/render-city (coach.js — сами автобусы, pack-hero.py — вырезка и размеры в heroArt.js).
 // unlock — номер уровня, который надо пройти, чтобы модель можно было купить (до этого в гараже замок).
-// Меняя картинку, давайте файлу новое имя (например long-v3.webp): иначе браузер может показывать старую из кэша.
+// Меняя картинку, давайте файлу новое имя (например long-v4.webp): иначе браузер может показывать старую из кэша.
+import { HERO } from './heroArt.js';
+
 export const MODELS = [
   { id: 'van', unlock: 2, name: 'Шаттл', seats: -4, speed: 1.35, len: 0.7, board: 1, price: 300, isNew: true,
-    side: 'art/garage/van-v2.webp', sideW: 0.75,
+    side: 'art/garage/van-v3.webp', sideW: HERO.bus.van.w,
     about: '4 места, самый быстрый и короткий: проскакивает перекрёсток первым.' },
   { id: 'mini', unlock: 3, name: 'Мини', seats: -2, speed: 1.2, len: 0.85, board: 1, price: 500,
-    side: 'art/garage/mini-v2.webp', sideW: 0.9,
+    side: 'art/garage/mini-v3.webp', sideW: HERO.bus.mini.w,
     about: '6 мест, но на 20% быстрее и короче: легче проскочить перекрёсток.' },
   { id: 'city', name: 'Городской', seats: 0, speed: 1, len: 1, board: 1, price: 0,
-    side: 'art/hero-bus.png', sideW: 1,
+    side: 'art/garage/city-v3.webp', sideW: 1,
     about: 'Обычный автобус: 8 мест, средняя скорость.' },
   { id: 'long', unlock: 5, name: 'Гармошка', seats: 4, speed: 0.85, len: 1.35, board: 1, price: 1500,
-    side: 'art/garage/long-v2.webp', sideW: 1.51,
+    side: 'art/garage/long-v3.webp', sideW: HERO.bus.long.w,
     about: '12 мест, но на 15% медленнее и длиннее: дольше занимает перекрёсток.' },
   { id: 'dd', unlock: 7, name: 'Двухэтажный', seats: 8, speed: 0.8, len: 1.1, board: 0.8, price: 3000, isNew: true,
-    side: 'art/garage/dd-v2.webp', sideW: 1.2,
+    side: 'art/garage/dd-v3.webp', sideW: HERO.bus.dd.w,
     about: '16 мест, но медленный и посадка на 25% дольше. Короче «Гармошки».' },
 ];
 

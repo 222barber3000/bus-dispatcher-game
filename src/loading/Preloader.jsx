@@ -13,21 +13,17 @@ import { preloadAssets, fontsReady } from './preload.js';
 import './preloader.css';
 import Stage from '../ui/stage/Stage.jsx';
 import { audioRunning, tryAutoStart } from '../audio/sound.js';
-// Тот же автобус, что на заставке игры (public/art/hero-bus.png), уменьшенный до 16 КБ:
-// он приходит вместе с кодом прелоадера и виден сразу, ещё до загрузки остального.
-import busImg from '../art/hero-bus-small.webp';
-// Диски колёс, вырезанные из той же картинки и растянутые в круг: крутятся поверх автобуса.
-import wheelRear from '../art/hero-wheel-rear.webp';
-import wheelFront from '../art/hero-wheel-front.webp';
+// Объёмный автобус сбоку (tools/render-city): он приходит вместе с кодом прелоадера и виден сразу,
+// ещё до загрузки остального. Колёса — лист 6×2 кадров по 7,5°, рисунок диска повторяется через 45°.
+import busImg from '../art/load-bus.webp';
+import wheelsImg from '../art/load-wheels.webp';
+import { HERO } from '../game/heroArt.js';
 
 const TRACK_X = 40;
 const TRACK_W = 764;
 const BUS_W = 140;
-const BUS_H = Math.round(BUS_W * 362 / 700 * 10) / 10;
-// где диски на исходной картинке hero-bus.png (700×362): x, y, ширина, высота
-const S = BUS_W / 700;
-const WHEELS = [[wheelRear, 90, 252, 52, 67], [wheelFront, 406, 265, 58, 72]];
-const WHEEL_R = 48 * S; // радиус колеса вместе с шиной, px: от него зависит скорость вращения
+const BUS_H = Math.round(BUS_W * HERO.flatRatio * 10) / 10;
+const WHEEL_R = BUS_W / 38 * 2.75; // радиус колеса вместе с шиной, px: от него зависит скорость вращения
 const MIN_TIME = 1.2; // даже из кэша поездка длится не меньше этого, секунды
 const FONT_WEIGHT = 40000; // вес шрифтов в полосе, «байт»
 
@@ -133,10 +129,8 @@ export default function Preloader({ extra = [], onReady, onGone }) {
             <div className="pl-shadow" />
             <div className="pl-body">
               <img src={busImg} alt="" width={BUS_W} height={BUS_H} draggable="false" />
-              {WHEELS.map(([src, x, y, w, h]) => (
-                <div key={src} className="pl-wheel" style={{ left: x * S + 'px', top: y * S + 'px', width: w * S + 'px', height: h * S + 'px' }}>
-                  <img src={src} alt="" draggable="false" style={{ width: h * S + 'px', height: h * S + 'px', marginLeft: (w - h) / 2 * S + 'px', transform: `scaleX(${w / h}) rotate(${angle}deg)` }} />
-                </div>
+              {HERO.flatWheels.map(([x, y, w, h], i) => (
+                <div key={i} className="pl-wheel" style={{ left: x + '%', top: y + '%', width: w + '%', height: h + '%', backgroundImage: `url(${wheelsImg})`, backgroundPosition: `${Math.floor(angle / 7.5) % 6 * 20}% ${i * 100}%` }} />
               ))}
             </div>
           </div>

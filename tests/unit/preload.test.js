@@ -62,7 +62,8 @@ describe('preloadAssets', () => {
 describe('список файлов для прелоадера', () => {
   it('берёт спрайты игры и пропускает заготовки', () => {
     const list = listAssets('public').map(a => a.url);
-    expect(list).toContain('art/hero-bus.png');
+    expect(list).toContain('art/garage/city-v3.webp');
+    for (const f of ['title/street', 'title/wheels', 'garage/room', 'drive/road', 'world/city']) expect(list).toContain(`art/${f}.webp`);
     expect(list).toContain('art/kit/grass.webp');
     for (let n = 1; n <= 10; n++) { expect(list).toContain(`art/maps/${n}.webp`); expect(list).toContain(`art/maps/lit-${n}.webp`); }
     for (const c of ['yellow', 'red', 'blue', 'green']) { expect(list).toContain(`art/spin/city-${c}.webp`); expect(list).toContain(`art/pax/${c}.webp`); }

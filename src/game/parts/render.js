@@ -317,6 +317,8 @@ export default {
         const unlocked = n === g.level || this.levelOpen(n);
         const bst = cfg ? this.best(n, sel) : null;
         return { n, name,
+          // кусочек карты на карточке; ночные уровни темнее
+          thumb: cfg?.map?.scene ? `url(art/maps/thumb-${cfg.map.scene}.webp)` : 'none', night: !!cfg?.map?.night,
           starsN: bst ? bst.stars : 0,
           goalLabel: cfg ? this.goalOf(n, sel) + ' пас. · ' + cfg.seconds + ' с' : 'скоро',
           busesLabel: cfg ? 'автобусов: до ' + this.busLimit(n) : '',

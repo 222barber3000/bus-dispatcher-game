@@ -16,19 +16,19 @@ export const PER_WORLD = 10;
 
 export const WORLDS = [
   { id: 'city', name: 'Город', menuTitle: 'Маршруты города', about: 'Спальные районы, окраины и рынок',
-    theme: { accent: '#3f9b5c', icon: 'art/kit/house_red.webp' }, at: [125, 210],
+    theme: { accent: '#3f9b5c', icon: 'art/world/city.webp' }, at: [125, 210],
     music: { menu: 'depot', levels: ['morning', 'rush', 'evening'], every: 3 }, ambience: 'city',
     horns: ['hornCar', 'hornBeep', 'hornTruck', 'hornAngry'] },
   { id: 'night', name: 'Ночной город', menuTitle: 'Ночные маршруты', about: 'Фонари, ночные рейсы и пустые улицы',
-    theme: { accent: '#3d5a9e', icon: 'art/kit/house_blue.webp', filter: 'brightness(.7) saturate(1.3) hue-rotate(15deg)' }, at: [335, 115],
+    theme: { accent: '#3d5a9e', icon: 'art/world/night.webp' }, at: [335, 115],
     music: { menu: 'nightDepot', levels: ['midnight', 'neon'], every: 5 }, ambience: 'night',
     horns: ['hornCar', 'hornMoped'] },
   { id: 'village', name: 'Деревня', menuTitle: 'Деревенские маршруты', about: 'Просёлки, мосты и остановки у полей',
-    theme: { accent: '#c98f1c', icon: 'art/kit/house_green.webp' }, at: [545, 210],
+    theme: { accent: '#c98f1c', icon: 'art/world/village.webp' }, at: [545, 210],
     music: { menu: 'farm', levels: ['fields', 'harvest'], every: 5 }, ambience: 'village',
     horns: ['hornTractor', 'hornTruck', 'hornBeep'] },
   { id: 'mega', name: 'Мегаполис', menuTitle: 'Маршруты мегаполиса', about: 'Пробки, развязки и толпы пассажиров',
-    theme: { accent: '#9b5de5', icon: 'art/kit/house_shop.webp' }, at: [740, 115],
+    theme: { accent: '#9b5de5', icon: 'art/world/mega.webp' }, at: [740, 115],
     music: { menu: 'tower', levels: ['metro', 'skyline'], every: 5 }, ambience: 'mega',
     horns: ['hornAngry', 'hornTaxi', 'hornCar', 'hornTruck'] },
 ];

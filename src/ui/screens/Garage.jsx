@@ -17,8 +17,8 @@ export default function Garage({ g }) {
         <div className="btn btn-light btn-sm" {...press(g?.onCloseGarage)} style={{ width: "34px", height: "34px", borderRadius: "11px", font: "800 13px/1 Onest" }} aria-label="Назад">
           <BackIcon size={16} />
         </div>
-        <div style={{ font: "800 18px/1 Unbounded", color: "#1b241d" }}>Гараж</div>
-        <div style={{ display: "flex", gap: "6px", marginLeft: "14px" }}>
+        <div className={g?.garageTab === 'models' ? "glass" : undefined} style={{ height: "32px", padding: g?.garageTab === 'models' ? "0 12px" : "0", borderRadius: "10px", font: "700 15px/32px Unbounded" }}>Гараж</div>
+        <div style={{ display: "flex", gap: "6px", marginLeft: "4px" }}>
           {each(g?.garageTabs).map((t, i) => (
             <div key={i} className={"btn btn-sm " + (t.on ? "btn-ink" : "btn-light")} data-garage-tab={i} {...press(t.onPick)} style={{ ...btn, height: "32px", padding: "0 14px" }}>{show(t.name)}</div>
           ))}
@@ -103,18 +103,16 @@ function Showcase({ s, f }) {
   };
   return (
     <>
-      <div className="gar-stage" data-garage-stage="1" onPointerDown={down} onPointerUp={up} onPointerCancel={() => { sx.current = null; }}>
-        <div className="gar-wall"></div><div className="gar-floor"></div>
-        <div className="gar-beam"></div><div className="gar-lamp"></div>
-        <div className="gar-name" data-garage-name="1">
+      <div className="gar-stage" data-garage-stage="1" style={{ backgroundImage: "url(art/garage/room.webp)", backgroundSize: "100% 100%" }} onPointerDown={down} onPointerUp={up} onPointerCancel={() => { sx.current = null; }}>
+        <div className="glass gar-name" data-garage-name="1">
           {show(s.name)}
           {s.chip ? <div><span className={"gar-chip" + (s.chipNew ? " new" : "") + (s.chipHave ? " have" : "") + (s.chipLock ? " lock" : "")}>{s.chipLock ? <LockIcon size={10} /> : null}{show(s.chip)}</span></div> : null}
         </div>
         {f ? <Fleet f={f} /> : null}
         <div className="gar-dots">{each(s.dots).map((on, i) => <i key={i} className={on ? "on" : ""}></i>)}</div>
-        <div className="gar-plat"></div>
-        <div key={s.key} className={"gar-bus" + (s.dir ? " gar-in-" + s.dir : "") + (s.locked ? " gar-locked" : "")}>
-          <img src={s.img} alt="" draggable="false" style={{ width: s.imgW, filter: s.locked ? undefined : s.paintFilter !== 'none' ? s.paintFilter + ' drop-shadow(0 6px 4px rgba(60,40,0,.25))' : undefined }} />
+        <div key={s.key} className={"gar-bus" + (s.dir ? " gar-in-" + s.dir : "") + (s.locked ? " gar-locked" : "")} style={{ '--fx': s.foot[0] * -100 + '%', '--fy': s.foot[1] * -100 + '%' }}>
+          <img className="gar-shadow" src={s.shadow} alt="" />
+          <img src={s.img} alt="" draggable="false" style={{ width: s.imgW, filter: s.locked || s.paintFilter === 'none' ? undefined : s.paintFilter }} />
           {s.locked ? (
             <div className="gar-lock" data-garage-lock="1">
               <div className="gar-lock-ic"><LockIcon size={30} /></div>
@@ -148,7 +146,7 @@ function Showcase({ s, f }) {
 // Парк: все купленные автобусы. Каждый — ещё одно место на маршруте (на уровне едут одновременно).
 function Fleet({ f }) {
   return (
-    <div className="gar-fleet" data-garage-fleet="1" onPointerDown={e => e.stopPropagation()}>
+    <div className="glass gar-fleet" data-garage-fleet="1" onPointerDown={e => e.stopPropagation()}>
       <div className="gar-fleet-t">{show(f.title)}</div>
       <div className="gar-fleet-pics">
         {each(f.pics).map((p, i) => <img key={i} src={p.img} alt={p.name} title={p.name} draggable="false" style={{ width: p.w }} />)}

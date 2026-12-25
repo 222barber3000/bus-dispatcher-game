@@ -1,5 +1,6 @@
 // Гараж: покупка и выбор модели автобуса, улучшения. Открывается с заставки.
 // Методы подключаются к GameLogic (см. GameLogic.js), внутри них this — это игра.
+import { HERO } from '../heroArt.js';
 import * as save from '../../storage/save.js';
 import { MODELS, UPGRADES, PAINTS, MULTI, DEFAULT_GARAGE, BASE_LEN, FLEET_MAX, modelOf, paintOf, multiCount, fleetFee, modelLocked } from '../garage.js';
 import { bandsOf } from '../colors.js';
@@ -29,10 +30,10 @@ export default {
   // длина кузова на карте в пикселях
   busLen() { return Math.round(BASE_LEN * this.busModel().len); },
   // объёмная картинка выбранного автобуса сбоку (как на витрине гаража) с его покраской:
-  // для карты мира и дороги между мирами. w — ширина относительно «Городского».
+  // для карты мира; top — он же сверху, для дороги между мирами. w — ширина относительно «Городского».
   busPic() {
     const m = this.busModel(), paint = paintOf(this.garage().paint);
-    return { img: m.side, w: m.sideW, filter: paint.filter };
+    return { img: m.side, top: 'art/drive/bus-' + m.id + '.webp', w: m.sideW, filter: paint.filter };
   },
   // модель ещё за замком: нужный уровень не пройден
   modelLocked(m) { return modelLocked(m, this.savedUnlocked()); },
@@ -149,7 +150,7 @@ export default {
           locked,
           lockText: locked ? 'Пройди уровень ' + m.unlock : '',
           idx: i, dir: this.state.g.garageDir || 0, key: m.id,
-          name: m.name, about: m.about, img: m.side, imgW: Math.round(231 * m.sideW) + 'px',
+          name: m.name, about: m.about, img: m.side, shadow: 'art/garage/shadow-' + m.id + '.webp', foot: HERO.bus[m.id].foot, imgW: Math.round(231 * m.sideW) + 'px',
           paintFilter: paint.filter,
           chip: locked ? 'закрыт' : have ? 'в парке: ' + have : m.price === 0 ? 'стартовый' : m.isNew ? 'новинка' : '',
           chipNew: !locked && !have && !!m.isNew, chipHave: !locked && have > 0, chipLock: locked,
