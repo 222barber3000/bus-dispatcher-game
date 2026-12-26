@@ -1,9 +1,5 @@
 // Рендер карт уровней 1–10, автобусов и людей. Запуск: node tools/render-city/run.mjs [что через запятую] [масштаб] [проходы] [папка]
-<<<<<<< HEAD
-// Что: номера уровней (village-7 и mega-7 — та же карта в виде Деревни и Мегаполиса), men, cars, icons, bus-МОДЕЛЬ-ЦВЕТ (city, van, mini, dd, longf, longr; yellow, red, blue, green).
-=======
-// Что: номера уровней, men, folk, cars, icons, bus-МОДЕЛЬ-ЦВЕТ (city, van, mini, dd, longf, longr; yellow, red, blue, green).
->>>>>>> Прохожие в приглушённых цветах
+// Что: номера уровней (village-7 и mega-7 — та же карта в виде Деревни и Мегаполиса), men, folk, cars, icons, bus-МОДЕЛЬ-ЦВЕТ (city, van, mini, dd, longf, longr; yellow, red, blue, green).
 // Крупные виды (hero.js) — hero-…, их список и упаковка в pack-hero.py.
 // Экран загрузки (loading.js) — load-ЧАСТЬ и load-ЧАСТЬ-sh, упаковка в pack-load.py.
 // Без аргументов — все карты в 3× и 40 проходов (около минуты на карту без видеокарты).
@@ -13,11 +9,7 @@ import { createServer } from 'node:http';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
 
-<<<<<<< HEAD
-const NUM = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], ALL = [...NUM, ...NUM.map(n => 'village-' + n), ...NUM.map(n => 'mega-' + n), 'men', 'cars', 'icons', ...['city', 'van', 'mini', 'dd', 'longf', 'longr'].flatMap(m => ['yellow', 'red', 'blue', 'green'].map(c => `bus-${m}-${c}`))].join();
-=======
-const ALL = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 'men', 'folk', 'cars', 'icons', ...['city', 'van', 'mini', 'dd', 'longf', 'longr'].flatMap(m => ['yellow', 'red', 'blue', 'green'].map(c => `bus-${m}-${c}`))].join();
->>>>>>> Прохожие в приглушённых цветах
+const NUM = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], ALL = [...NUM, ...NUM.map(n => 'village-' + n), ...NUM.map(n => 'mega-' + n), 'men', 'folk', 'cars', 'icons', ...['city', 'van', 'mini', 'dd', 'longf', 'longr'].flatMap(m => ['yellow', 'red', 'blue', 'green'].map(c => `bus-${m}-${c}`))].join();
 const [list = ALL, scale = '3', samples = '40', dir = '.render'] = process.argv.slice(2);
 const TYPE = { '.js': 'text/javascript', '.html': 'text/html' };
 const srv = createServer(async (q, r) => {
