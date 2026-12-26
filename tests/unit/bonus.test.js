@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import GameLogic from '../../src/game/GameLogic.js';
 import { DEFAULT_PROPS } from '../../src/game/constants.js';
 import { BONUS } from '../../src/game/bonus.js';
+import { btnGap, controlSpots } from '../../src/game/parts/bonus.js';
 
 beforeEach(() => { const d = {}; globalThis.localStorage = { getItem: k => (k in d ? d[k] : null), setItem: (k, v) => { d[k] = String(v); } }; });
 // игра без экрана: setState применяется сразу
@@ -28,6 +29,18 @@ describe('бонусная монета', () => {
     expect(G.state.g.bonus).toBe(null);
     ticks(G, 300);
     expect(G.state.g.bonus).not.toBe(null);
+  });
+
+  it('монета не появляется на кнопках: зоны нажатия не пересекаются ни на одной карте', () => {
+    for (let lv = BONUS.fromLevel; lv <= 10; lv++) {
+      const G = game(lv), btns = controlSpots(G.curMap), spots = G.bonusSpots();
+      // выезды лежат в карте глубже остальных кнопок: exitForks[узел][маршрут].btn
+      for (const node of Object.values(G.curMap.exitForks || {})) for (const x of Object.values(node)) for (const [bx, by] of Object.values(x.btn)) {
+        expect(btns.some(b => b[0] === bx + 14 && b[1] === by + 14), `уровень ${lv}: выезд ${bx},${by} учтён`).toBe(true);
+      }
+      expect(spots.length, `уровень ${lv}: точек хватает`).toBeGreaterThanOrEqual(3);
+      for (const s of spots) for (const b of btns) expect(btnGap(b, s.x, s.y), `уровень ${lv}: монета ${s.x},${s.y}`).toBeGreaterThanOrEqual(BONUS.tapSize / 2);
+    }
   });
 
   it('исчезает по таймеру, за уровень не больше 3', () => {

@@ -67,7 +67,7 @@ export default {
       const g = this.state.g, xf = this.exitFork(g.bus.node, g.route), r = xf && xf.opts[dir.slice(1)];
       if (!r || !g.waiting || g.moving || g.status !== 'play') return;
       const risk = this.riskyMove(g, dir) ? 1 : 0;
-      this.setState(s => ({ g: Object.assign({}, s.g, { waiting: false, route: r, risky: (s.g.risky || 0) + risk }) }), () => this.schedule(60));
+      this.setState(s => ({ g: Object.assign({}, s.g, { waiting: false, route: r, ...this.riskedRide(s.g, risk) }) }), () => this.schedule(60));
       return;
     }
     if (dir === 'up' && this.curMap.noUp) return;
@@ -78,11 +78,20 @@ export default {
     this.setState(
       s => {
         const atFork = s.g.bus.node === 'j2' && (dir === 'left' || dir === 'straight');
-        return { g: Object.assign({}, s.g, { waiting: false, risky: (s.g.risky || 0) + risk, dir: dir && s.g.bus.node === 'j1' ? dir : s.g.dir,
+        return { g: Object.assign({}, s.g, { waiting: false, ...this.riskedRide(s.g, risk), dir: dir && s.g.bus.node === 'j1' ? dir : s.g.dir,
           route: atFork ? (dir === 'left' ? 'downLeft' : 'down') : s.g.route }) };
       },
       () => this.schedule(60)
     );
+  },
+  // проезд на красную: счёт для третьей звезды и надпись над автобусом (ui/scene/RiskPop.jsx).
+  // Звезда на надписи — только в первый раз: дальше терять уже нечего
+  riskedRide(g, risk) {
+    const n = (g.risky || 0) + risk, at = risk && this.busSpot(g);
+    if (!at) return { risky: n };
+    // не под верхними панелями и не за краем сцены
+    const x = Math.round(Math.max(100, Math.min(744, at.p[0]))), y = Math.round(Math.max(66, at.p[1] - 44));
+    return { risky: n, riskPop: { k: n, x, y, star: n === 1 } };
   },
   // игрок поехал туда, где сейчас горит красная стрелка (для третьей звезды)
   riskyMove(g, dir) {

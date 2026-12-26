@@ -47,6 +47,10 @@ for (const L of LEVELS) {
       await page.evaluate(({ body, poseSrc }) => {
         const G = window.__game, pose = eval(poseSrc), log = window.__ride = { poses: 0, off: [], drift: [], stops: [] };
         const scene = document.querySelector('.stage-scene');
+        // когда браузер последний раз рисовал кадр: игра ставит картинку автобуса только в кадре
+        let drawn = performance.now();
+        const onFrame = () => { drawn = performance.now(); requestAnimationFrame(onFrame); };
+        requestAnimationFrame(onFrame);
         window.__rideTimer = setInterval(() => {
           const g = G.state.g; if (!g || g.status !== 'play') return;
           const spot = G.busSpot(g); if (!spot) return;
@@ -58,7 +62,9 @@ for (const L of LEVELS) {
             // вдоль пути картинка может отставать на кадр, а вбок от линии маршрута — нет
             const side = Math.abs(-dir[1] * (x - p[0]) + dir[0] * (y - p[1])), along = Math.abs(dir[0] * (x - p[0]) + dir[1] * (y - p[1]));
             // На повороте отставание на кадр уводит картинку и вбок, поэтому там ищем ближайшую точку маршрута позади
-            const lag = Math.max(25, Math.round(G.speed * 0.12));
+            // Кадр опоздал (машина проверки занята) — картинка законно отстаёт на путь за это время, но не больше чем за полсекунды
+            const late = Math.min(500, performance.now() - drawn);
+            const lag = Math.max(25, Math.round(G.speed * (0.12 + late / 1000)));
             const behind = () => { for (let back = 1; back <= lag; back++) { const q = pose(G, spot.route, Math.max(0, spot.d - back)).p; if (Math.hypot(x - q[0], y - q[1]) <= 3) return true; } return false; };
             const off = x > 5 && x < 839 && y > 5 && y < 385 && (side > 3 || along > lag) && !behind();
             // Один опоздавший кадр на загруженной машине проверки — не ошибка: настоящий сдвиг картинки держится,
