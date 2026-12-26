@@ -6,8 +6,10 @@
 // начинается сразу, как только прелоадер уходит. Если человек уже нажимал во время загрузки
 // или браузер сам разрешил звук, ждать не нужно.
 import { useEffect, useRef, useState } from 'react';
-import assets from 'virtual:asset-manifest';
+import assets, { later } from 'virtual:asset-manifest';
 import { LEVELS } from '../levels/index.js';
+import { worldIndexOf } from '../game/worlds.js';
+import { loadUnlocked, loadWorlds } from '../storage/save.js';
 import { preloadAssets, fontsReady, imagesReady } from './preload.js';
 import './preloader.css';
 import Stage from '../ui/stage/Stage.jsx';
@@ -36,11 +38,16 @@ export default function Preloader({ extra = [], onReady, onGone }) {
   // реальная загрузка
   useEffect(() => {
     tryAutoStart();
+    // карты Деревни и Мегаполиса: кто уже доехал до этих миров, ждёт их сразу, остальным они докачиваются во время игры
+    const far = worldIndexOf(loadUnlocked()) >= 2 || loadWorlds().some(id => id === 'village' || id === 'mega');
     // сначала картинки самого экрана загрузки, чтобы городу было из чего собираться
-    imagesReady(CITY_FILES).then(() => preloadAssets(assets, {
+    imagesReady(CITY_FILES).then(() => preloadAssets(far ? [...assets, ...later] : assets, {
       extra: [{ weight: FONT_WEIGHT, promise: fontsReady() }, ...extra],
       onProgress: s => { target.current = s.ratio; },
-    })).then(() => { target.current = 1; done.current = true; });
+    })).then(() => {
+      target.current = 1; done.current = true;
+      if (!far) preloadAssets(later, { concurrency: 2, decode: () => {} });
+    });
   }, []);
 
   // анимация: полоса догоняет настоящий прогресс плавно, без рывков

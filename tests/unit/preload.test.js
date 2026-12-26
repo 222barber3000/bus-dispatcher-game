@@ -67,6 +67,10 @@ describe('список файлов для прелоадера', () => {
     for (const f of ['title/street', 'title/wheels', 'garage/room', 'drive/road', 'world/city']) expect(list).toContain(`art/${f}.webp`);
     expect(list).toContain('art/kit/grass.webp');
     for (let n = 1; n <= 10; n++) { expect(list).toContain(`art/maps/${n}.webp`); expect(list).toContain(`art/maps/lit-${n}.webp`); }
+    // карты дальних миров до запуска не ждём: они в отдельном списке
+    const later = listAssets('public', true).map(a => a.url);
+    expect(later).toContain('art/maps/village-3.webp'); expect(later).toContain('art/maps/mega-3.webp');
+    expect(later.filter(u => list.includes(u))).toEqual([]);
     for (const c of ['yellow', 'red', 'blue', 'green']) { expect(list).toContain(`art/spin/city-${c}.webp`); expect(list).toContain(`art/pax/${c}.webp`); }
     expect(list.some(u => u.startsWith('art/b/') || u.startsWith('art/park/') || u.startsWith('art/tiles/'))).toBe(false);
   });

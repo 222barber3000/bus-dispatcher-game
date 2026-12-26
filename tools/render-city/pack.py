@@ -36,7 +36,7 @@ def night(src, dst):
 
 
 for f in sorted(SRC.glob('map-*.png')):
-    n = f.stem.split('-')[1]
+    n = f.stem[4:]   # 7, village-7, mega-7
     full = Image.open(f).convert('RGB')
     full.save(out(f'maps/{n}.webp'), quality=80, method=6)
     full.resize((460, 213), Image.LANCZOS).save(out(f'maps/thumb-{n}.webp'), quality=78, method=6)   # карточка в списке маршрутов
@@ -73,10 +73,14 @@ if (SRC / 'men.png').exists():
             # «Значки цветов»: фигура на груди
             marks.mark(one, marks.SHAPE[c], 6 * k, 9.6 * k, 2.5 * k, 0.6 * k).save(out(f'pax/mark/{pre}{c}.webp'), quality=90, method=6)
 
-infos = {int(re.findall(r'\d+', f.stem)[0]): json.loads(f.read_text()) for f in SRC.glob('info-*.json')}
+SCENES = Path('src/game/scenes.js')
+# карты, которые сейчас не перерисовывали, остаются в списке как были
+infos = {k.strip("'"): json.loads(v) for k, v in re.findall(r"^  ('?[\w-]+'?): (\{.*\}),$", SCENES.read_text(), re.M)}
+infos |= {f.stem[5:]: json.loads(f.read_text()) for f in SRC.glob('info-*.json')}
 if infos:
-    lines = [f'  {n}: {json.dumps(infos[n])},' for n in sorted(infos)]
-    Path('src/game/scenes.js').write_text(
+    order = sorted(infos, key=lambda k: (['', 'village', 'mega'].index(k.rpartition('-')[0]), int(k.rpartition('-')[2])))
+    lines = [f'''  {k if k.isdigit() else f"'{k}'"}: {json.dumps(infos[k])},''' for k in order]
+    SCENES.write_text(
         '// Что стоит на готовых картах public/art/maps. Файл пишет tools/render-city/pack.py, руками не править.\n'
         '// houses — основания домов [x0, y0, x1, y1]; shops — магазины и кафе [середина, низ фасада, ширина, цвет неона].\n'
         'export const SCENES = {\n' + '\n'.join(lines) + '\n};\n')

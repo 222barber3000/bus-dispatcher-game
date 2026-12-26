@@ -1,5 +1,5 @@
 // Рендер карт уровней 1–10, автобусов и людей. Запуск: node tools/render-city/run.mjs [что через запятую] [масштаб] [проходы] [папка]
-// Что: номера уровней, men, cars, icons, bus-МОДЕЛЬ-ЦВЕТ (city, van, mini, dd, longf, longr; yellow, red, blue, green).
+// Что: номера уровней (village-7 и mega-7 — та же карта в виде Деревни и Мегаполиса), men, cars, icons, bus-МОДЕЛЬ-ЦВЕТ (city, van, mini, dd, longf, longr; yellow, red, blue, green).
 // Крупные виды (hero.js) — hero-…, их список и упаковка в pack-hero.py.
 // Экран загрузки (loading.js) — load-ЧАСТЬ и load-ЧАСТЬ-sh, упаковка в pack-load.py.
 // Без аргументов — все карты в 3× и 40 проходов (около минуты на карту без видеокарты).
@@ -9,7 +9,7 @@ import { createServer } from 'node:http';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
 
-const ALL = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 'men', 'cars', 'icons', ...['city', 'van', 'mini', 'dd', 'longf', 'longr'].flatMap(m => ['yellow', 'red', 'blue', 'green'].map(c => `bus-${m}-${c}`))].join();
+const NUM = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], ALL = [...NUM, ...NUM.map(n => 'village-' + n), ...NUM.map(n => 'mega-' + n), 'men', 'cars', 'icons', ...['city', 'van', 'mini', 'dd', 'longf', 'longr'].flatMap(m => ['yellow', 'red', 'blue', 'green'].map(c => `bus-${m}-${c}`))].join();
 const [list = ALL, scale = '3', samples = '40', dir = '.render'] = process.argv.slice(2);
 const TYPE = { '.js': 'text/javascript', '.html': 'text/html' };
 const srv = createServer(async (q, r) => {
@@ -22,7 +22,7 @@ p.setDefaultTimeout(0); p.on('pageerror', e => console.log('ошибка:', e.me
 await p.goto(`http://127.0.0.1:${srv.address().port}/tools/render-city/index.html`); await p.waitForFunction(() => window.ready && window.hero && window.load);
 const png = (name, url) => writeFile(join(dir, name + '.png'), Buffer.from(url.split(',')[1], 'base64'));
 for (const what of list.split(',')) {
-  const t = Date.now(), n = +what;
+  const t = Date.now(), [, theme = 'city', num] = what.match(/^(?:(village|mega)-)?(\d+)$/) || [], n = +num;
   if (what.startsWith('load-')) {   // load-shop, load-shop-sh (тень)…
     const [, part, sh] = what.split('-');
     await png(what, await p.evaluate(a => window.load(...a), [part, !!sh, +scale, +samples]));
@@ -37,9 +37,9 @@ for (const what of list.split(',')) {
     await png(what, await p.evaluate(([w, s, k]) => { const [, m, c] = w.split('-'); return m ? window.sprites.bus(m, c, s, k) : window.sprites[w](s, k); }, [what, what === 'men' ? 6 : +scale, +samples]));
     console.log(what, ((Date.now() - t) / 1000).toFixed(0) + ' с'); continue;
   }
-  const r = await p.evaluate(a => window.city(...a), [n, +scale, +samples]);
-  for (const k of ['map', 'lit']) await png(`${k}-${n}`, r[k]);
-  await writeFile(join(dir, `info-${n}.json`), JSON.stringify(r.info));
-  console.log('уровень', n, ((Date.now() - t) / 1000).toFixed(0) + ' с');
+  const r = await p.evaluate(a => window.city(...a), [n, +scale, +samples, theme]);
+  for (const k of ['map', 'lit']) await png(`${k}-${what}`, r[k]);
+  await writeFile(join(dir, `info-${what}.json`), JSON.stringify(r.info));
+  console.log('карта', what, ((Date.now() - t) / 1000).toFixed(0) + ' с');
 }
 await b.close(); srv.close();
