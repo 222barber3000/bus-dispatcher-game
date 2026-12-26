@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Новинки после 10-го уровня</title>
+<meta name="claude:search" content="Три пробных уровня игры про автобусы: час пик, ремонт дороги и пассажиры со своей остановкой. Каждый можно посмотреть в показе, где играет компьютер, или сыграть самому прямо на странице. Объёмный город сверху, стрелки на перекрёстках, под игрой короткое описание плюсов и минусов.">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700&amp;family=Onest:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#93a56e,#26331f);--ink:light-dark(#141b12,#f3f1e6);--card:light-dark(#f7f2e6,#1a2127);--cink:light-dark(#1b241d,#f3f1e6);--mute:light-dark(#55594c,#b9beb4);--y:#f2c14e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 Onest,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1160px;margin:auto;padding:20px 16px 40px}
+h1{font:600 clamp(22px,3.4vw,34px)/1.1 Unbounded,system-ui,sans-serif;margin:0 0 14px;text-wrap:balance}
+button{font:600 15px/1.15 Unbounded,system-ui,sans-serif;border:0;cursor:pointer;min-height:46px;color:inherit}
+button:focus-visible{outline:3px solid var(--cink);outline-offset:2px}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.tabs button{padding:12px 10px;border-radius:14px 14px 0 0;background:color-mix(in srgb,var(--card) 45%,transparent);font-size:clamp(11px,1.700vw,16px)}
+.tabs [aria-selected=true]{background:#181e24;color:#fff}
+.game{background:#181e24;padding:8px;border-radius:0 0 16px 16px}
+iframe{display:block;width:100%;aspect-ratio:844/390;border:0;border-radius:10px;background:#93a56e}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 4px 4px;color:#f3f1e6}
+.bar p{margin:0;flex:1 1 220px;font-size:15px}
+.bar button{padding:0 18px;border-radius:12px;background:var(--y);color:#22190a;font-size:13px}
+.bar .two{background:#38424b;color:#fff}
+.txt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px;background:var(--card);color:var(--cink);border-radius:16px;padding:22px 24px;margin-top:14px}
+h2{font:600 15px/1.25 Unbounded,system-ui,sans-serif;margin:0 0 6px}.txt p{margin:0;max-width:62ch}
+footer{margin-top:14px;font-size:15px}
+.turn{display:none}
+@media(max-width:760px){.txt{grid-template-columns:1fr;gap:16px;padding:18px}main{padding-inline:10px}.game{padding:5px}}
+@media(max-width:600px) and (orientation:portrait){.turn{display:block}}
+@media(max-height:480px){main{padding-top:6px}h1{font-size:18px;margin-bottom:6px}iframe{height:calc(100svh - 12px);width:auto;max-width:100%;margin:auto}}
+[hidden]{display:none!important}
+</style></head><body><main>
+<h1>Новинки после 10‑го уровня: посмотри и попробуй</h1>
+<div class="tabs" role="tablist">
+<button role="tab" id="t-rush" data-id="rush">Час пик</button><button role="tab" id="t-works" data-id="works">Ремонт дороги</button><button role="tab" id="t-guests" data-id="guests">Своя остановка</button></div>
+<section class="game"><iframe id="game" title="Пробный уровень" allow="fullscreen; autoplay"></iframe>
+<div class="bar"><p id="who"></p><button id="take">Дальше я сам</button><button id="again" class="two">Сначала</button><button id="show" class="two">Смотреть показ</button></div></section>
+<section class="txt"><div><h2>Что происходит</h2><p id="a"></p></div><div><h2>Что решает игрок</h2><p id="b"></p></div><div><h2>Что может не понравиться</h2><p id="c"></p></div></section>
+<footer><p class="turn">На телефоне удобнее повернуть экран боком.</p>Это пробы: в самой игре пока ничего не поменялось. Карты взяты с уровней 5, 6 и 4, чтобы была видна только новинка.</footer>
+</main><script>{
+const T={
+rush:['Кончается смена, и на одну остановку выходит толпа одного цвета. За 5 секунд игра предупреждает, где это будет. Начинается вечер, загораются окна, и полминуты монеты идут вдвойне.','Бросить обычные остановки и собрать автобусы к толпе или спокойно возить остальных. Не успел — люди никуда не уходят, просто монеты снова обычные.','Правильный ответ почти всегда один: ехать к толпе. Это больше праздник и темп, чем головоломка.'],
+works:['Приезжает экскаватор и на полминуты перекрывает улицу за Складской, сначала вверх, потом вниз. Оранжевые точки показывают объезд.','Везти в объезд, это дольше, или пока заняться другими остановками и дождаться, когда дорогу откроют. Привычный путь перестаёт быть единственным верным.','Пока закрыт нижний проезд, на Заводскую не попасть совсем. Кого-то это может раздражать, поэтому ремонт короткий.'],
+guests:['На Южной стоят фиолетовые пассажиры с корзинкой. Им нужна не конечная, а Рынок. Они садятся в автобус любого цвета, а на Рынке выходят к палаткам и дают чаевые.','Везти жёлтых прямо и быстро или сделать крюк через Рынок. А можно забрать фиолетовых синим автобусом: ему и так на Рынок.','Это ещё одно правило, которое надо запомнить. Первый такой уровень должен быть простым.']};
+const $=i=>document.getElementById(i);let id='rush',play=false;
+function text(){$('who').textContent=play?'Играешь ты. Нажимай на стрелки у автобусов.':'Сейчас играет компьютер.';$('take').hidden=play;$('show').hidden=!play;document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.id===id));['a','b','c'].forEach((k,i)=>$(k).textContent=T[id][i]);}
+function load(){const f=$('game'),n=f.cloneNode();n.src='game.html#'+id+(play?'-play':'-watch');f.replaceWith(n);text();}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{id=b.dataset.id;play=false;try{history.replaceState(null,'','#'+id)}catch(e){}load();});
+$('take').onclick=()=>{play=true;$('game').contentWindow.postMessage('play','*');text();};
+$('show').onclick=()=>{play=false;load();};$('again').onclick=load;
+const h=location.hash.slice(1);if(T[h])id=h;load();
+}</script></body></html>
