@@ -1,5 +1,6 @@
 // Бонусная монета на карте: появление, вращение, кольцо-таймер, полёт к счётчику, «пуф».
-// Монету забирают нажатием: вокруг неё невидимая зона нажатия побольше самой монеты.
+// Монету забирают нажатием: вокруг неё невидимая зона нажатия побольше самой монеты (картинка нажатий не ловит).
+// Монета лежит под кнопками на карте (у них zIndex 6): если они всё же встретятся, нажимается кнопка.
 // Лицо монеты — золотой кружок с ободком и номиналом (25 или 75), без значков шрифта.
 const coinStyle = big => ({
   position: "absolute", inset: "0", borderRadius: "50%",
@@ -14,8 +15,8 @@ export default function Bonus({ g }) {
   return (
     <>
       {b ? (
-        <div key={b.key} data-bonus="1" style={{ position: "absolute", left: b.x + "px", top: b.y + "px", width: "0", height: "0", zIndex: "7" }}>
-          <div style={{ position: "absolute", left: "-30px", top: "-30px", width: "60px", height: "60px", transform: `scale(${b.scale})` }}>
+        <div key={b.key} data-bonus="1" style={{ position: "absolute", left: b.x + "px", top: b.y + "px", width: "0", height: "0", zIndex: "5" }}>
+          <div style={{ position: "absolute", left: "-30px", top: "-30px", width: "60px", height: "60px", transform: `scale(${b.scale})`, pointerEvents: "none" }}>
             <div className="bonus-spark" style={{ animationPlayState: b.state }}></div>
             <div style={{ position: "absolute", left: "21px", top: "36px", width: "18px", height: "5px", borderRadius: "50%", background: "rgba(30,40,25,.3)", filter: "blur(1px)" }}></div>
             <svg width="60" height="60" style={{ position: "absolute", left: "0", top: "0", transform: "rotate(-90deg)" }}>
