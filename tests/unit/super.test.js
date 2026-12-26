@@ -8,8 +8,8 @@ beforeEach(() => { const d = {}; globalThis.localStorage = { getItem: k => (k in
 afterEach(() => { vi.clearAllTimers(); vi.useRealTimers(); });
 
 // игра без экрана: setState применяется сразу
-function game(level) {
-  const G = new GameLogic({ ...DEFAULT_PROPS });
+function game(level, props = {}) {
+  const G = new GameLogic({ ...DEFAULT_PROPS, ...props });
   G.forceUpdate = () => {};
   G.__host = {
     setLogicState(u, cb) { const p = typeof u === 'function' ? u(G.state) : u; if (p) G.state = { ...G.state, ...p }; if (cb) cb(); },
@@ -79,5 +79,40 @@ describe('супер-режим', () => {
     G.state.g.superCharge = superNeed(G.goal); G.superStart();
     deliver(G, 3);
     expect(G.state.g.superCharge).toBe(0);
+  });
+});
+
+describe('автопилот на 2-м уровне едет туда, где есть люди', () => {
+  // все вышли из домов и стоят на остановках; второй автобус стоит у въезда и ждёт
+  const atFork = (waitA, waitB, first) => {
+    const G = game(2, { buses: 2 });
+    const queue = (n, id) => Array.from({ length: n }, (_, i) => ({ id: id + i, c: 'yellow', slot: i, trait: null, k: i, at: null }));
+    G.state = { g: { ...G.state.g, waitA, waitB, qA: queue(waitA, 1), qB: queue(waitB, 100), pendA: 0, pendB: 0, pendC: 0 } };
+    Object.assign(G.state.g, { bus: { node: 'IN', load: 0, no: 3 } }, first);
+    G.useBus(1);
+    Object.assign(G.state.g, { bus: { node: 'j1', load: 0, no: 2 }, waiting: true });
+    vi.spyOn(G, 'go').mockImplementation(() => {});
+    G.autoStep();
+    return G.go.mock.calls.map(c => c[0]);
+  };
+  const going = (node, load = 0) => ({ bus: { node, load, no: 1 }, moving: true, dir: node === 'a' ? 'up' : 'down', route: node === 'a' ? 'up' : 'down' });
+
+  it('люди только на одной остановке: едет к ней, а не на пустую', () => {
+    expect(atFork(7, 0)).toEqual(['up']);
+    expect(atFork(0, 7)).toEqual(['down']);
+  });
+
+  it('людей уже едет забирать первый автобус: второй едет на другую остановку', () => {
+    expect(atFork(8, 3, going('a'))).toEqual(['down']);
+    expect(atFork(3, 8, going('b'))).toEqual(['up']);
+  });
+
+  it('первый заберёт не всех: второй едет за остальными', () => {
+    expect(atFork(15, 0, going('a'))).toEqual(['up']);
+  });
+
+  it('всех оставшихся забирает первый автобус: второй не делает пустой рейс', () => {
+    expect(atFork(7, 0, going('a'))).toEqual([]);
+    expect(atFork(0, 0, going('OUT', 7))).toEqual([]);
   });
 });
