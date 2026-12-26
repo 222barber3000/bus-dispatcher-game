@@ -15,12 +15,17 @@ for (const L of LEVELS.filter(l => PICK.includes(l.n))) {
     await captureRoadMask(page);
     expect(await page.evaluate(() => window.__game.fleetN()), 'автобусов на уровне').toBe(2);
     await page.evaluate(({ body, poseSrc }) => {
-      const G = window.__game, pose = eval(poseSrc), log = window.__fleet = { samples: 0, both: 0, minGap: 999, close: [], off: [], drift: [], jump: [] }, last = {};
+      const G = window.__game, pose = eval(poseSrc), log = window.__fleet = { samples: 0, both: 0, minGap: 999, close: [], off: [], drift: [], jump: [], stall: 0 }, last = {};
       const scene = document.querySelector('.stage-scene');
+      // когда браузер последний раз рисовал кадр: игра двигает картинку только в кадрах
+      let frame = performance.now();
+      const beat = () => { frame = performance.now(); if (window.__fleetTimer) requestAnimationFrame(beat); };
       window.__fleetTimer = setInterval(() => {
         if (!G.state.g || G.state.g.status !== 'play') return;
         // положение считаем, пока игра «сидит» в этом автобусе: у каждого свой вариант маршрута (с карманом или без)
         const buses = G.forBuses(id => { const g = G.state.g, spot = G.busSpot(g); return { id, hidden: G.busHidden(), node: g.bus.node, spot, v: G.speed, pose: spot && pose(G, spot.route, spot.d) }; });
+        const still = performance.now() - frame, drawn = still < 60;
+        log.stall = Math.max(log.stall, Math.round(still));
         const sr = scene.getBoundingClientRect(), k = sr.width / 844, shown = [];
         for (const b of buses) {
           if (b.hidden || !b.spot) continue;
@@ -44,8 +49,10 @@ for (const L of LEVELS.filter(l => PICK.includes(l.n))) {
             const off = (side > 3 || along > lag) && !behind();
             // Один опоздавший кадр на загруженной машине проверки — не ошибка: настоящий сдвиг картинки держится,
             // поэтому засчитываем, только если картинка не там две проверки подряд (80 мс)
-            if (off && was && was.drift) log.drift.push({ id: b.id, x: Math.round(x), y: Math.round(y), want: p.map(Math.round) });
-            last[b.id].drift = off;
+            // Если сам браузер на загруженной машине не рисовал кадров, двигать картинку было некому: такие проверки
+            // не считаем, а долгую остановку кадров ловит log.stall
+            if (off && drawn && was && was.drift) log.drift.push({ id: b.id, x: Math.round(x), y: Math.round(y), want: p.map(Math.round) });
+            last[b.id].drift = off && drawn;
           }
           const r = window.__road.offRoad(p, dir, body);
           if (r.n >= 20 && r.frac > body.max) log.off.push({ id: b.id, x: Math.round(p[0]), y: Math.round(p[1]), off: Math.round(r.frac * 100) + '%' });
@@ -58,16 +65,18 @@ for (const L of LEVELS.filter(l => PICK.includes(l.n))) {
           if (gap < 20) log.close.push({ a: shown[0].node, b: shown[1].node, at: shown[0].p.map(Math.round), gap: Math.round(gap) });
         }
       }, 40);
+      requestAnimationFrame(beat);
     }, { body: { ...BODY, max: MAX_OFF_ROAD }, poseSrc: POSE_FN });
 
     await drive(page, 30_000);
-    const log = await page.evaluate(() => { clearInterval(window.__fleetTimer); return window.__fleet; });
-    console.log(`уровень ${L.n}: проверок ${log.samples}, оба автобуса на карте ${log.both}, ближе всего ${log.minGap} px, статус ${(await gameState(page)).status}`);
+    const log = await page.evaluate(() => { clearInterval(window.__fleetTimer); window.__fleetTimer = 0; return window.__fleet; });
+    console.log(`уровень ${L.n}: проверок ${log.samples}, оба автобуса на карте ${log.both}, ближе всего ${log.minGap} px, самая долгая пауза между кадрами ${log.stall} мс, статус ${(await gameState(page)).status}`);
     expect(log.both, 'второй автобус должен был выехать, пока первый ещё на карте').toBeGreaterThan(50);
     expect(log.close.slice(0, 5), 'автобусы въехали друг в друга').toEqual([]);
     expect(log.off.slice(0, 5), 'автобус съехал с дороги').toEqual([]);
     expect(log.jump.slice(0, 5), 'автобус перескочил вперёд по дороге').toEqual([]);
     expect(log.drift.slice(0, 5), 'автобус нарисован не там, где он по игре').toEqual([]);
+    expect(log.stall, 'кадры не останавливаются надолго, мс').toBeLessThan(2000);
 
     // меню ставит на паузу оба автобуса
     if ((await gameState(page)).status === 'play') {
