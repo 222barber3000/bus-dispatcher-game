@@ -41,6 +41,22 @@ test('бонусную монету забирают нажатием пальц
   expect(errors).toEqual([]);
 });
 
+test('монета не перехватывает нажатие на кнопку, даже если окажется прямо на ней', async ({ page }) => {
+  const errors = await openGame(page);
+  await startLevel(page, 2, { buses: 1 });
+  await page.waitForFunction(() => window.__game.state.g.waiting, null, { timeout: 15_000 });
+  const btn = page.locator('.stage-scene .map-btn').first();
+  const box = await btn.boundingBox();
+  // большая монета ровно по центру стрелки
+  await page.evaluate(([x, y]) => window.__game.setState(s => ({ g: { ...s.g, bonusShown: 1, bonus: { x, y, big: true, k: 1, life: 60_000, until: 1e9 } } })),
+    [box.x + box.width / 2, box.y + box.height / 2]);
+  await expect(page.locator('[data-bonus-tap]')).toBeVisible();
+  await tap(page, btn);
+  await expect.poll(async () => (await gameState(page)).waiting).toBe(false);
+  expect((await gameState(page)).bonusGot).toBe(0);
+  expect(errors).toEqual([]);
+});
+
 test('на паузе монету забрать нельзя', async ({ page }) => {
   await openGame(page);
   await startLevel(page, 2, { buses: 1 });
