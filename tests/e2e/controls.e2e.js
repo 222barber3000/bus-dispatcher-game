@@ -41,6 +41,22 @@ test('бонусную монету забирают нажатием пальц
   expect(errors).toEqual([]);
 });
 
+test('монета не перехватывает нажатие на кнопку, даже если окажется прямо на ней', async ({ page }) => {
+  const errors = await openGame(page);
+  await startLevel(page, 2, { buses: 1 });
+  await page.waitForFunction(() => window.__game.state.g.waiting, null, { timeout: 15_000 });
+  const btn = page.locator('.stage-scene .map-btn').first();
+  const box = await btn.boundingBox();
+  // большая монета ровно по центру стрелки
+  await page.evaluate(([x, y]) => window.__game.setState(s => ({ g: { ...s.g, bonusShown: 1, bonus: { x, y, big: true, k: 1, life: 60_000, until: 1e9 } } })),
+    [box.x + box.width / 2, box.y + box.height / 2]);
+  await expect(page.locator('[data-bonus-tap]')).toBeVisible();
+  await tap(page, btn);
+  await expect.poll(async () => (await gameState(page)).waiting).toBe(false);
+  expect((await gameState(page)).bonusGot).toBe(0);
+  expect(errors).toEqual([]);
+});
+
 test('на паузе монету забрать нельзя', async ({ page }) => {
   await openGame(page);
   await startLevel(page, 2, { buses: 1 });
@@ -69,5 +85,26 @@ test('стрелка у перекрёстка отправляет автобу
   await tap(page, arrows.nth(lowest));
   await expect.poll(async () => (await gameState(page)).node, { timeout: 10_000 }).toBe('b');
   expect((await gameState(page)).dir).toBe('down');
+  expect(errors).toEqual([]);
+});
+
+test('проезд на красную: сразу надпись, звезда на ней только в первый раз', async ({ page }) => {
+  const errors = await openGame(page);
+  await startLevel(page, 2, { buses: 1 });
+  const pop = page.locator('[data-risk-pop]');
+  // едем на стрелку; опасность подставляем сами, чтобы не ждать машину
+  const ride = async red => {
+    await page.waitForFunction(() => window.__game.state.g.waiting, null, { timeout: 20_000 });
+    await page.evaluate(v => { window.__game.riskyMove = () => v; }, red);
+    await tap(page, page.locator('.stage-scene .map-btn').first());
+    await expect.poll(async () => (await gameState(page)).waiting).toBe(false);
+  };
+  await ride(false);
+  await expect(pop).toHaveCount(0);
+  await ride(true);
+  await expect(pop).toHaveText(/^Проезд на красную−$/);
+  await expect(pop.locator('svg')).toHaveCount(1);
+  await ride(true);
+  await expect(pop).toHaveText('Проезд на красную');
   expect(errors).toEqual([]);
 });

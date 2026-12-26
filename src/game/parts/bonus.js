@@ -18,16 +18,22 @@ function nearRoute(pts, p, r = 12) {
   return false;
 }
 
-// центры кнопок на карте (стрелки выбора маршрута, развилки): монета не должна их закрывать,
-// иначе нажатие на кнопку заберёт монету вместо поворота
-function controlSpots(m) {
-  const w = m.arrowW || 26, c = p => [p[0] + w / 2, p[1] + w / 2], out = [];
-  for (const p of [m.arrow, m.arrowDown, m.arrowMid]) if (p) out.push(c(p));
-  if (!m.arrowDown && m.arrow && m.arrow[2] != null) out.push(c([m.arrow[0], m.arrow[2]]));
-  if (m.forkJ2) for (const p of [m.forkJ2.straight, m.forkJ2.left]) if (p) out.push(c(p));
-  for (const x of Object.values(m.exitForks || {})) for (const p of Object.values(x.btn || {})) out.push([p[0] + 14, p[1] + 14]);
+// кнопки на карте (стрелки выбора маршрута, развилки, выезды): [центр x, центр y, половина зоны нажатия].
+// Монета не должна их закрывать, иначе нажатие на кнопку заберёт монету вместо поворота.
+// Зона нажатия на 10 px шире кнопки с каждой стороны (.press-1 в ui/pseudo.css), кнопки выездов и «вперёд» — 28 px
+const PAD = 10, BTN = 28;
+const spotOf = (p, w) => [p[0] + w / 2, p[1] + w / 2, w / 2 + PAD];
+export function controlSpots(m) {
+  const w = m.arrowW || 26, out = [];
+  for (const p of [m.arrow, m.arrowDown, m.arrowMid]) if (p) out.push(spotOf(p, w));
+  if (!m.arrowDown && m.arrow && m.arrow[2] != null) out.push(spotOf([m.arrow[0], m.arrow[2]], w));
+  if (m.forkJ2) for (const p of [m.forkJ2.straight, m.forkJ2.left]) if (p) out.push(spotOf(p, 26));
+  // выезды: exitForks[узел][маршрут].btn
+  for (const node of Object.values(m.exitForks || {})) for (const x of Object.values(node)) for (const p of Object.values(x.btn || {})) out.push(spotOf(p, BTN));
   return out;
 }
+// зазор между точкой и квадратной зоной кнопки
+export const btnGap = ([cx, cy, h], x, y) => Math.hypot(Math.max(0, Math.abs(cx - x) - h), Math.max(0, Math.abs(cy - y) - h));
 
 export default {
   // точки, где может появиться монета: из данных уровня (bonusSpots: [{ route, dist }])
@@ -59,9 +65,9 @@ export default {
     const ctl = controlSpots(m);
     // кнопка «вперёд» у каждой остановки и развилки, по каждому маршруту
     for (const node of Object.keys(this.IDX)) for (const route of Object.keys(R)) {
-      try { const p = this.goSpot({ bus: { node }, route }); ctl.push(p); } catch (e) {}
+      try { const p = this.goSpot({ bus: { node }, route }); ctl.push([p[0], p[1], BTN / 2 + PAD]); } catch (e) {}
     }
-    this._bSpots[lv] = out.filter(o => ctl.every(c => Math.hypot(c[0] - o.x, c[1] - o.y) >= BONUS.tapSize / 2 + 16));
+    this._bSpots[lv] = out.filter(o => ctl.every(c => btnGap(c, o.x, o.y) >= BONUS.tapSize / 2));
     return this._bSpots[lv];
   },
   // где автобус сейчас (точка на экране) и по какому маршруту едет
