@@ -2,7 +2,7 @@
 // Ловит ошибки вроде той, что была на 1-м уровне: линия маршрута сдвинулась от дороги на картинке,
 // и автобус ехал по тротуару.
 import { test, expect } from '@playwright/test';
-import { LEVELS, BODY, MAX_OFF_ROAD, MAX_CURB_GAP, POSE_FN, openGame, startLevel, captureRoadMask, gameState, drive } from './helpers.js';
+import { LEVELS, BODY, MAX_OFF_ROAD, MAX_CURB_GAP, POSE_FN, openGame, startLevel, captureRoadMask, gameState, drive, driveToPax } from './helpers.js';
 
 for (const L of LEVELS) {
   test.describe(`уровень ${L.n}: ${L.name}`, () => {
@@ -93,8 +93,8 @@ for (const L of LEVELS) {
       // ездим 30 секунд, по очереди выбирая разные стрелки, чтобы проехать разные ветки
       await drive(page, 30_000);
       // на цветных уровнях автобус берёт только своих и пропускает чужие остановки, а пассажиры
-      // выходят из домов не сразу: если за 30 секунд посадки не было, ездим ещё до 30 секунд, пока она не случится
-      for (let i = 0; i < 6 && !(await page.evaluate(() => window.__ride.stops.length)); i++) await drive(page, 5_000);
+      // выходят из домов не сразу: если за 30 секунд посадки не было, ещё до 30 секунд едем туда, где ждут свои
+      for (let i = 0; i < 6 && !(await page.evaluate(() => window.__ride.stops.length)); i++) await driveToPax(page, 5_000);
       const ride = await page.evaluate(() => { clearInterval(window.__rideTimer); return window.__ride; });
       console.log(`уровень ${L.n}: проверено положений автобуса ${ride.poses}, посадок ${new Set(ride.stops.map(s => s.stop + s.x)).size}, до бордюра ${Math.max(...ride.stops.map(s => s.gap))} px, статус ${(await gameState(page)).status}`);
       expect(ride.poses, 'автобус должен был поездить').toBeGreaterThan(100);
