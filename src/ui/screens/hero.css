@@ -1,7 +1,9 @@
 /* Заставка: автобус едет по объёмной улице (HeroBus.jsx). */
 /* Скорость 76 px/с: улица проходит свой период (756 px по диагонали) за 10 с, колёса поворачиваются на 45° за 0,17 с. */
 .hero-scene { position: absolute; inset: 0; overflow: hidden; background: #8ca068; }
-.hero-street { position: absolute; left: 0; top: 0; background-size: 100% 100%; animation: hero-street 10s linear infinite; will-change: transform; }
+.hero-street { position: absolute; background-size: 100% 100%; animation: hero-street 20s linear infinite -10s; will-change: transform; }
+/* второй кусок впереди на период: пока один виден, другой за краем экрана переставляется в начало */
+.hero-street-next { transform: translate(var(--dx), var(--dy)); animation-delay: 0s; }
 .hero-bus { position: absolute; animation: hero-drive-in 1.3s cubic-bezier(.2,.7,.3,1) both; }
 /* тень шире кузова на 15% ширины с каждой стороны (pack-hero.py) */
 .hero-shadow { position: absolute; left: -15%; width: 130%; top: 50%; transform: translateY(-50%); }
@@ -11,7 +13,7 @@
 /* лист колёс: 6 кадров по 7,5°, рисунок диска повторяется через 45°; первая строка — задние, вторая — передние */
 .hero-wheel { position: absolute; background-size: 600% 200%; background-position: 0 var(--row); animation: hero-wheel .17s steps(6, jump-none) infinite; }
 
-@keyframes hero-street { to { transform: translate(var(--dx), var(--dy)); } }
+@keyframes hero-street { from { transform: translate(var(--dx), var(--dy)); } to { transform: translate(calc(-1 * var(--dx)), calc(-1 * var(--dy))); } }
 @keyframes hero-drive-in { from { transform: translate(-380px, -83px); } to { transform: none; } }
 @keyframes hero-ride { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1px); } }
 @keyframes hero-wheel { from { background-position: 0 var(--row); } to { background-position: 100% var(--row); } }

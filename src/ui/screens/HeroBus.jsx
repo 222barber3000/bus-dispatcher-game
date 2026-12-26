@@ -1,4 +1,5 @@
 // Автобус на заставке едет по объёмной улице: улица уезжает назад по диагонали, колёса крутятся.
+// Два одинаковых куска улицы едут друг за другом. Кусок возвращается в начало, когда его не видно, поэтому скачка нет.
 // Картинки готовит tools/render-city (hero.js, pack-hero.py). Всё на CSS-анимациях (hero.css), без перерисовок React.
 import { HERO } from '../../game/heroArt.js';
 import './hero.css';
@@ -12,7 +13,9 @@ const { street } = HERO;
 export default function HeroBus() {
   return (
     <div className="hero-scene">
-      <div className="hero-street" style={{ backgroundImage: "url(art/title/street.webp)", width: street.w + 'px', height: street.h + 'px', '--dx': -street.dx + 'px', '--dy': -street.dy + 'px' }} />
+      {['hero-street', 'hero-street hero-street-next'].map(c => (
+        <div key={c} className={c} style={{ backgroundImage: "url(art/title/street.webp)", left: -street.lap + 'px', top: -street.top + 'px', width: street.w + 'px', height: street.h + 'px', '--dx': street.dx + 'px', '--dy': street.dy + 'px' }} />
+      ))}
       <div className="hero-bus" style={{ left: AT[0] - W * foot[0] + 'px', top: AT[1] - W * ratio * foot[1] + 'px', width: W + 'px', height: W * ratio + 'px' }}>
         <img className="hero-shadow" src="art/garage/shadow-city.webp" alt="" />
         <img className="hero-puff" src="art/hero-exhaust.png" alt="" />

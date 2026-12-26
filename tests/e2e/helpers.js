@@ -172,3 +172,16 @@ export async function drive(page, ms) {
     await page.waitForTimeout(150);
   }
 }
+
+/**
+ * Играть уровень ms миллисекунд с умом: на каждом выборе ехать туда, где ждут пассажиры цвета этого автобуса
+ * (решает автопилот супер-режима). drive() жмёт стрелки по очереди вслепую и на цветном уровне может долго
+ * проезжать мимо своих: цвет автобуса каждый раз случайный.
+ */
+export async function driveToPax(page, ms) {
+  const end = Date.now() + ms;
+  while (Date.now() < end) {
+    await page.evaluate(() => { window.__game.autoStep(); });
+    await page.waitForTimeout(100);
+  }
+}

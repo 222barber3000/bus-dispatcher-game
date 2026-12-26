@@ -2,7 +2,7 @@
 // Ловит ошибки вроде той, что была на 1-м уровне: линия маршрута сдвинулась от дороги на картинке,
 // и автобус ехал по тротуару.
 import { test, expect } from '@playwright/test';
-import { LEVELS, BODY, MAX_OFF_ROAD, MAX_CURB_GAP, POSE_FN, openGame, startLevel, captureRoadMask, gameState, drive } from './helpers.js';
+import { LEVELS, BODY, MAX_OFF_ROAD, MAX_CURB_GAP, POSE_FN, openGame, startLevel, captureRoadMask, gameState, drive, driveToPax } from './helpers.js';
 
 for (const L of LEVELS) {
   test.describe(`уровень ${L.n}: ${L.name}`, () => {
@@ -47,6 +47,10 @@ for (const L of LEVELS) {
       await page.evaluate(({ body, poseSrc }) => {
         const G = window.__game, pose = eval(poseSrc), log = window.__ride = { poses: 0, off: [], drift: [], stops: [] };
         const scene = document.querySelector('.stage-scene');
+        // когда браузер последний раз рисовал кадр: игра ставит картинку автобуса только в кадре
+        let drawn = performance.now();
+        const onFrame = () => { drawn = performance.now(); requestAnimationFrame(onFrame); };
+        requestAnimationFrame(onFrame);
         window.__rideTimer = setInterval(() => {
           const g = G.state.g; if (!g || g.status !== 'play') return;
           const spot = G.busSpot(g); if (!spot) return;
@@ -58,7 +62,9 @@ for (const L of LEVELS) {
             // вдоль пути картинка может отставать на кадр, а вбок от линии маршрута — нет
             const side = Math.abs(-dir[1] * (x - p[0]) + dir[0] * (y - p[1])), along = Math.abs(dir[0] * (x - p[0]) + dir[1] * (y - p[1]));
             // На повороте отставание на кадр уводит картинку и вбок, поэтому там ищем ближайшую точку маршрута позади
-            const lag = Math.max(25, Math.round(G.speed * 0.12));
+            // Кадр опоздал (машина проверки занята) — картинка законно отстаёт на путь за это время, но не больше чем за полсекунды
+            const late = Math.min(500, performance.now() - drawn);
+            const lag = Math.max(25, Math.round(G.speed * (0.12 + late / 1000)));
             const behind = () => { for (let back = 1; back <= lag; back++) { const q = pose(G, spot.route, Math.max(0, spot.d - back)).p; if (Math.hypot(x - q[0], y - q[1]) <= 3) return true; } return false; };
             const off = x > 5 && x < 839 && y > 5 && y < 385 && (side > 3 || along > lag) && !behind();
             // Один опоздавший кадр на загруженной машине проверки — не ошибка: настоящий сдвиг картинки держится,
@@ -93,8 +99,8 @@ for (const L of LEVELS) {
       // ездим 30 секунд, по очереди выбирая разные стрелки, чтобы проехать разные ветки
       await drive(page, 30_000);
       // на цветных уровнях автобус берёт только своих и пропускает чужие остановки, а пассажиры
-      // выходят из домов не сразу: если за 30 секунд посадки не было, ездим ещё до 30 секунд, пока она не случится
-      for (let i = 0; i < 6 && !(await page.evaluate(() => window.__ride.stops.length)); i++) await drive(page, 5_000);
+      // выходят из домов не сразу: если за 30 секунд посадки не было, ещё до 30 секунд едем туда, где ждут свои
+      for (let i = 0; i < 6 && !(await page.evaluate(() => window.__ride.stops.length)); i++) await driveToPax(page, 5_000);
       const ride = await page.evaluate(() => { clearInterval(window.__rideTimer); return window.__ride; });
       console.log(`уровень ${L.n}: проверено положений автобуса ${ride.poses}, посадок ${new Set(ride.stops.map(s => s.stop + s.x)).size}, до бордюра ${Math.max(...ride.stops.map(s => s.gap))} px, статус ${(await gameState(page)).status}`);
       expect(ride.poses, 'автобус должен был поездить').toBeGreaterThan(100);
