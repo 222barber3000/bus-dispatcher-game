@@ -15,7 +15,7 @@ function skyEnv() {
     fragmentShader: 'varying vec3 q;void main(){float h=q.y;vec3 c=h>0.?mix(vec3(1.5,1.45,1.35),vec3(.35,.6,1.),smoothstep(0.,.6,h)):mix(vec3(.55,.5,.44),vec3(.2,.19,.18),smoothstep(0.,-.3,h));gl_FragColor=vec4(c,1.);}' })));
   return env = new THREE.PMREMGenerator(ren).fromScene(s).texture;
 }
-export function shoot({ W, H, SC = 3, N = 32, tex = null, lit = false, view = null, catcher = false }) {
+export function shoot({ W, H, SC = 3, N = 32, tex = null, lit = false, view = null, sun: from = null, catcher = false }) {
   const S = M.S, w = Math.round(W * SC), h = Math.round(H * SC);
   if (!ren) { ren = new THREE.WebGLRenderer({ preserveDrawingBuffer: true, alpha: true, premultipliedAlpha: false }); ren.shadowMap.enabled = true; ren.shadowMap.type = THREE.PCFShadowMap; }
   ren.setPixelRatio(1); ren.setSize(w, h);
@@ -27,7 +27,7 @@ export function shoot({ W, H, SC = 3, N = 32, tex = null, lit = false, view = nu
   for (const k in M.parts) { if (!M.parts[k].length) continue; for (const g of M.parts[k]) for (const a in g.attributes) if (!['position', 'normal', 'color'].includes(a)) g.deleteAttribute(a); mesh[k] = new THREE.Mesh(mergeGeometries(M.parts[k]), mats[k]); mesh[k].castShadow = mesh[k].receiveShadow = true; sc.add(mesh[k]); }
   const cam = new THREE.OrthographicCamera(-W / 2, W / 2, H / 2, -H / 2, 1, 3000), tgt = new THREE.Vector3(W / 2, 0, H / 2 * S); cam.position.set(W / 2, Math.sin(M.PITCH) * 1200, H / 2 * S + Math.cos(M.PITCH) * 1200); cam.lookAt(tgt);
   if (view) { const { pitch: a, yaw: q, at, k } = view; Object.assign(cam, { left: -W / 2 / k, right: W / 2 / k, top: H / 2 / k, bottom: -H / 2 / k }); cam.updateProjectionMatrix(); tgt.set(...at); cam.position.set(at[0] + Math.sin(q) * Math.cos(a) * 1200, at[1] + Math.sin(a) * 1200, at[2] + Math.cos(q) * Math.cos(a) * 1200); cam.lookAt(tgt); }
-  const E = view?.ext, sunAt = view?.sun || [-640, 600, 250];
+  const E = view?.ext, sunAt = from || view?.sun || [-640, 600, 250];
   const light = (col, i) => { const l = new THREE.DirectionalLight(col, i); l.castShadow = true; l.shadow.mapSize.set(4096, 4096); Object.assign(l.shadow.camera, { left: -(E || 500), right: E || 500, top: E || 330, bottom: -(E || 330), near: 100, far: 2600 }); l.shadow.bias = -0.0006; l.shadow.normalBias = E ? 0.06 : 0.35; l.target.position.copy(tgt); sc.add(l, l.target); return l; };
   const sun = light('#ffd9a6', 4.1 * (view?.dim || 1)), sky = light('#c6d5e8', 2.5); sc.add(new THREE.HemisphereLight('#cfdcec', '#b79f7c', 0.55));
   if (catcher) {
