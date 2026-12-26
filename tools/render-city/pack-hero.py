@@ -14,7 +14,7 @@ from PIL import Image
 SRC = Path(sys.argv[1] if len(sys.argv) > 1 else '.render')
 ART = Path('public/art')
 LEN = {'city': 38, 'van': 27.5, 'mini': 33, 'long': 55.4, 'dd': 41}
-PITCH, YAW, PERIOD = math.radians(18), math.radians(36), 126   # как в hero.js
+PITCH, YAW, PERIOD = math.radians(18), math.radians(36), 126   # как в hero.js; там же top и lap улицы
 
 
 def img(name):
@@ -73,7 +73,7 @@ save(sheet, ART / 'title/wheels.webp', 88)
 save(img('room').convert('RGB').resize((1688, 524), Image.LANCZOS), ART / 'garage/room.webp', 84)
 street = img('street').convert('RGB')
 save(street, ART / 'title/street.webp', 80)
-info['street'] = {'w': street.width // 2, 'h': street.height // 2, 'dx': round(PERIOD * math.cos(YAW) * 6, 2), 'dy': round(PERIOD * math.sin(YAW) * math.sin(PITCH) * 6, 2)}
+info['street'] = {'w': street.width // 2, 'h': street.height // 2, 'top': 100, 'lap': 8, 'dx': round(PERIOD * math.cos(YAW) * 6, 2), 'dy': round(PERIOD * math.sin(YAW) * math.sin(PITCH) * 6, 2)}
 save(img('road').convert('RGB'), ART / 'drive/road.webp', 80)
 top = img('top')
 for i, m in enumerate(('city', 'van', 'mini', 'long', 'dd')):
@@ -88,6 +88,6 @@ for w in ('city', 'night', 'village', 'mega'):
 Path('src/game/heroArt.js').write_text(
     '// Размеры крупных картинок. Файл пишет tools/render-city/pack-hero.py, руками не править.\n'
     '// bus: w — ширина относительно «Городского», foot — где на картинке земля под серединой автобуса (доли), ratio — высота к ширине;\n'
-    '// wheels — колёса «Городского» [x, y, ширина, высота] в % картинки; street — улица заставки и её сдвиг за один период.\n'
+    '// wheels — колёса «Городского» [x, y, ширина, высота] в % картинки; street — улица заставки: размер, запас сверху и слева и сдвиг за один период.\n'
     f'export const HERO = {json.dumps(info, indent=2)};\n')
 print(json.dumps(info))
