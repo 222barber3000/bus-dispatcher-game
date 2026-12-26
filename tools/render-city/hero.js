@@ -7,8 +7,9 @@ import { anyBus, LEN } from './coach.js';
 // Ракурс «витрина»: чуть сверху, нос вправо и к игроку
 export const VIEW = { pitch: 18 * Math.PI / 180, yaw: 36 * Math.PI / 180, sun: [170, 620, 640], ext: 45, dim: 0.86 };
 const FRAME = { w: 300, h: 190, k: 6 };   // кадр автобуса: px на экране при k px на единицу
-// Улица заставки повторяется через PERIOD: картинка едет по диагонали ровно на один период и начинает сначала.
-export const PERIOD = 126, STREET = { w: 422, h: 390, k: 6 };
+// Улица заставки повторяется через PERIOD: на картинке один период, две её копии едут друг за другом (HeroBus.jsx).
+// top — запас картинки над окном: копия въезжает справа ниже своего места; lap — запас слева, нахлёст на стыке копий.
+export const PERIOD = 126, STREET = { w: 422, h: 390, k: 6, top: 100, lap: 8 };
 const Z = 1.3;    // дома, деревья и люди с карты для крупного показа увеличены
 const at = (f, z = Z) => { M.zoom(z); f(); M.zoom(1); };
 const block = (x, z, w, d, fl, wall, o) => at(() => M.block(x / Z, z / Z, w / Z, d / Z, fl, wall, { trim: '#f3ecdf', ...o }));
@@ -52,10 +53,10 @@ window.hero = {
     M.reset(1, 1); let all = null;
     // куски одинаковые: случайности начинаются с одного и того же числа
     for (const i of [-2, -1, 0, 1, 2]) { const keep = all; M.reset(5, 1); street(i * PERIOD); if (keep) for (const k in keep) M.parts[k].push(...keep[k]); all = M.parts; }
-    const [dx, dy] = shift(), { w, h, k } = STREET, W = Math.ceil(w + dx), H = Math.ceil(h + dy);
+    const [dx, dy] = shift(), { w, h, k, top, lap } = STREET, W = Math.ceil(dx + lap), H = Math.ceil(top + h + dy);
     // автобус стоит в (0, 0, 0): в начале хода это точка (0.5, 0.66) окна
     const r = [Math.cos(VIEW.yaw), 0, -Math.sin(VIEW.yaw)], up = [-Math.sin(VIEW.pitch) * Math.sin(VIEW.yaw), Math.cos(VIEW.pitch), -Math.sin(VIEW.pitch) * Math.cos(VIEW.yaw)];
-    const a = (W / 2 - w * 0.5) / k, b = -(H / 2 - h * 0.7) / k, c = [0, 1, 2].map(i => r[i] * a + up[i] * b);
+    const a = (W / 2 - lap - w * 0.5) / k, b = -(H / 2 - top - h * 0.7) / k, c = [0, 1, 2].map(i => r[i] * a + up[i] * b);
     return shoot({ W, H, SC, N, view: { ...VIEW, k, ext: 190, at: c } }).map;
   },
   // автобус крупно: ракурс «витрина»; spin — кадр колёс 0…5 (рисунок повторяется через 45°)

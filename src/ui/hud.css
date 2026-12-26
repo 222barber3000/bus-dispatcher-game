@@ -41,3 +41,16 @@
 
 /* «назад» поверх картинки: дорога между мирами */
 .bar-tool { width:34px; height:34px; border-radius:10px; display:grid; place-items:center; cursor:pointer; flex:none; }
+
+/* надпись «Проезд на красную» над автобусом (scene/RiskPop.jsx) */
+.risk-pop { position:absolute; z-index:7; pointer-events:none; display:flex; align-items:center; gap:5px; height:22px; padding:0 9px; border-radius:11px;
+  background:#c9392f; color:#fff; font:700 11px/1 Onest; white-space:nowrap; box-shadow:0 3px 10px rgba(15,20,25,.3);
+  transform:translate(-50%,-50%); animation:riskpop 2.4s ease both; }
+.risk-pop-star { display:inline-flex; align-items:center; gap:1px; }
+@keyframes riskpop {
+  0% { opacity:0; transform:translate(-50%,-20%) scale(.8); }
+  10% { opacity:1; transform:translate(-50%,-50%) scale(1.06); }
+  16%, 80% { opacity:1; transform:translate(-50%,-50%); }
+  100% { opacity:0; transform:translate(-50%,-90%); }
+}
+@media (prefers-reduced-motion: reduce) { .risk-pop { animation-name:riskfade; } @keyframes riskfade { 0%, 85% { opacity:1; } 100% { opacity:0; } } }
