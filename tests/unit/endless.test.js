@@ -1,10 +1,12 @@
 // Бесконечные уровни (src/levels/generate.js) и идеи игрока поверх них (src/levels/ideas.js).
 // Главное: каждый сгенерированный уровень проходим, и сложность растёт плавно, с потолком.
+import { existsSync } from 'node:fs';
 import { describe, it, expect } from 'vitest';
 import { LEVELS, levelAt, applyIdea } from '../../src/levels/index.js';
 import { IDEAS } from '../../src/levels/ideas.js';
 import { GEN, pressureOf, baseOf } from '../../src/levels/generate.js';
 import { levelColorsOf, busColorsOf, hasBusArt, destOf, terminalOfRoute } from '../../src/game/colors.js';
+import { SCENES } from '../../src/game/scenes.js';
 import GameLogic from '../../src/game/GameLogic.js';
 import { DEFAULT_PROPS } from '../../src/game/constants.js';
 import { playLevel, allPlans } from './bot.js';
@@ -22,6 +24,21 @@ describe('бесконечные уровни', () => {
 
   it('один и тот же номер — один и тот же уровень', () => {
     for (const n of [11, 27, 1000]) expect(JSON.stringify(levelAt(n))).toBe(JSON.stringify(levelAt(n)));
+  });
+
+  it('у Деревни и Мегаполиса свои карты: картинка есть, пассажиры и прохожие не идут сквозь дома', () => {
+    for (let n = 21; n <= 60; n++) {
+      const { map } = levelAt(n), sc = map.scene;
+      expect(sc, 'уровень ' + n).toMatch(n <= 30 ? /^village-/ : /^mega-/);
+      for (const f of ['', 'lit-', 'thumb-']) expect(existsSync(`public/art/maps/${f}${sc}.webp`), f + sc).toBe(true);
+      const ways = [...(map.grid.strollers || []).map(s => s.path)];
+      for (const s of Object.values(map.spawn)) for (const h of s?.houses || (s?.door ? [s] : [])) ways.push([h.door, ...h.via]);
+      for (const w of ways) for (let i = 1; i < w.length; i++) for (let t = 0; t <= 1; t += 0.02) {
+        const x = w[i - 1][0] + (w[i][0] - w[i - 1][0]) * t, y = w[i - 1][1] + (w[i][1] - w[i - 1][1]) * t;
+        const hit = SCENES[sc].houses.find(([x0, y0, x1, y1]) => x > x0 + 1 && x < x1 - 1 && y > y0 && y < y1 - 3);
+        expect(hit, `${sc}: дом на пути в точке ${Math.round(x)}, ${Math.round(y)}`).toBeUndefined();
+      }
+    }
   });
 
   it('названия в мирах 2–4 не повторяются и не совпадают с Городом', () => {
