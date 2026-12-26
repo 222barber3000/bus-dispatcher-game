@@ -26,6 +26,8 @@
   гофру между ними рисует `src/game/artic.js`. Значки сбоку для панели и гаража — `public/art/spin/icon/`.
 - **Машины**: 8 моделей × 5 приглушённых цветов, по 4 кадра (`public/art/car/`): они ездят только прямо.
 - **Люди** стоят лицом к игроку и не поворачиваются (`public/art/pax/`, 12 × 16 px, место — `src/ui/scene/pax.js`).
+- **Прохожие** (`walk-*.webp`) в песочном, сером и коричневом: цвет пассажира на улице есть только у тех, кто ждёт автобус или идёт на остановку.
+  Цвета — `FOLK` в `tools/render-city/models.js`, на карте уровня пишем `color: 'sand' | 'stone' | 'cocoa'`.
 
 Перерисовать: `node tools/render-city/run.mjs`, затем `python3 tools/render-city/pack.py`. Одну карту:
 `node tools/render-city/run.mjs 7`. Это около 40 секунд без видеокарты.
