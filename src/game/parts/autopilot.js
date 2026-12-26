@@ -4,9 +4,11 @@
 // Как выбирает: на каждом выборе (стрелка у въезда, развилка, выезд) перебирает все пути
 // до выезда с карты, которые ещё можно выбрать, и считает, скольких пассажиров
 // своего цвета он по пути заберёт и скольких из них высадит на конечной. Едет по лучшему.
+// Тех, кого уже едет забирать другой автобус, не считает; если больше никого нет, едет туда,
+// где люди ещё выйдут из домов.
 // Красные стрелки (туда сейчас едет машина) не нажимает, а ждёт.
 // Методы подключаются к GameLogic (см. GameLogic.js), внутри них this — это игра.
-import { terminalsOf, terminalOfRoute, destOf } from '../colors.js';
+import { terminalsOf, terminalOfRoute, destOf, paxColorAt, canBoard, STOP_KEYS } from '../colors.js';
 
 // пути до выезда от текущего выбора: [{ picks: [нажатие, ...], route, stops: [...] }]
 export function plans(G, g) {
@@ -52,16 +54,55 @@ export function plans(G, g) {
   return out;
 }
 
+// другие автобусы, которые стоят на остановке или уже едут к ней: [{ stop, cols, free }]
+function rivals(G) {
+  if (G.fleetN() < 2) return [];
+  const me = G.curBus();
+  return G.forBuses(id => {
+    if (id === me) return null;
+    const g = G.state.g, n = g.bus.node;
+    // дорогу уже выбрал, но ещё не тронулся: считается, что едет к следующей точке
+    const to = !g.moving && !g.waiting && ['j1', 'j2'].includes(n) ? G.nextNode(n, g.dir, g.route) : n;
+    if (!['a', 'b', 'c', 'd'].includes(to) || (G.curMap.passNodes || []).includes(to)) return null;
+    return { stop: G.stopOf(to), cols: G.busCols, free: G.cap - g.bus.load };
+  }).filter(Boolean);
+}
+
+// люди остановки, которых не заберут другие автобусы: [{ c: цвет, now: уже ждёт или идёт (false — ещё дома) }]
+function freeCrowd(G, g, st, others) {
+  const m = G.curMap, U = st.toUpperCase(), back = g['back' + U] || [];
+  // без цветов и характеров очередь — это просто число waitA/B/C, списка qA/B/C там нет
+  const queue = G.mixed ? (g['q' + U] || []).map(p => p.c) : Array(g['wait' + U] || 0).fill(G.paxColor(st));
+  const walk = g.walkers.filter(w => w.active && w.stop === st), coming = walk.filter(w => !w.home).map(w => w.c);
+  const fresh = m.spawn && m.spawn[st] ? Math.max(0, (g['pend' + U] || 0) - back.length) : 0;
+  // обиженные торопыги идут домой или уже там: они ещё вернутся
+  const home = walk.filter(w => w.home).concat(back).map(p => p.c).concat(Array.from({ length: fresh }, (_, i) => paxColorAt(m, st, (g['spawned' + U] || 0) + i)));
+  let list = queue.concat(coming).map(c => ({ c, now: true })).concat(home.map(c => ({ c, now: false })));
+  for (const o of others) {
+    if (o.stop !== st) continue;
+    let free = o.free;
+    list = list.filter(p => !(free > 0 && canBoard(o.cols, p.c) && free--));
+  }
+  return list;
+}
+
+// пустому автобусу у въезда незачем ехать: все, кто остался, уже едут или достанутся другим, а рейс засчитают.
+// Если свободные люди есть, но другого цвета, ехать надо: на новом круге автобус сменит цвет.
+// Автобус с пассажирами позади (поехал на второй круг) не держим
+function idle(G, g, others) {
+  return g.bus.node === 'j1' && !g.bus.load
+    && !STOP_KEYS.some(st => freeCrowd(G, g, st, others).length)
+    && !G.busStates().some(b => b.g.bus.load > 0 && ['IN', 'j1'].includes(b.g.bus.node));
+}
+
 // сколько пассажиров довезёт рейс по этому пути
-function score(G, g, plan) {
+function score(G, g, plan, others) {
   const m = G.curMap, cols = G.busCols, cargo = Object.assign({}, g.cargo || {});
-  let free = G.cap - g.bus.load, picked = 0;
+  let free = G.cap - g.bus.load, picked = 0, later = 0;
   for (const st of plan.stops) {
-    const U = st.toUpperCase();
-    const here = (g['q' + U] || []).filter(p => cols.includes(p.c)).length
-      + g.walkers.filter(w => w.active && !w.home && w.stop === st && cols.includes(w.c)).length;
+    const mine = freeCrowd(G, g, st, others).filter(p => G.canTake(p.c)), here = mine.filter(p => p.now).length;
     const n = Math.min(free, here);
-    free -= n; picked += n;
+    free -= n; picked += n; later += mine.length - here;
     cargo[cols[0]] = (cargo[cols[0]] || 0) + n;
   }
   const term = terminalOfRoute(m, plan.route);
@@ -70,8 +111,9 @@ function score(G, g, plan) {
   for (const [c, k] of Object.entries(cargo)) {
     if (!terminalsOf(m).length || destOf(m, c) === term || cols.slice(1).includes(c)) dropped += k;
   }
-  // главное — высадить; при равенстве — забрать больше (довезём на следующем круге)
-  return dropped * 10 + picked;
+  // главное — высадить; при равенстве — забрать больше (довезём на следующем круге),
+  // а если остальных разбирают другие автобусы — туда, где люди ещё выйдут
+  return dropped * 10 + picked + (others.length ? Math.min(free, later) / 100 : 0);
 }
 
 // опасно ли сейчас сделать это нажатие: впереди машина или игрок видит красную стрелку.
@@ -108,7 +150,9 @@ export default {
     // выбор: пересчитать лучший путь отсюда
     const all = plans(this, g);
     if (!all.length) { if (!risky(this, g, 'go')) this.go(); return null; }
-    const plan = all.reduce((a, b) => (score(this, g, b) > score(this, g, a) ? b : a));
+    const others = rivals(this), pts = all.map(p => score(this, g, p, others)), best = Math.max(...pts);
+    const plan = all[pts.indexOf(best)];
+    if (idle(this, g, others)) return plan;
     const pick = plan.picks[0] || 'go';
     if (risky(this, g, pick)) return plan;
     this.go(pick === 'go' ? undefined : pick);
