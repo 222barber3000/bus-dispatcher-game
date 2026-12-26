@@ -26,5 +26,7 @@ window.sprites = {
     return shoot({ W: 720, H: 288, SC, N }).map;
   },
   // люди: 5 цветов, во втором ряду пожилые; кадр 12×16, ноги в точке (6, 14.5)
-  men(SC, N) { M.reset(4); ['yellow', 'red', 'blue', 'green', 'purple'].forEach((c, i) => { M.man(i * 24 + 6, 14.5, c, false); M.man(i * 24 + 6, 38.5, c, true); }); return shoot({ W: 120, H: 48, SC, N }).map; }
+  men(SC, N) { M.reset(4); ['yellow', 'red', 'blue', 'green', 'purple'].forEach((c, i) => { M.man(i * 24 + 6, 14.5, c, false); M.man(i * 24 + 6, 38.5, c, true); }); return shoot({ W: 120, H: 48, SC, N }).map; },
+  // прохожие: три приглушённых цвета в ряд, кадр как у пассажиров
+  folk(SC, N) { M.reset(4); Object.keys(M.FOLK).forEach((c, i) => M.man(i * 24 + 6, 14.5, c, false)); return shoot({ W: 72, H: 24, SC, N }).map; }
 };

@@ -73,6 +73,13 @@ if (SRC / 'men.png').exists():
             # «Значки цветов»: фигура на груди
             marks.mark(one, marks.SHAPE[c], 6 * k, 9.6 * k, 2.5 * k, 0.6 * k).save(out(f'pax/mark/{pre}{c}.webp'), quality=90, method=6)
 
+# прохожие: одежда в приглушённых цветах (FOLK в models.js)
+if (SRC / 'folk.png').exists():
+    folk = Image.open(SRC / 'folk.png').convert('RGBA')
+    k = folk.width // 72
+    for i, c in enumerate(('sand', 'stone', 'cocoa')):
+        folk.crop((i * 24 * k, 0, (i * 24 + 12) * k, 16 * k)).save(out(f'pax/walk-{c}.webp'), quality=90, method=6)
+
 SCENES = Path('src/game/scenes.js')
 # карты, которые сейчас не перерисовывали, остаются в списке как были
 infos = {k.strip("'"): json.loads(v) for k, v in re.findall(r"^  ('?[\w-]+'?): (\{.*\}),$", SCENES.read_text(), re.M)}

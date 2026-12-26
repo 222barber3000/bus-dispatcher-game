@@ -51,8 +51,8 @@ export default {
       pave: [[516, 4, 200, 44], [462, 340, 240, 45]],
       zebras: [[64, 102, 190, 'h'], [176, 214, 525, 'h']],
       strollers: [
-        { path: [[625, 10], [625, 45]], color: 'blue', delay: 0 },
-        { path: [[700, 45], [700, 10]], color: 'yellow', delay: 5 }
+        { path: [[625, 10], [625, 45]], color: 'sand', delay: 0 },
+        { path: [[700, 45], [700, 10]], color: 'stone', delay: 5 }
       ],
       decor: [
         // верх: гостиница и деревья

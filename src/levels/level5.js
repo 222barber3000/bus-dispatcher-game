@@ -58,8 +58,8 @@ export default {
       ],
       zebras: [[64, 102, 273, 'h']],
       strollers: [
-        { path: [[655, 22], [655, 138]], color: 'green', delay: 0 },
-        { path: [[45, 300], [45, 349], [200, 349]], color: 'red', delay: 3 }
+        { path: [[655, 22], [655, 138]], color: 'sand', delay: 0 },
+        { path: [[45, 300], [45, 349], [200, 349]], color: 'stone', delay: 3 }
       ],
       decor: [
         // верх: дома у Северной и деревья

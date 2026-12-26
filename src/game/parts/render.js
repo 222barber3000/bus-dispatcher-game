@@ -225,7 +225,7 @@ export default {
         const pts = st.path.concat(st.path.slice(0, -1).reverse());
         let len = 0; for (let i = 1; i < pts.length; i++) len += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
         return { path: pts.map((q, i) => (i ? 'L' : 'M') + q[0] + ' ' + q[1]).join(' '), dur: (len / 35).toFixed(1) + 's',
-          delay: '-' + (st.delay || 0) + 's', sprite: 'url(art/pax/' + st.color + '.webp)' };
+          delay: '-' + (st.delay || 0) + 's', sprite: 'url(art/pax/walk-' + st.color + '.webp)' };
       }),
       slLen: this.curMap.slLen || 48,
       sl1X: this.curMap.sl1[0], sl1Y: this.curMap.sl1[1],

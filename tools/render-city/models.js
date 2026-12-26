@@ -186,9 +186,11 @@ export function bus(x, y, deg, model, col, open) {
 // гофра гармошки между секциями: нужна только для значка целого автобуса, на карте её рисует game/artic.js
 export function bellows(x, y, L) { for (let i = 0; i < 5; i++) box(x + (i - 2) * L / 5, y, 1.8, L / 5 - 0.3, i % 2 ? 11.6 : 12.6, i % 2 ? 9.2 : 10, i % 2 ? '#2b2e31' : '#4a4e52'); }
 
+// одежда прохожих: приглушённая, чтобы их не путали с пассажирами
+export const FOLK = { sand: '#a89a80', stone: '#85817a', cocoa: '#7d6a5a' };
 // человек стоит лицом к игроку: одежда — цвет пассажира, пожилой — седой, в шляпе и с тростью
 export function man(x, y, col, old) {
-  const c = BODY[col] || col;
+  const c = BODY[col] || FOLK[col] || col;
   for (const s of [-1, 1]) box(x + s * 0.95, y, 0, 1.4, 1.6, 3.6, '#33404c', { r: 0.4 });
   put(new THREE.CapsuleGeometry(2.35, 2.6, 5, 14), c, x, y, 5.9, { smooth: true }); for (const s of [-1, 1]) box(x + s * 2.6, y + 0.2, 3.7, 1.2, 1.4, 4.1, c, { r: 0.5 });
   put(new THREE.SphereGeometry(2, 16, 12), pick(['#e9bd97', '#d39f77', '#f0cba8']), x, y, 11, { smooth: true });

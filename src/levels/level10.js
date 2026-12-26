@@ -55,7 +55,7 @@ export default {
       ],
       zebras: [[64, 102, 525, 'h'], [179, 217, 272, 'v'], [459, 497, 272, 'v'], [288, 326, 436, 'h']],
       strollers: [
-        { path: [[50, 272], [160, 272]], color: 'purple', delay: 0 }
+        { path: [[50, 272], [160, 272]], color: 'sand', delay: 0 }
       ],
       decor: [
         // верх: дома у Депо
