@@ -5,6 +5,7 @@ import MapLayer from './scene/MapLayer.jsx';
 import Stops from './scene/Stops.jsx';
 import Terminals from './scene/Terminals.jsx';
 import RouteControls from './scene/RouteControls.jsx';
+import RiskPop from './scene/RiskPop.jsx';
 import CityLife from './scene/CityLife.jsx';
 import Tutorial from './scene/Tutorial.jsx';
 import GoButton from './scene/GoButton.jsx';
@@ -49,6 +50,7 @@ export default function GameView({ g }) {
         <Buses g={g} />
         {/* дождь и снег: над автобусами и машинами, под подсказками, монетой и панелью */}
         <Weather g={g} />
+        <RiskPop g={g} />
         {/* супер-режим: шкала и кнопка в левом нижнем углу */}
         <SuperButton g={g} />
         <Hud g={g} />

@@ -87,3 +87,24 @@ test('стрелка у перекрёстка отправляет автобу
   expect((await gameState(page)).dir).toBe('down');
   expect(errors).toEqual([]);
 });
+
+test('проезд на красную: сразу надпись, звезда на ней только в первый раз', async ({ page }) => {
+  const errors = await openGame(page);
+  await startLevel(page, 2, { buses: 1 });
+  const pop = page.locator('[data-risk-pop]');
+  // едем на стрелку; опасность подставляем сами, чтобы не ждать машину
+  const ride = async red => {
+    await page.waitForFunction(() => window.__game.state.g.waiting, null, { timeout: 20_000 });
+    await page.evaluate(v => { window.__game.riskyMove = () => v; }, red);
+    await tap(page, page.locator('.stage-scene .map-btn').first());
+    await expect.poll(async () => (await gameState(page)).waiting).toBe(false);
+  };
+  await ride(false);
+  await expect(pop).toHaveCount(0);
+  await ride(true);
+  await expect(pop).toHaveText(/^Проезд на красную−$/);
+  await expect(pop.locator('svg')).toHaveCount(1);
+  await ride(true);
+  await expect(pop).toHaveText('Проезд на красную');
+  expect(errors).toEqual([]);
+});

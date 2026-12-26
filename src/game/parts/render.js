@@ -213,6 +213,7 @@ export default {
       terminals: this.terminalVals(g),
       // торопыги, которые не дождались автобуса (на экране итогов)
       goneLine: g.status !== 'play' && g.gone ? 'Не дождались и ушли домой: ' + g.gone + ' пас.' : '',
+      riskPop: g.riskPop && g.status === 'play' ? { ...g.riskPop, key: g.runId + ':' + g.riskPop.k } : null,
       ...this.bonusVals(g, playing),
       ...this.superVals(g, playing),
       ...this.volumeVals(g),
